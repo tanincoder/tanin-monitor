@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0F17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tanin Quant" />
+  <title>TANIN QUANT MONITOR — Live Darwinex Zero</title>
+  <style>
+    :root {
+      --bg-base: #0B0F17;
+      --bg-card: #131924;
+      --bg-card-hover: #17202E;
+      --bg-elevated: #1A2332;
+      --border-subtle: #1F2937;
+      --border-active: #334155;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent-balance: #00BFFF;
+      --accent-equity: #00FF00;
+      --accent-profit: #00E676;
+      --accent-loss: #FF5252;
+      --accent-warn: #F59E0B;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== LOCK / CONNECT SCREEN ===== */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #131D2E 0%, #0B0F17 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .lock-overlay.hidden { display: none; }
+
+    .lock-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 14px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+    .lock-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(0, 255, 0, 0.14));
+      border: 1px solid rgba(0, 191, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lock-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; color: #FFFFFF; }
+    .lock-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .lock-desc {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+    .input-group { margin-bottom: 14px; }
+    .input-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .text-input {
+      width: 100%;
+      background: #0B0F17;
+      border: 1px solid var(--border-active);
+      border-radius: 8px;
+      padding: 11px 13px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .text-input:focus { border-color: var(--accent-balance); }
+    .lock-error {
+      font-size: 12px;
+      color: var(--accent-loss);
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+    .btn-connect {
+      width: 100%;
+      background: linear-gradient(90deg, #0099CC, #00BFFF);
+      color: #05111A;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-connect:hover { opacity: 0.92; }
+    .btn-connect:active { transform: scale(0.99); }
+    .lock-note {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* ===== MAIN APP SHELL ===== */
+    .app-wrap {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .app-wrap.hidden { display: none; }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+    .top-left { display: flex; align-items: center; gap: 11px; }
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+    .app-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      background: rgba(0, 230, 118, 0.12);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--accent-profit);
+    }
+    .status-pill.weekend {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--accent-warn);
+    }
+    .status-pill.error {
+      background: rgba(255, 82, 82, 0.12);
+      border-color: rgba(255, 82, 82, 0.35);
+      color: var(--accent-loss);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .meta-chip {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-active);
+      color: var(--text-primary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: #233044; border-color: var(--accent-balance); }
+    .icon-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* ===== KPI CARDS GRID: 6x1 (27") | 3x2 (19") | 2x3 (iPhone) ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px 11px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .kpi-card:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--card-accent, var(--accent-balance));
+      opacity: 0.9;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: #FFFFFF;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      margin-top: 5px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .val-pos { color: var(--accent-profit); }
+    .val-neg { color: var(--accent-loss); }
+    .val-warn { color: var(--accent-warn); }
+    .val-blue { color: var(--accent-balance); }
+    .val-lime { color: var(--accent-equity); }
+
+    /* ===== CHART CONTAINER ===== */
+    .chart-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 15, 23, 0.45);
+    }
+    .chart-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .chart-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: #FFFFFF;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 12px; height: 3px; border-radius: 2px; }
+
+    .tf-group {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .tf-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tf-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.06); }
+    .tf-btn.active {
+      background: var(--accent-balance);
+      color: #061018;
+      box-shadow: 0 0 10px rgba(0, 191, 255, 0.35);
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 240px);
+      min-height: 410px;
+      max-height: 760px;
+      background: #080C12;
+      touch-action: pan-y;
+    }
+    canvas#quantCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Floating Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 22, 34, 0.95);
+      border: 1px solid rgba(0, 191, 255, 0.45);
+      border-radius: 8px;
+      padding: 9px 12px;
+      min-width: 195px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.08s ease;
+      z-index: 20;
+      font-family: var(--font-mono);
+    }
+    .chart-tooltip.visible { opacity: 1; }
+    .tt-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 11.5px;
+      line-height: 1.6;
+    }
+    .tt-lbl { color: #CBD5E1; }
+    .tt-val { font-weight: 700; color: #FFFFFF; }
+
+    /* Footer */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      padding: 2px 4px;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 5000;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .modal-head h3 { font-size: 14px; color: #FFFFFF; letter-spacing: 0.4px; }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+    .setting-row input[type="range"] { width: 130px; accent-color: var(--accent-balance); }
+    .setting-row select {
+      background: var(--bg-base);
+      color: #FFFFFF;
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .btn-danger {
+      background: rgba(255, 82, 82, 0.14);
+      border: 1px solid rgba(255, 82, 82, 0.45);
+      color: var(--accent-loss);
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: rgba(255, 82, 82, 0.25); }
+
+    /* ===== RESPONSIVE BREAKPOINTS ===== */
+    /* 19-inch / Medium Desktop: 3 cols x 2 rows */
+    @media (max-width: 1279px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .kpi-val { font-size: 19px; }
+    }
+
+    /* Mobile / iPhone 8 Plus: 2 cols x 3 rows compact */
+    @media (max-width: 767px) {
+      .app-wrap { padding: 8px 10px 14px; gap: 8px; }
+      .top-bar { padding: 9px 11px; gap: 8px; }
+      .app-title { font-size: 13.5px; }
+      .app-sub { font-size: 10px; }
+      .hide-mobile { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+      .kpi-card { padding: 8px 10px 8px; border-radius: 8px; }
+      .kpi-label { font-size: 9.5px; margin-bottom: 3px; }
+      .kpi-val { font-size: 15.5px; }
+      .kpi-sub { font-size: 10px; margin-top: 3px; }
+      .chart-toolbar { padding: 8px 10px; gap: 6px; }
+      .chart-title { font-size: 11px; }
+      .legend-group { font-size: 10.5px; gap: 10px; }
+      .tf-btn { padding: 4px 6px; font-size: 10.5px; }
+      .canvas-stage { height: 375px; min-height: 350px; }
+      .footer-bar { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== MÀN HÌNH KHÓA KẾT NỐI (KHÔNG LƯU CỨNG GIST ID TRONG CODE) ===== -->
+  <div id="lockOverlay" class="lock-overlay hidden">
+    <div class="lock-card">
+      <div class="lock-brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="lock-title">TANIN QUANT MONITOR</div>
+          <div class="lock-sub">Kết nối riêng tư • Darwinex Zero Live</div>
+        </div>
+      </div>
+
+      <p class="lock-desc">
+        Dán <strong>Gist ID</strong> (hoặc nguyên đường link Secret Gist) của anh vào ô bên dưới.
+        Mã kết nối chỉ lưu cục bộ trên trình duyệt thiết bị này, không gửi đi đâu khác.
+      </p>
+
+      <div class="input-group">
+        <label class="input-label" for="inputGistId">Mã kết nối (Secret Gist ID hoặc Link)</label>
+        <input id="inputGistId" class="text-input" type="text" placeholder="Ví dụ: 3a06d45f26d4162975..." autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div id="lockError" class="lock-error"></div>
+      <button id="btnConnect" class="btn-connect">KẾT NỐI &amp; MỞ ĐỒ THỊ</button>
+
+      <div class="lock-note">
+        Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, iPhone).
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GIAO DIỆN CHÍNH ===== -->
+  <div id="appWrap" class="app-wrap hidden">
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="app-title">TANIN QUANT MONITOR</div>
+          <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div id="statusPill" class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="statusText">LIVE</span>
+        </div>
+        <div class="meta-chip" id="chipUpdated">--:--:--</div>
+        <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00L)</div>
+        <button id="btnRefresh" class="icon-btn" title="Tải dữ liệu mới nhất">↻ <span class="hide-mobile">Tải lại</span></button>
+        <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
+      </div>
+    </header>
+
+    <!-- 6 THẺ CHỈ SỐ KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--card-accent: #00BFFF;">
+        <div class="kpi-label">Balance (Vốn hiện tại)</div>
+        <div class="kpi-val val-blue" id="kpiBalance">$--</div>
+        <div class="kpi-sub" id="kpiBalanceSub">Vốn gốc: $--</div>
+      </div>
+
+      <div class="kpi-card" style="--card-accent: #00FF00;">
+        <div class="kpi-label">Equity (Tài sản thực)</div>
+        <div class="kpi-val val-lime" id="kpiEquity">$--</div>
+        <div class="kpi-sub" id="kpiEquitySub">Đỉnh: $--</div>
+      </div>
+
+      <div class="kpi-card" id="cardFloat" style="--card-accent: #00E676;">
+        <div class="kpi-label">Thả nổi (Floating P&amp;L)</div>
+        <div class="kpi-val" id="kpiFloat">$--</div>
+        <div class="kpi-sub" id="kpiFloatSub">0.00% • 0 lệnh mở</div>
+      </div>
+
+      <div class="kpi-card" id="cardNet" style="--card-accent: #00E676;">
+        <div class="kpi-label">Lãi ròng (Net Profit)</div>
+        <div class="kpi-val" id="kpiNet">$--</div>
+        <div class="kpi-sub" id="kpiNetSub">+0.00% từ vốn gốc</div>
+      </div>
+
+      <div class="kpi-card" style="--card-accent: #FF5252;">
+        <div class="kpi-label">Max Drawdown</div>
+        <div class="kpi-val val-neg" id="kpiDD">-0.00%</div>
+        <div class="kpi-sub" id="kpiDDSub">Equity Peak-to-Trough</div>
+      </div>
+
+      <div class="kpi-card" style="--card-accent: #00FF00;">
+        <div class="kpi-label">Deposit Load (Ký quỹ)</div>
+        <div class="kpi-val val-lime" id="kpiLoad">0.00%</div>
+        <div class="kpi-sub" id="kpiLoadSub">Margin: $0.00</div>
+      </div>
+    </section>
+
+    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 STRATEGY TESTER -->
+    <section class="chart-shell">
+      <div class="chart-toolbar">
+        <div class="chart-title-group">
+          <div class="chart-title">Đồ thị tài khoản • Balance / Equity</div>
+          <div class="legend-group">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background:#00BFFF;"></span>Balance
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch" style="background:#00FF00;"></span>Equity &amp; Load
+            </span>
+          </div>
+        </div>
+
+        <div class="tf-group" id="tfGroup">
+          <button class="tf-btn" data-tf="1W">1W</button>
+          <button class="tf-btn" data-tf="1M">1M</button>
+          <button class="tf-btn" data-tf="3M">3M</button>
+          <button class="tf-btn" data-tf="6M">6M</button>
+          <button class="tf-btn" data-tf="1Y">1Y</button>
+          <button class="tf-btn active" data-tf="ALL">ALL</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="quantCanvas"></canvas>
+        <div class="chart-tooltip" id="chartTooltip">
+          <div class="tt-time" id="ttTime">--</div>
+          <div class="tt-row"><span class="tt-lbl">Balance</span><span class="tt-val val-blue" id="ttBal">--</span></div>
+          <div class="tt-row"><span class="tt-lbl">Equity</span><span class="tt-val val-lime" id="ttEq">--</span></div>
+          <div class="tt-row"><span class="tt-lbl">Thả nổi</span><span class="tt-val" id="ttFlt">--</span></div>
+          <div class="tt-row"><span class="tt-lbl">Deposit Load</span><span class="tt-val val-lime" id="ttLoad">--</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
+      <div id="footerRight">0 điểm dữ liệu</div>
+    </footer>
+  </div>
+
+  <!-- ===== HỘP THOẠI CÀI ĐẶT ===== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⚙ Cài đặt hiển thị &amp; kết nối</h3>
+        <button id="btnCloseModal" class="icon-btn">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <span>Độ mờ lưới TradingView (<strong id="lblGridOp">7%</strong>)</span>
+        <input id="rngGridOp" type="range" min="0" max="20" step="1" value="7" />
+      </div>
+
+      <div class="setting-row">
+        <span>Độ dày nét vẽ (<strong id="lblLineW">1.8px</strong>)</span>
+        <input id="rngLineW" type="range" min="1.0" max="3.0" step="0.2" value="1.8" />
+      </div>
+
+      <div class="setting-row">
+        <span>Hiệu ứng phát sáng đường kẻ</span>
+        <select id="selGlow">
+          <option value="on">Bật (Nổi bật)</option>
+          <option value="off">Tắt (Sắc nét thuần)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <span>Tự động tải lại dữ liệu</span>
+        <select id="selRefresh">
+          <option value="300">Mỗi 5 phút (Khuyên dùng)</option>
+          <option value="120">Mỗi 2 phút</option>
+          <option value="600">Mỗi 10 phút</option>
+          <option value="0">Chỉ tải thủ công</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <span>Tải file CSV về máy</span>
+        <button id="btnExportCsv" class="icon-btn">⬇ Xuất history.csv</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnDisconnect" class="btn-danger">Đổi Gist ID / Khóa lại</button>
+        <button id="btnSaveSettings" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Lưu &amp; Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_GIST_KEY  = "tanin_quant_gist_id_v1";
+      const STORAGE_PREFS_KEY = "tanin_quant_prefs_v1";
+
+      const COLORS = {
+        balance: "#00BFFF", // DeepSkyBlue
+        equity:  "#00FF00", // Lime
+        text:    "#FFFFFF"  // Pure White for chart axes & labels
+      };
+
+      let prefs = {
+        gridOpacity: 7,
+        lineWidth: 1.8,
+        glow: true,
+        autoRefreshSec: 300
+      };
+
+      let state = {
+        gistId: "",
+        rawCsv: "",
+        allPoints: [],
+        viewPoints: [],
+        live: null,
+        timeframe: "ALL",
+        hoverIdx: -1,
+        refreshTimer: null,
+        layout: null
+      };
+
+      // DOM refs
+      const el = {
+        lockOverlay:  document.getElementById("lockOverlay"),
+        appWrap:      document.getElementById("appWrap"),
+        inputGistId:  document.getElementById("inputGistId"),
+        lockError:    document.getElementById("lockError"),
+        btnConnect:   document.getElementById("btnConnect"),
+        subHeader:    document.getElementById("subHeader"),
+        statusPill:   document.getElementById("statusPill"),
+        statusText:   document.getElementById("statusText"),
+        chipUpdated:  document.getElementById("chipUpdated"),
+        chipPositions:document.getElementById("chipPositions"),
+        btnRefresh:   document.getElementById("btnRefresh"),
+        btnSettings:  document.getElementById("btnSettings"),
+        kpiBalance:   document.getElementById("kpiBalance"),
+        kpiBalanceSub:document.getElementById("kpiBalanceSub"),
+        kpiEquity:    document.getElementById("kpiEquity"),
+        kpiEquitySub: document.getElementById("kpiEquitySub"),
+        cardFloat:    document.getElementById("cardFloat"),
+        kpiFloat:     document.getElementById("kpiFloat"),
+        kpiFloatSub:  document.getElementById("kpiFloatSub"),
+        cardNet:      document.getElementById("cardNet"),
+        kpiNet:       document.getElementById("kpiNet"),
+        kpiNetSub:    document.getElementById("kpiNetSub"),
+        kpiDD:        document.getElementById("kpiDD"),
+        kpiDDSub:     document.getElementById("kpiDDSub"),
+        kpiLoad:      document.getElementById("kpiLoad"),
+        kpiLoadSub:   document.getElementById("kpiLoadSub"),
+        tfGroup:      document.getElementById("tfGroup"),
+        canvasStage:  document.getElementById("canvasStage"),
+        canvas:       document.getElementById("quantCanvas"),
+        tooltip:      document.getElementById("chartTooltip"),
+        ttTime:       document.getElementById("ttTime"),
+        ttBal:        document.getElementById("ttBal"),
+        ttEq:         document.getElementById("ttEq"),
+        ttFlt:        document.getElementById("ttFlt"),
+        ttLoad:       document.getElementById("ttLoad"),
+        footerLeft:   document.getElementById("footerLeft"),
+        footerRight:  document.getElementById("footerRight"),
+        settingsModal:document.getElementById("settingsModal"),
+        btnCloseModal:document.getElementById("btnCloseModal"),
+        rngGridOp:    document.getElementById("rngGridOp"),
+        lblGridOp:    document.getElementById("lblGridOp"),
+        rngLineW:     document.getElementById("rngLineW"),
+        lblLineW:     document.getElementById("lblLineW"),
+        selGlow:      document.getElementById("selGlow"),
+        selRefresh:   document.getElementById("selRefresh"),
+        btnExportCsv: document.getElementById("btnExportCsv"),
+        btnDisconnect:document.getElementById("btnDisconnect"),
+        btnSaveSettings:document.getElementById("btnSaveSettings")
+      };
+
+      const ctx = el.canvas.getContext("2d");
+
+      // ===== UTILITIES =====
+      function extractGistId(raw) {
+        const s = (raw || "").trim();
+        if (!s) return "";
+        // Support full URL like https://gist.github.com/user/3a06d45f...
+        const urlMatch = s.match(/([a-fA-F0-9]{20,64})(?:\/?#.*)?$/);
+        if (urlMatch) return urlMatch[1];
+        return s.replace(/[^a-fA-F0-9]/g, "");
+      }
+
+      // iOS Safari safe date parser for "YYYY-MM-DD HH:MM" or "YYYY-MM-DD HH:MM:SS"
+      function parseMT5Time(str) {
+        if (!str) return null;
+        const clean = str.trim().replace(/\./g, "-");
+        const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        if (!m) return null;
+        return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+      }
+
+      function fmtMoney(v, showSign) {
+        if (!isFinite(v)) return "$--";
+        const abs = Math.abs(v);
+        const formatted = abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (showSign) return (v >= 0 ? "+$" : "-$") + formatted;
+        return (v < 0 ? "-$" : "$") + formatted;
+      }
+
+      function fmtMoneyAxis(v) {
+        if (!isFinite(v)) return "";
+        if (Math.abs(v) >= 1000) {
+          return "$" + Math.round(v).toLocaleString("en-US");
+        }
+        return "$" + v.toFixed(0);
+      }
+
+      function fmtDateAxis(d, shortSpan) {
+        const pad = (n) => (n < 10 ? "0" + n : "" + n);
+        if (shortSpan) {
+          return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        }
+        return d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
+      }
+
+      function loadPrefs() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY) || "null");
+          if (saved) prefs = Object.assign(prefs, saved);
+        } catch (e) {}
+        el.rngGridOp.value = prefs.gridOpacity;
+        el.lblGridOp.textContent = prefs.gridOpacity + "%";
+        el.rngLineW.value = prefs.lineWidth;
+        el.lblLineW.textContent = Number(prefs.lineWidth).toFixed(1) + "px";
+        el.selGlow.value = prefs.glow ? "on" : "off";
+        el.selRefresh.value = String(prefs.autoRefreshSec);
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      // ===== PARSE DATA =====
+      function parseCsv(csvText) {
+        const rows = (csvText || "").split(/\r?\n/);
+        const pts = [];
+        for (let i = 0; i < rows.length; i++) {
+          const line = rows[i].trim();
+          if (!line || line.toLowerCase().startsWith("timestamp")) continue;
+          const cols = line.split(",");
+          if (cols.length < 4) continue;
+          const d = parseMT5Time(cols[0]);
+          const bal = parseFloat(cols[1]);
+          const eq  = parseFloat(cols[2]);
+          const ld  = parseFloat(cols[3]);
+          if (!d || isNaN(bal) || isNaN(eq)) continue;
+          pts.push({
+            rawTime: cols[0].trim(),
+            date: d,
+            ts: d.getTime(),
+            balance: bal,
+            equity: eq,
+            load: isNaN(ld) ? 0 : ld
+          });
+        }
+        pts.sort((a, b) => a.ts - b.ts);
+        return pts;
+      }
+
+      // ===== FETCH FROM GITHUB GIST API =====
+      async function fetchGistData(gistId, isInitialConnect) {
+        el.btnRefresh.disabled = true;
+        try {
+          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId), {
+            headers: { "Accept": "application/vnd.github+json" },
+            cache: "no-store"
+          });
+
+          if (!resp.ok) {
+            if (resp.status === 404) throw new Error("Không tìm thấy Secret Gist (404). Kiểm tra lại mã Gist ID.");
+            if (resp.status === 403) throw new Error("Vượt giới hạn tạm thời của GitHub (60 lượt/giờ). Vui lòng đợi ít phút.");
+            throw new Error("Lỗi kết nối GitHub HTTP " + resp.status);
+          }
+
+          const gist = await resp.json();
+          const files = gist.files || {};
+          if (!files["history.csv"] && !files["live.json"]) {
+            throw new Error("Gist này không chứa file history.csv hoặc live.json.");
+          }
+
+          let csvContent = "";
+          if (files["history.csv"]) {
+            if (files["history.csv"].truncated && files["history.csv"].raw_url) {
+              const rRaw = await fetch(files["history.csv"].raw_url, { cache: "no-store" });
+              csvContent = await rRaw.text();
+            } else {
+              csvContent = files["history.csv"].content || "";
+            }
+          }
+
+          let liveObj = null;
+          if (files["live.json"] && files["live.json"].content) {
+            try { liveObj = JSON.parse(files["live.json"].content); } catch (e) {}
+          }
+
+          state.rawCsv = csvContent;
+          state.live = liveObj;
+          const pts = parseCsv(csvContent);
+
+          // Append freshest live.json tick if newer than last CSV row
+          if (liveObj && isFinite(liveObj.balance) && isFinite(liveObj.equity)) {
+            const liveDate = parseMT5Time(liveObj.updated);
+            if (liveDate) {
+              const lastPt = pts.length ? pts[pts.length - 1] : null;
+              if (!lastPt || liveDate.getTime() > lastPt.ts) {
+                pts.push({
+                  rawTime: liveObj.updated.slice(0, 16),
+                  date: liveDate,
+                  ts: liveDate.getTime(),
+                  balance: Number(liveObj.balance),
+                  equity: Number(liveObj.equity),
+                  load: Number(liveObj.deposit_load || 0)
+                });
+              }
+            }
+          }
+
+          state.allPoints = pts;
+          applyTimeframe();
+          updateKpiCards();
+          drawChart();
+
+          if (isInitialConnect) {
+            localStorage.setItem(STORAGE_GIST_KEY, gistId);
+            state.gistId = gistId;
+            el.lockOverlay.classList.add("hidden");
+            el.appWrap.classList.remove("hidden");
+            // Recalculate canvas size once visible
+            requestAnimationFrame(() => { resizeCanvas(); drawChart(); });
+            setupAutoRefresh();
+          }
+
+          const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+          el.footerLeft.textContent = "GitHub Secret Gist • Gist: " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + " • Sync lúc " + nowStr;
+          return true;
+        } catch (err) {
+          if (isInitialConnect) {
+            el.lockError.textContent = err.message || "Không thể kết nối tới GitHub.";
+          } else {
+            el.statusPill.className = "status-pill error";
+            el.statusText.textContent = "LỖI SYNC";
+            el.footerLeft.textContent = err.message || "Lỗi kết nối GitHub";
+          }
+          return false;
+        } finally {
+          el.btnRefresh.disabled = false;
+        }
+      }
+
+      // ===== UPDATE KPI =====
+      function updateKpiCards() {
+        const pts = state.allPoints;
+        const last = pts.length ? pts[pts.length - 1] : null;
+        const lv = state.live || {};
+
+        const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance)
+                        : (pts.length ? pts[0].balance : 100000);
+        const bal  = isFinite(lv.balance) ? Number(lv.balance) : (last ? last.balance : initBal);
+        const eq   = isFinite(lv.equity)  ? Number(lv.equity)  : (last ? last.equity : bal);
+        const flt  = isFinite(lv.floating) ? Number(lv.floating) : (eq - bal);
+        const fltPct = bal > 0 ? (flt / bal) * 100 : 0;
+        const net  = isFinite(lv.net_profit) ? Number(lv.net_profit) : (bal - initBal);
+        const netPct = initBal > 0 ? (net / initBal) * 100 : 0;
+        const load = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
+        const margin = isFinite(lv.margin) ? Number(lv.margin) : (eq * load / 100);
+        const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : 0;
+        const totalLots  = isFinite(lv.total_lots)  ? Number(lv.total_lots)  : 0;
+
+        // Compute Peak Equity & Max DD across all points
+        let peakEq = initBal;
+        let calcDD = 0;
+        for (let i = 0; i < pts.length; i++) {
+          if (pts[i].equity > peakEq) peakEq = pts[i].equity;
+          if (peakEq > 0) {
+            const dd = ((peakEq - pts[i].equity) / peakEq) * 100;
+            if (dd > calcDD) calcDD = dd;
+          }
+        }
+        if (eq > peakEq) peakEq = eq;
+        const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
+
+        // Status pill
+        const st = (lv.status || "LIVE").toUpperCase();
+        if (st === "WEEKEND") {
+          el.statusPill.className = "status-pill weekend";
+          el.statusText.textContent = "CUỐI TUẦN";
+        } else {
+          el.statusPill.className = "status-pill";
+          el.statusText.textContent = st;
+        }
+
+        const intervalStr = lv.interval || "M30";
+        el.subHeader.textContent = "DARWINEX ZERO • MT5 LIVE • " + intervalStr;
+        el.chipUpdated.textContent = lv.updated ? lv.updated.slice(5) : (last ? last.rawTime.slice(5) : "--");
+        el.chipPositions.textContent = openTrades + " lệnh (" + totalLots.toFixed(2) + "L)";
+
+        // Card 1: Balance
+        el.kpiBalance.textContent = fmtMoney(bal, false);
+        el.kpiBalanceSub.textContent = "Vốn gốc: " + fmtMoney(initBal, false);
+
+        // Card 2: Equity
+        el.kpiEquity.textContent = fmtMoney(eq, false);
+        el.kpiEquitySub.textContent = "Đỉnh Equity: " + fmtMoney(peakEq, false);
+
+        // Card 3: Floating
+        const fltPos = flt >= 0;
+        el.kpiFloat.textContent = fmtMoney(flt, true);
+        el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
+        el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
+        el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh (" + totalLots.toFixed(2) + "L)";
+
+        // Card 4: Net Profit
+        const netPos = net >= 0;
+        el.kpiNet.textContent = fmtMoney(net, true);
+        el.kpiNet.className = "kpi-val " + (netPos ? "val-pos" : "val-neg");
+        el.cardNet.style.setProperty("--card-accent", netPos ? "#00E676" : "#FF5252");
+        el.kpiNetSub.textContent = (netPct >= 0 ? "+" : "") + netPct.toFixed(2) + "% từ vốn gốc";
+
+        // Card 5: Max DD
+        el.kpiDD.textContent = "-" + maxDD.toFixed(2) + "%";
+        el.kpiDDSub.textContent = maxDD < 3 ? "Mức an toàn cao" : (maxDD < 6 ? "Trong vùng kiểm soát" : "Cần theo dõi rủi ro");
+
+        // Card 6: Deposit Load
+        el.kpiLoad.textContent = load.toFixed(2) + "%";
+        el.kpiLoadSub.textContent = "Margin: " + fmtMoney(margin, false);
+      }
+
+      // ===== TIMEFRAME FILTER =====
+      function applyTimeframe() {
+        const all = state.allPoints;
+        if (!all.length || state.timeframe === "ALL") {
+          state.viewPoints = all.slice();
+        } else {
+          const latestTs = all[all.length - 1].ts;
+          const daysMap = { "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365 };
+          const cutoff = latestTs - (daysMap[state.timeframe] || 3650) * 86400000;
+          const filtered = all.filter((p) => p.ts >= cutoff);
+          state.viewPoints = filtered.length >= 2 ? filtered : all.slice();
+        }
+        el.footerRight.textContent = state.viewPoints.length.toLocaleString("en-US") + " / " + state.allPoints.length.toLocaleString("en-US") + " điểm dữ liệu";
+      }
+
+      // ===== CANVAS RESIZE & DRAW =====
+      function resizeCanvas() {
+        const rect = el.canvasStage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        el.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        el.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawChart() {
+        const rect = el.canvasStage.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w < 10 || h < 10) return;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#080C12";
+        ctx.fillRect(0, 0, w, h);
+
+        const data = state.viewPoints;
+        if (!data.length) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = "center";
+          ctx.fillText("Chưa có dữ liệu lịch sử trong history.csv", w / 2, h / 2);
+          return;
+        }
+
+        const isMobile = w < 600;
+        const padLeft  = isMobile ? 10 : 16;
+        const padRight = isMobile ? 64 : 84;
+        const padTop   = 18;
+        const padBot   = 28;
+        const gapMid   = 26;
+
+        const plotW = Math.max(50, w - padLeft - padRight);
+        const totalPlotH = Math.max(120, h - padTop - padBot - gapMid);
+        const topH = Math.round(totalPlotH * 0.72);
+        const botH = totalPlotH - topH;
+        const botTop = padTop + topH + gapMid;
+
+        // Calculate Y bounds for Balance & Equity
+        let minY = Infinity, maxY = -Infinity, maxLoad = 0;
+        for (let i = 0; i < data.length; i++) {
+          const p = data[i];
+          if (p.balance < minY) minY = p.balance;
+          if (p.equity < minY)  minY = p.equity;
+          if (p.balance > maxY) maxY = p.balance;
+          if (p.equity > maxY)  maxY = p.equity;
+          if (p.load > maxLoad) maxLoad = p.load;
+        }
+
+        let spanY = maxY - minY;
+        const minVisibleSpan = Math.max(300, maxY * 0.004);
+        if (spanY < minVisibleSpan) {
+          const mid = (maxY + minY) / 2;
+          minY = mid - minVisibleSpan / 2;
+          maxY = mid + minVisibleSpan / 2;
+        } else {
+          minY -= spanY * 0.08;
+          maxY += spanY * 0.08;
+        }
+
+        const loadAxisMax = Math.max(25, Math.ceil((maxLoad * 1.15) / 5) * 5);
+
+        const xAt = (i) => {
+          if (data.length === 1) return padLeft + plotW * 0.5;
+          return padLeft + (i / (data.length - 1)) * plotW;
+        };
+        const yTopAt = (val) => padTop + (1 - (val - minY) / (maxY - minY)) * topH;
+        const yBotAt = (val) => botTop + (1 - Math.min(val, loadAxisMax) / loadAxisMax) * botH;
+
+        state.layout = { w, h, padLeft, padRight, padTop, topH, botTop, botH, plotW, minY, maxY, loadAxisMax, xAt, yTopAt, yBotAt };
+
+        // Subtle TradingView Grid
+        const gridAlpha = Math.max(0, Math.min(0.25, prefs.gridOpacity / 100));
+        ctx.strokeStyle = "rgba(255, 255, 255, " + gridAlpha.toFixed(3) + ")";
+        ctx.lineWidth = 1;
+
+        // Horizontal grid lines (Top panel)
+        const hStepsTop = isMobile ? 5 : 6;
+        ctx.font = (isMobile ? "600 10px " : "600 11px ") + 'ui-monospace, Consolas, monospace';
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i <= hStepsTop; i++) {
+          const ratio = i / hStepsTop;
+          const y = Math.round(padTop + ratio * topH) + 0.5;
+          const val = maxY - ratio * (maxY - minY);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = COLORS.text; // Pure white #FFFFFF
+          ctx.textAlign = "left";
+          ctx.fillText(fmtMoneyAxis(val), padLeft + plotW + 7, y);
+        }
+
+        // Horizontal grid lines (Bottom panel - Deposit Load)
+        const hStepsBot = 2;
+        for (let i = 0; i <= hStepsBot; i++) {
+          const ratio = i / hStepsBot;
+          const y = Math.round(botTop + ratio * botH) + 0.5;
+          const val = loadAxisMax * (1 - ratio);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = COLORS.text; // Pure white #FFFFFF
+          ctx.textAlign = "left";
+          ctx.fillText(val.toFixed(1) + "%", padLeft + plotW + 7, y);
+        }
+
+        // Vertical grid lines & X-axis dates (Pure white #FFFFFF)
+        const vSteps = isMobile ? 3 : 6;
+        const shortSpan = (data[data.length - 1].ts - data[0].ts) < 2 * 86400000;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+
+        const drawnIndices = new Set();
+        for (let s = 0; s <= vSteps; s++) {
+          const idx = data.length === 1 ? 0 : Math.round((s / vSteps) * (data.length - 1));
+          if (drawnIndices.has(idx)) continue;
+          drawnIndices.add(idx);
+          const x = Math.round(xAt(idx)) + 0.5;
+
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + topH);
+          ctx.moveTo(x, botTop);
+          ctx.lineTo(x, botTop + botH);
+          ctx.stroke();
+
+          // Keep edge labels cleanly inside frame
+          let labelX = x;
+          if (s === 0 && !isMobile) ctx.textAlign = "left";
+          else if (s === vSteps && !isMobile) ctx.textAlign = "right";
+          else ctx.textAlign = "center";
+
+          ctx.fillStyle = COLORS.text;
+          ctx.fillText(fmtDateAxis(data[idx].date, shortSpan), labelX, botTop + botH + 7);
+        }
+
+        // Panel separator + DEPOSIT LOAD title (Pure white #FFFFFF)
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padLeft + 0.5, padTop + 0.5, plotW, topH);
+        ctx.strokeRect(padLeft + 0.5, botTop + 0.5, plotW, botH);
+
+        ctx.fillStyle = COLORS.text;
+        ctx.font = (isMobile ? "700 10px " : "700 11px ") + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("DEPOSIT LOAD (%)", padLeft, padTop + topH + gapMid * 0.54);
+
+        // ===== DRAW DEPOSIT LOAD BARS (LIME #00FF00) =====
+        const barSlot = data.length > 1 ? plotW / data.length : Math.min(24, plotW * 0.15);
+        const barW = Math.max(1.5, Math.min(14, barSlot * 0.72));
+        for (let i = 0; i < data.length; i++) {
+          const x = xAt(i);
+          const y = yBotAt(data[i].load);
+          const barH = Math.max(1, botTop + botH - y);
+          ctx.fillStyle = "rgba(0, 255, 0, 0.78)";
+          ctx.fillRect(x - barW / 2, y, barW, barH);
+        }
+
+        // ===== DRAW BALANCE & EQUITY LINES =====
+        function drawSeries(key, color, fillUnder) {
+          ctx.save();
+          if (data.length === 1) {
+            const x = xAt(0);
+            const y = yTopAt(data[0][key]);
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Number(prefs.lineWidth);
+            ctx.moveTo(padLeft, y);
+            ctx.lineTo(padLeft + plotW, y);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return;
+          }
+
+          if (fillUnder) {
+            const grad = ctx.createLinearGradient(0, padTop, 0, padTop + topH);
+            grad.addColorStop(0, "rgba(0, 191, 255, 0.14)");
+            grad.addColorStop(1, "rgba(0, 191, 255, 0.00)");
+            ctx.beginPath();
+            ctx.moveTo(xAt(0), yTopAt(data[0][key]));
+            for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i][key]));
+            ctx.lineTo(xAt(data.length - 1), padTop + topH);
+            ctx.lineTo(xAt(0), padTop + topH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(xAt(0), yTopAt(data[0][key]));
+          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i][key]));
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Number(prefs.lineWidth);
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          if (prefs.glow) {
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 7;
+          }
+          ctx.stroke();
+
+          // End point live dot
+          const lastX = xAt(data.length - 1);
+          const lastY = yTopAt(data[data.length - 1][key]);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(lastX, lastY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Balance first (DeepSkyBlue), Equity on top (Lime)
+        drawSeries("balance", COLORS.balance, true);
+        drawSeries("equity",  COLORS.equity,  false);
+
+        // ===== DRAW CROSSHAIR ON HOVER / TOUCH =====
+        if (state.hoverIdx >= 0 && state.hoverIdx < data.length) {
+          const p = data[state.hoverIdx];
+          const hx = Math.round(xAt(state.hoverIdx)) + 0.5;
+          const hyBal = yTopAt(p.balance);
+          const hyEq  = yTopAt(p.equity);
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, padTop);
+          ctx.lineTo(hx, padTop + topH);
+          ctx.moveTo(hx, botTop);
+          ctx.lineTo(hx, botTop + botH);
+          ctx.moveTo(padLeft, hyEq);
+          ctx.lineTo(padLeft + plotW, hyEq);
+          ctx.stroke();
+          ctx.restore();
+
+          // Highlight markers
+          ctx.fillStyle = COLORS.balance;
+          ctx.beginPath(); ctx.arc(hx, hyBal, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = COLORS.equity;
+          ctx.beginPath(); ctx.arc(hx, hyEq, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // ===== POINTER / TOUCH INTERACTION =====
+      function handlePointer(clientX) {
+        const L = state.layout;
+        const data = state.viewPoints;
+        if (!L || !data.length) return;
+
+        const rect = el.canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        if (x < L.padLeft || x > L.padLeft + L.plotW) {
+          hideHover();
+          return;
+        }
+
+        let idx = 0;
+        if (data.length > 1) {
+          const ratio = (x - L.padLeft) / L.plotW;
+          idx = Math.max(0, Math.min(data.length - 1, Math.round(ratio * (data.length - 1))));
+        }
+
+        if (idx !== state.hoverIdx) {
+          state.hoverIdx = idx;
+          drawChart();
+        }
+
+        const p = data[idx];
+        const flt = p.equity - p.balance;
+        el.ttTime.textContent = p.rawTime;
+        el.ttBal.textContent  = fmtMoney(p.balance, false);
+        el.ttEq.textContent   = fmtMoney(p.equity, false);
+        el.ttFlt.textContent  = fmtMoney(flt, true);
+        el.ttFlt.className    = "tt-val " + (flt >= 0 ? "val-pos" : "val-neg");
+        el.ttLoad.textContent = p.load.toFixed(2) + "%";
+
+        const px = L.xAt(idx);
+        const ttW = el.tooltip.offsetWidth || 200;
+        let left = px + 14;
+        if (left + ttW > L.w - 10) left = px - ttW - 14;
+        if (left < 10) left = 10;
+
+        el.tooltip.style.left = left + "px";
+        el.tooltip.style.top  = "18px";
+        el.tooltip.classList.add("visible");
+      }
+
+      function hideHover() {
+        if (state.hoverIdx !== -1) {
+          state.hoverIdx = -1;
+          el.tooltip.classList.remove("visible");
+          drawChart();
+        }
+      }
+
+      function setupAutoRefresh() {
+        if (state.refreshTimer) clearInterval(state.refreshTimer);
+        if (prefs.autoRefreshSec > 0 && state.gistId) {
+          state.refreshTimer = setInterval(() => {
+            if (!document.hidden && state.gistId) {
+              fetchGistData(state.gistId, false);
+            }
+          }, prefs.autoRefreshSec * 1000);
+        }
+      }
+
+      // ===== EVENT BINDINGS =====
+      el.btnConnect.addEventListener("click", () => {
+        el.lockError.textContent = "";
+        const id = extractGistId(el.inputGistId.value);
+        if (id.length < 15) {
+          el.lockError.textContent = "Mã Gist ID không hợp lệ. Hãy dán đúng chuỗi ID hoặc nguyên link Gist.";
+          return;
+        }
+        el.btnConnect.textContent = "ĐANG KẾT NỐI...";
+        el.btnConnect.disabled = true;
+        fetchGistData(id, true).finally(() => {
+          el.btnConnect.textContent = "KẾT NỐI & MỞ ĐỒ THỊ";
+          el.btnConnect.disabled = false;
+        });
+      });
+
+      el.inputGistId.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") el.btnConnect.click();
+      });
+
+      el.btnRefresh.addEventListener("click", () => {
+        if (state.gistId) fetchGistData(state.gistId, false);
+      });
+
+      el.tfGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tf-btn");
+        if (!btn) return;
+        el.tfGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.timeframe = btn.dataset.tf;
+        state.hoverIdx = -1;
+        el.tooltip.classList.remove("visible");
+        applyTimeframe();
+        drawChart();
+      });
+
+      el.canvas.addEventListener("mousemove", (e) => handlePointer(e.clientX));
+      el.canvas.addEventListener("mouseleave", hideHover);
+      el.canvas.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length) handlePointer(e.touches[0].clientX);
+      }, { passive: true });
+      el.canvas.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length) handlePointer(e.touches[0].clientX);
+      }, { passive: true });
+      el.canvas.addEventListener("touchend", () => setTimeout(hideHover, 1800));
+
+      // Settings Modal
+      el.btnSettings.addEventListener("click", () => el.settingsModal.classList.remove("hidden"));
+      el.btnCloseModal.addEventListener("click", () => el.settingsModal.classList.add("hidden"));
+      el.settingsModal.addEventListener("click", (e) => {
+        if (e.target === el.settingsModal) el.settingsModal.classList.add("hidden");
+      });
+
+      el.rngGridOp.addEventListener("input", () => {
+        prefs.gridOpacity = Number(el.rngGridOp.value);
+        el.lblGridOp.textContent = prefs.gridOpacity + "%";
+        drawChart();
+      });
+      el.rngLineW.addEventListener("input", () => {
+        prefs.lineWidth = Number(el.rngLineW.value);
+        el.lblLineW.textContent = prefs.lineWidth.toFixed(1) + "px";
+        drawChart();
+      });
+      el.selGlow.addEventListener("change", () => {
+        prefs.glow = el.selGlow.value === "on";
+        drawChart();
+      });
+      el.selRefresh.addEventListener("change", () => {
+        prefs.autoRefreshSec = Number(el.selRefresh.value);
+      });
+      el.btnSaveSettings.addEventListener("click", () => {
+        savePrefs();
+        setupAutoRefresh();
+        el.settingsModal.classList.add("hidden");
+      });
+
+      el.btnExportCsv.addEventListener("click", () => {
+        if (!state.rawCsv) return;
+        const blob = new Blob([state.rawCsv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "TaninQuant_history.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      el.btnDisconnect.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_GIST_KEY);
+        state.gistId = "";
+        if (state.refreshTimer) clearInterval(state.refreshTimer);
+        el.settingsModal.classList.add("hidden");
+        el.appWrap.classList.add("hidden");
+        el.inputGistId.value = "";
+        el.lockError.textContent = "";
+        el.lockOverlay.classList.remove("hidden");
+      });
+
+      window.addEventListener("resize", () => {
+        if (!el.appWrap.classList.contains("hidden")) {
+          resizeCanvas();
+          drawChart();
+        }
+      });
+
+      // ===== BOOT =====
+      loadPrefs();
+      const savedId = localStorage.getItem(STORAGE_GIST_KEY);
+      if (savedId) {
+        state.gistId = savedId;
+        el.appWrap.classList.remove("hidden");
+        resizeCanvas();
+        fetchGistData(savedId, false);
+        setupAutoRefresh();
+      } else {
+        el.lockOverlay.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
