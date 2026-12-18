@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0B0F17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Tanin Quant" />
   <title>TANIN QUANT MONITOR — Live Darwinex Zero</title>
   <style>
@@ -38,6 +38,15 @@
       font-family: var(--font-sans);
       min-height: 100vh;
       overflow-x: hidden;
+    }
+
+    /* Thanh chắn an toàn trên cùng cho iOS Standalone App */
+    .ios-safe-top {
+      position: sticky;
+      top: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--bg-base);
+      z-index: 4000;
     }
 
     /* ===== LOCK / CONNECT SCREEN ===== */
@@ -341,6 +350,13 @@
     }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-swatch { width: 12px; height: 3px; border-radius: 2px; }
+    .legend-swatch-area {
+      width: 12px;
+      height: 10px;
+      border-radius: 2px;
+      border-top: 2px solid #00BFFF;
+      background: linear-gradient(180deg, rgba(0, 191, 255, 0.55) 0%, rgba(0, 191, 255, 0.04) 100%);
+    }
 
     .tf-group {
       display: inline-flex;
@@ -432,6 +448,16 @@
       color: var(--text-muted);
       padding: 2px 4px;
     }
+    .footer-right-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .countdown-badge {
+      color: var(--accent-balance);
+      font-weight: 600;
+    }
 
     /* Settings Modal */
     .modal-backdrop {
@@ -447,7 +473,7 @@
     .modal-backdrop.hidden { display: none; }
     .modal-box {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       background: var(--bg-card);
       border: 1px solid var(--border-active);
       border-radius: 12px;
@@ -472,7 +498,7 @@
       font-size: 12.5px;
       color: var(--text-primary);
     }
-    .setting-row input[type="range"] { width: 130px; accent-color: var(--accent-balance); }
+    .setting-row input[type="range"] { width: 125px; accent-color: var(--accent-balance); }
     .setting-row select {
       background: var(--bg-base);
       color: #FFFFFF;
@@ -502,15 +528,13 @@
     .btn-danger:hover { background: rgba(255, 82, 82, 0.25); }
 
     /* ===== RESPONSIVE BREAKPOINTS ===== */
-    /* 19-inch / Medium Desktop: 3 cols x 2 rows */
     @media (max-width: 1279px) {
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
       .kpi-val { font-size: 19px; }
     }
 
-    /* Mobile / iPhone 8 Plus: 2 cols x 3 rows compact */
     @media (max-width: 767px) {
-      .app-wrap { padding: 8px 10px 14px; gap: 8px; }
+      .app-wrap { padding: 8px 10px 16px; gap: 8px; }
       .top-bar { padding: 9px 11px; gap: 8px; }
       .app-title { font-size: 13.5px; }
       .app-sub { font-size: 10px; }
@@ -530,8 +554,9 @@
   </style>
 </head>
 <body>
+  <div class="ios-safe-top"></div>
 
-  <!-- ===== MÀN HÌNH KHÓA KẾT NỐI (KHÔNG LƯU CỨNG GIST ID TRONG CODE) ===== -->
+  <!-- ===== MÀN HÌNH KHÓA KẾT NỐI ===== -->
   <div id="lockOverlay" class="lock-overlay hidden">
     <div class="lock-card">
       <div class="lock-brand">
@@ -586,7 +611,7 @@
           <span id="statusText">LIVE</span>
         </div>
         <div class="meta-chip" id="chipUpdated">--:--:--</div>
-        <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00L)</div>
+        <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00 Vol)</div>
         <button id="btnRefresh" class="icon-btn" title="Tải dữ liệu mới nhất">↻ <span class="hide-mobile">Tải lại</span></button>
         <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
       </div>
@@ -631,14 +656,14 @@
       </div>
     </section>
 
-    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 STRATEGY TESTER -->
+    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 + OMBRE AREA BALANCE -->
     <section class="chart-shell">
       <div class="chart-toolbar">
         <div class="chart-title-group">
           <div class="chart-title">Đồ thị tài khoản • Balance / Equity</div>
           <div class="legend-group">
             <span class="legend-item">
-              <span class="legend-swatch" style="background:#00BFFF;"></span>Balance
+              <span class="legend-swatch-area"></span>Balance (Area)
             </span>
             <span class="legend-item">
               <span class="legend-swatch" style="background:#00FF00;"></span>Equity &amp; Load
@@ -670,7 +695,10 @@
 
     <footer class="footer-bar">
       <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
-      <div id="footerRight">0 điểm dữ liệu</div>
+      <div class="footer-right-group">
+        <span id="countdownBadge" class="countdown-badge">Tự tải sau --:--</span>
+        <span id="footerRight">0 điểm dữ liệu</span>
+      </div>
     </footer>
   </div>
 
@@ -683,13 +711,18 @@
       </div>
 
       <div class="setting-row">
+        <span>Độ đậm vùng loang Balance (<strong id="lblAreaOp">48%</strong>)</span>
+        <input id="rngAreaOp" type="range" min="10" max="80" step="2" value="48" />
+      </div>
+
+      <div class="setting-row">
         <span>Độ mờ lưới TradingView (<strong id="lblGridOp">7%</strong>)</span>
         <input id="rngGridOp" type="range" min="0" max="20" step="1" value="7" />
       </div>
 
       <div class="setting-row">
-        <span>Độ dày nét vẽ (<strong id="lblLineW">1.8px</strong>)</span>
-        <input id="rngLineW" type="range" min="1.0" max="3.0" step="0.2" value="1.8" />
+        <span>Độ dày nét vẽ (<strong id="lblLineW">2.0px</strong>)</span>
+        <input id="rngLineW" type="range" min="1.0" max="3.0" step="0.2" value="2.0" />
       </div>
 
       <div class="setting-row">
@@ -727,7 +760,7 @@
       "use strict";
 
       const STORAGE_GIST_KEY  = "tanin_quant_gist_id_v1";
-      const STORAGE_PREFS_KEY = "tanin_quant_prefs_v1";
+      const STORAGE_PREFS_KEY = "tanin_quant_prefs_v11";
 
       const COLORS = {
         balance: "#00BFFF", // DeepSkyBlue
@@ -736,8 +769,9 @@
       };
 
       let prefs = {
+        areaOpacity: 48,   // % độ đậm ngay sát đường Balance (Ombre loang xuống đáy)
         gridOpacity: 7,
-        lineWidth: 1.8,
+        lineWidth: 2.0,
         glow: true,
         autoRefreshSec: 300
       };
@@ -750,7 +784,10 @@
         live: null,
         timeframe: "ALL",
         hoverIdx: -1,
-        refreshTimer: null,
+        tickTimer: null,
+        lastSyncMs: 0,
+        nextSyncMs: 0,
+        isFetching: false,
         layout: null
       };
 
@@ -792,9 +829,12 @@
         ttFlt:        document.getElementById("ttFlt"),
         ttLoad:       document.getElementById("ttLoad"),
         footerLeft:   document.getElementById("footerLeft"),
+        countdownBadge:document.getElementById("countdownBadge"),
         footerRight:  document.getElementById("footerRight"),
         settingsModal:document.getElementById("settingsModal"),
         btnCloseModal:document.getElementById("btnCloseModal"),
+        rngAreaOp:    document.getElementById("rngAreaOp"),
+        lblAreaOp:    document.getElementById("lblAreaOp"),
         rngGridOp:    document.getElementById("rngGridOp"),
         lblGridOp:    document.getElementById("lblGridOp"),
         rngLineW:     document.getElementById("rngLineW"),
@@ -812,13 +852,11 @@
       function extractGistId(raw) {
         const s = (raw || "").trim();
         if (!s) return "";
-        // Support full URL like https://gist.github.com/user/3a06d45f...
         const urlMatch = s.match(/([a-fA-F0-9]{20,64})(?:\/?#.*)?$/);
         if (urlMatch) return urlMatch[1];
         return s.replace(/[^a-fA-F0-9]/g, "");
       }
 
-      // iOS Safari safe date parser for "YYYY-MM-DD HH:MM" or "YYYY-MM-DD HH:MM:SS"
       function parseMT5Time(str) {
         if (!str) return null;
         const clean = str.trim().replace(/\./g, "-");
@@ -837,9 +875,7 @@
 
       function fmtMoneyAxis(v) {
         if (!isFinite(v)) return "";
-        if (Math.abs(v) >= 1000) {
-          return "$" + Math.round(v).toLocaleString("en-US");
-        }
+        if (Math.abs(v) >= 1000) return "$" + Math.round(v).toLocaleString("en-US");
         return "$" + v.toFixed(0);
       }
 
@@ -856,6 +892,8 @@
           const saved = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY) || "null");
           if (saved) prefs = Object.assign(prefs, saved);
         } catch (e) {}
+        el.rngAreaOp.value = prefs.areaOpacity;
+        el.lblAreaOp.textContent = prefs.areaOpacity + "%";
         el.rngGridOp.value = prefs.gridOpacity;
         el.lblGridOp.textContent = prefs.gridOpacity + "%";
         el.rngLineW.value = prefs.lineWidth;
@@ -865,12 +903,9 @@
       }
 
       function savePrefs() {
-        try {
-          localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
       }
 
-      // ===== PARSE DATA =====
       function parseCsv(csvText) {
         const rows = (csvText || "").split(/\r?\n/);
         const pts = [];
@@ -899,9 +934,13 @@
 
       // ===== FETCH FROM GITHUB GIST API =====
       async function fetchGistData(gistId, isInitialConnect) {
+        if (state.isFetching) return false;
+        state.isFetching = true;
         el.btnRefresh.disabled = true;
+        el.countdownBadge.textContent = "Đang đồng bộ...";
+
         try {
-          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId), {
+          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId) + "?t=" + Date.now(), {
             headers: { "Accept": "application/vnd.github+json" },
             cache: "no-store"
           });
@@ -937,7 +976,6 @@
           state.live = liveObj;
           const pts = parseCsv(csvContent);
 
-          // Append freshest live.json tick if newer than last CSV row
           if (liveObj && isFinite(liveObj.balance) && isFinite(liveObj.equity)) {
             const liveDate = parseMT5Time(liveObj.updated);
             if (liveDate) {
@@ -956,6 +994,8 @@
           }
 
           state.allPoints = pts;
+          state.lastSyncMs = Date.now();
+          scheduleNextSync();
           applyTimeframe();
           updateKpiCards();
           drawChart();
@@ -965,15 +1005,15 @@
             state.gistId = gistId;
             el.lockOverlay.classList.add("hidden");
             el.appWrap.classList.remove("hidden");
-            // Recalculate canvas size once visible
             requestAnimationFrame(() => { resizeCanvas(); drawChart(); });
-            setupAutoRefresh();
+            startCountdownLoop();
           }
 
           const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-          el.footerLeft.textContent = "GitHub Secret Gist • Gist: " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + " • Sync lúc " + nowStr;
+          el.footerLeft.textContent = "GitHub Secret Gist • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + " • Sync lúc " + nowStr;
           return true;
         } catch (err) {
+          scheduleNextSync();
           if (isInitialConnect) {
             el.lockError.textContent = err.message || "Không thể kết nối tới GitHub.";
           } else {
@@ -983,7 +1023,55 @@
           }
           return false;
         } finally {
+          state.isFetching = false;
           el.btnRefresh.disabled = false;
+          updateCountdownLabel();
+        }
+      }
+
+      // ===== SMART AUTO-REFRESH & COUNTDOWN =====
+      function scheduleNextSync() {
+        if (prefs.autoRefreshSec > 0) {
+          state.nextSyncMs = Date.now() + prefs.autoRefreshSec * 1000;
+        } else {
+          state.nextSyncMs = 0;
+        }
+      }
+
+      function updateCountdownLabel() {
+        if (state.isFetching) {
+          el.countdownBadge.textContent = "Đang đồng bộ...";
+          return;
+        }
+        if (prefs.autoRefreshSec <= 0 || !state.nextSyncMs) {
+          el.countdownBadge.textContent = "Tải thủ công";
+          return;
+        }
+        const remSec = Math.max(0, Math.ceil((state.nextSyncMs - Date.now()) / 1000));
+        const mm = Math.floor(remSec / 60);
+        const ss = remSec % 60;
+        el.countdownBadge.textContent = "Tự tải sau " + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
+      }
+
+      function startCountdownLoop() {
+        if (state.tickTimer) clearInterval(state.tickTimer);
+        scheduleNextSync();
+        updateCountdownLabel();
+        state.tickTimer = setInterval(() => {
+          if (!state.gistId) return;
+          updateCountdownLabel();
+          if (prefs.autoRefreshSec > 0 && state.nextSyncMs > 0 && Date.now() >= state.nextSyncMs && !document.hidden) {
+            fetchGistData(state.gistId, false);
+          }
+        }, 1000);
+      }
+
+      function triggerWakeSync() {
+        if (!state.gistId || document.hidden || state.isFetching) return;
+        const elapsedSec = (Date.now() - state.lastSyncMs) / 1000;
+        // Mở sáng màn hình / quay lại app sau > 30 giây -> tự tải số mới nhất ngay
+        if (elapsedSec >= 30) {
+          fetchGistData(state.gistId, false);
         }
       }
 
@@ -1006,7 +1094,6 @@
         const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : 0;
         const totalLots  = isFinite(lv.total_lots)  ? Number(lv.total_lots)  : 0;
 
-        // Compute Peak Equity & Max DD across all points
         let peakEq = initBal;
         let calcDD = 0;
         for (let i = 0; i < pts.length; i++) {
@@ -1019,7 +1106,6 @@
         if (eq > peakEq) peakEq = eq;
         const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
 
-        // Status pill
         const st = (lv.status || "LIVE").toUpperCase();
         if (st === "WEEKEND") {
           el.statusPill.className = "status-pill weekend";
@@ -1032,40 +1118,34 @@
         const intervalStr = lv.interval || "M30";
         el.subHeader.textContent = "DARWINEX ZERO • MT5 LIVE • " + intervalStr;
         el.chipUpdated.textContent = lv.updated ? lv.updated.slice(5) : (last ? last.rawTime.slice(5) : "--");
-        el.chipPositions.textContent = openTrades + " lệnh (" + totalLots.toFixed(2) + "L)";
+        el.chipPositions.textContent = openTrades + " lệnh (" + totalLots.toFixed(2) + " Vol)";
 
-        // Card 1: Balance
         el.kpiBalance.textContent = fmtMoney(bal, false);
         el.kpiBalanceSub.textContent = "Vốn gốc: " + fmtMoney(initBal, false);
 
-        // Card 2: Equity
         el.kpiEquity.textContent = fmtMoney(eq, false);
         el.kpiEquitySub.textContent = "Đỉnh Equity: " + fmtMoney(peakEq, false);
 
-        // Card 3: Floating
         const fltPos = flt >= 0;
         el.kpiFloat.textContent = fmtMoney(flt, true);
         el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
         el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
-        el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh (" + totalLots.toFixed(2) + "L)";
+        // Sửa lỗi dấu ba chấm (...) trên iPhone: gọn sắc nét trên mọi kích thước
+        el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở";
 
-        // Card 4: Net Profit
         const netPos = net >= 0;
         el.kpiNet.textContent = fmtMoney(net, true);
         el.kpiNet.className = "kpi-val " + (netPos ? "val-pos" : "val-neg");
         el.cardNet.style.setProperty("--card-accent", netPos ? "#00E676" : "#FF5252");
         el.kpiNetSub.textContent = (netPct >= 0 ? "+" : "") + netPct.toFixed(2) + "% từ vốn gốc";
 
-        // Card 5: Max DD
         el.kpiDD.textContent = "-" + maxDD.toFixed(2) + "%";
         el.kpiDDSub.textContent = maxDD < 3 ? "Mức an toàn cao" : (maxDD < 6 ? "Trong vùng kiểm soát" : "Cần theo dõi rủi ro");
 
-        // Card 6: Deposit Load
         el.kpiLoad.textContent = load.toFixed(2) + "%";
         el.kpiLoadSub.textContent = "Margin: " + fmtMoney(margin, false);
       }
 
-      // ===== TIMEFRAME FILTER =====
       function applyTimeframe() {
         const all = state.allPoints;
         if (!all.length || state.timeframe === "ALL") {
@@ -1080,7 +1160,6 @@
         el.footerRight.textContent = state.viewPoints.length.toLocaleString("en-US") + " / " + state.allPoints.length.toLocaleString("en-US") + " điểm dữ liệu";
       }
 
-      // ===== CANVAS RESIZE & DRAW =====
       function resizeCanvas() {
         const rect = el.canvasStage.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1121,14 +1200,14 @@
         const botH = totalPlotH - topH;
         const botTop = padTop + topH + gapMid;
 
-        // Calculate Y bounds for Balance & Equity
-        let minY = Infinity, maxY = -Infinity, maxLoad = 0;
+        let minY = Infinity, maxY = -Infinity, maxBal = -Infinity, maxLoad = 0;
         for (let i = 0; i < data.length; i++) {
           const p = data[i];
           if (p.balance < minY) minY = p.balance;
           if (p.equity < minY)  minY = p.equity;
           if (p.balance > maxY) maxY = p.balance;
           if (p.equity > maxY)  maxY = p.equity;
+          if (p.balance > maxBal) maxBal = p.balance;
           if (p.load > maxLoad) maxLoad = p.load;
         }
 
@@ -1139,7 +1218,7 @@
           minY = mid - minVisibleSpan / 2;
           maxY = mid + minVisibleSpan / 2;
         } else {
-          minY -= spanY * 0.08;
+          minY -= spanY * 0.10;
           maxY += spanY * 0.08;
         }
 
@@ -1159,7 +1238,6 @@
         ctx.strokeStyle = "rgba(255, 255, 255, " + gridAlpha.toFixed(3) + ")";
         ctx.lineWidth = 1;
 
-        // Horizontal grid lines (Top panel)
         const hStepsTop = isMobile ? 5 : 6;
         ctx.font = (isMobile ? "600 10px " : "600 11px ") + 'ui-monospace, Consolas, monospace';
         ctx.textBaseline = "middle";
@@ -1173,12 +1251,11 @@
           ctx.lineTo(padLeft + plotW, y);
           ctx.stroke();
 
-          ctx.fillStyle = COLORS.text; // Pure white #FFFFFF
+          ctx.fillStyle = COLORS.text;
           ctx.textAlign = "left";
           ctx.fillText(fmtMoneyAxis(val), padLeft + plotW + 7, y);
         }
 
-        // Horizontal grid lines (Bottom panel - Deposit Load)
         const hStepsBot = 2;
         for (let i = 0; i <= hStepsBot; i++) {
           const ratio = i / hStepsBot;
@@ -1189,15 +1266,14 @@
           ctx.lineTo(padLeft + plotW, y);
           ctx.stroke();
 
-          ctx.fillStyle = COLORS.text; // Pure white #FFFFFF
+          ctx.fillStyle = COLORS.text;
           ctx.textAlign = "left";
           ctx.fillText(val.toFixed(1) + "%", padLeft + plotW + 7, y);
         }
 
-        // Vertical grid lines & X-axis dates (Pure white #FFFFFF)
-        const vSteps = isMobile ? 3 : 6;
+        // Vertical grid lines & X-axis dates (Sửa triệt để lỗi lẹm chữ bên trái trên iPhone)
+        const vSteps = isMobile ? 2 : 6;
         const shortSpan = (data[data.length - 1].ts - data[0].ts) < 2 * 86400000;
-        ctx.textAlign = "center";
         ctx.textBaseline = "top";
 
         const drawnIndices = new Set();
@@ -1214,17 +1290,16 @@
           ctx.lineTo(x, botTop + botH);
           ctx.stroke();
 
-          // Keep edge labels cleanly inside frame
-          let labelX = x;
-          if (s === 0 && !isMobile) ctx.textAlign = "left";
-          else if (s === vSteps && !isMobile) ctx.textAlign = "right";
+          if (data.length === 1) ctx.textAlign = "center";
+          else if (s === 0) ctx.textAlign = "left";
+          else if (s === vSteps) ctx.textAlign = "right";
           else ctx.textAlign = "center";
 
           ctx.fillStyle = COLORS.text;
-          ctx.fillText(fmtDateAxis(data[idx].date, shortSpan), labelX, botTop + botH + 7);
+          ctx.fillText(fmtDateAxis(data[idx].date, shortSpan), x, botTop + botH + 7);
         }
 
-        // Panel separator + DEPOSIT LOAD title (Pure white #FFFFFF)
+        // Frame borders & DEPOSIT LOAD label
         ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
         ctx.lineWidth = 1;
         ctx.strokeRect(padLeft + 0.5, padTop + 0.5, plotW, topH);
@@ -1247,70 +1322,91 @@
           ctx.fillRect(x - barW / 2, y, barW, barH);
         }
 
-        // ===== DRAW BALANCE & EQUITY LINES =====
-        function drawSeries(key, color, fillUnder) {
-          ctx.save();
-          if (data.length === 1) {
-            const x = xAt(0);
-            const y = yTopAt(data[0][key]);
-            ctx.beginPath();
-            ctx.strokeStyle = color;
-            ctx.lineWidth = Number(prefs.lineWidth);
-            ctx.moveTo(padLeft, y);
-            ctx.lineTo(padLeft + plotW, y);
-            ctx.stroke();
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.arc(x, y, 4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-            return;
-          }
+        // ===== 1. BALANCE OMBRE AREA (DEEPSKYBLUE #00BFFF LOANG MỜ XUỐNG ĐÁY) =====
+        ctx.save();
+        const peakBalY = Math.max(padTop, Math.min(padTop + topH - 12, yTopAt(maxBal)));
+        const topAlpha = Math.max(0.08, Math.min(0.85, prefs.areaOpacity / 100));
+        const midAlpha = topAlpha * 0.42;
+        const botAlpha = 0.02;
 
-          if (fillUnder) {
-            const grad = ctx.createLinearGradient(0, padTop, 0, padTop + topH);
-            grad.addColorStop(0, "rgba(0, 191, 255, 0.14)");
-            grad.addColorStop(1, "rgba(0, 191, 255, 0.00)");
-            ctx.beginPath();
-            ctx.moveTo(xAt(0), yTopAt(data[0][key]));
-            for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i][key]));
-            ctx.lineTo(xAt(data.length - 1), padTop + topH);
-            ctx.lineTo(xAt(0), padTop + topH);
-            ctx.closePath();
-            ctx.fillStyle = grad;
-            ctx.fill();
-          }
+        const ombreGrad = ctx.createLinearGradient(0, peakBalY, 0, padTop + topH);
+        ombreGrad.addColorStop(0.00, "rgba(0, 191, 255, " + topAlpha.toFixed(3) + ")");
+        ombreGrad.addColorStop(0.45, "rgba(0, 191, 255, " + midAlpha.toFixed(3) + ")");
+        ombreGrad.addColorStop(1.00, "rgba(0, 191, 255, " + botAlpha.toFixed(3) + ")");
 
-          ctx.beginPath();
-          ctx.moveTo(xAt(0), yTopAt(data[0][key]));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i][key]));
-
-          ctx.strokeStyle = color;
-          ctx.lineWidth = Number(prefs.lineWidth);
-          ctx.lineJoin = "round";
-          ctx.lineCap = "round";
-          if (prefs.glow) {
-            ctx.shadowColor = color;
-            ctx.shadowBlur = 7;
-          }
-          ctx.stroke();
-
-          // End point live dot
-          const lastX = xAt(data.length - 1);
-          const lastY = yTopAt(data[data.length - 1][key]);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(lastX, lastY, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+        ctx.beginPath();
+        if (data.length === 1) {
+          const y0 = yTopAt(data[0].balance);
+          ctx.moveTo(padLeft, y0);
+          ctx.lineTo(padLeft + plotW, y0);
+          ctx.lineTo(padLeft + plotW, padTop + topH);
+          ctx.lineTo(padLeft, padTop + topH);
+        } else {
+          ctx.moveTo(xAt(0), yTopAt(data[0].balance));
+          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
+          ctx.lineTo(xAt(data.length - 1), padTop + topH);
+          ctx.lineTo(xAt(0), padTop + topH);
         }
+        ctx.closePath();
+        ctx.fillStyle = ombreGrad;
+        ctx.fill();
 
-        // Balance first (DeepSkyBlue), Equity on top (Lime)
-        drawSeries("balance", COLORS.balance, true);
-        drawSeries("equity",  COLORS.equity,  false);
+        // Đường viền đỉnh Balance sáng rực phía trên vùng Ombre
+        ctx.beginPath();
+        if (data.length === 1) {
+          const y0 = yTopAt(data[0].balance);
+          ctx.moveTo(padLeft, y0);
+          ctx.lineTo(padLeft + plotW, y0);
+        } else {
+          ctx.moveTo(xAt(0), yTopAt(data[0].balance));
+          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
+        }
+        ctx.strokeStyle = COLORS.balance;
+        ctx.lineWidth = Number(prefs.lineWidth);
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        if (prefs.glow) {
+          ctx.shadowColor = COLORS.balance;
+          ctx.shadowBlur = 9;
+        }
+        ctx.stroke();
 
-        // ===== DRAW CROSSHAIR ON HOVER / TOUCH =====
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = COLORS.balance;
+        ctx.beginPath();
+        ctx.arc(xAt(data.length - 1), yTopAt(data[data.length - 1].balance), 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // ===== 2. EQUITY PURE LINE (LIME #00FF00 GIỮ NGUYÊN SẮC NÉT) =====
+        ctx.save();
+        ctx.beginPath();
+        if (data.length === 1) {
+          const y0 = yTopAt(data[0].equity);
+          ctx.moveTo(padLeft, y0);
+          ctx.lineTo(padLeft + plotW, y0);
+        } else {
+          ctx.moveTo(xAt(0), yTopAt(data[0].equity));
+          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].equity));
+        }
+        ctx.strokeStyle = COLORS.equity;
+        ctx.lineWidth = Number(prefs.lineWidth);
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        if (prefs.glow) {
+          ctx.shadowColor = COLORS.equity;
+          ctx.shadowBlur = 7;
+        }
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = COLORS.equity;
+        ctx.beginPath();
+        ctx.arc(xAt(data.length - 1), yTopAt(data[data.length - 1].equity), 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // ===== CROSSHAIR ON HOVER / TOUCH =====
         if (state.hoverIdx >= 0 && state.hoverIdx < data.length) {
           const p = data[state.hoverIdx];
           const hx = Math.round(xAt(state.hoverIdx)) + 0.5;
@@ -1331,7 +1427,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // Highlight markers
           ctx.fillStyle = COLORS.balance;
           ctx.beginPath(); ctx.arc(hx, hyBal, 4.5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = COLORS.equity;
@@ -1391,17 +1486,6 @@
         }
       }
 
-      function setupAutoRefresh() {
-        if (state.refreshTimer) clearInterval(state.refreshTimer);
-        if (prefs.autoRefreshSec > 0 && state.gistId) {
-          state.refreshTimer = setInterval(() => {
-            if (!document.hidden && state.gistId) {
-              fetchGistData(state.gistId, false);
-            }
-          }, prefs.autoRefreshSec * 1000);
-        }
-      }
-
       // ===== EVENT BINDINGS =====
       el.btnConnect.addEventListener("click", () => {
         el.lockError.textContent = "";
@@ -1448,6 +1532,12 @@
       }, { passive: true });
       el.canvas.addEventListener("touchend", () => setTimeout(hideHover, 1800));
 
+      // Wake-up & tab focus auto-sync
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) triggerWakeSync();
+      });
+      window.addEventListener("focus", triggerWakeSync);
+
       // Settings Modal
       el.btnSettings.addEventListener("click", () => el.settingsModal.classList.remove("hidden"));
       el.btnCloseModal.addEventListener("click", () => el.settingsModal.classList.add("hidden"));
@@ -1455,6 +1545,11 @@
         if (e.target === el.settingsModal) el.settingsModal.classList.add("hidden");
       });
 
+      el.rngAreaOp.addEventListener("input", () => {
+        prefs.areaOpacity = Number(el.rngAreaOp.value);
+        el.lblAreaOp.textContent = prefs.areaOpacity + "%";
+        drawChart();
+      });
       el.rngGridOp.addEventListener("input", () => {
         prefs.gridOpacity = Number(el.rngGridOp.value);
         el.lblGridOp.textContent = prefs.gridOpacity + "%";
@@ -1474,7 +1569,8 @@
       });
       el.btnSaveSettings.addEventListener("click", () => {
         savePrefs();
-        setupAutoRefresh();
+        scheduleNextSync();
+        updateCountdownLabel();
         el.settingsModal.classList.add("hidden");
       });
 
@@ -1492,7 +1588,7 @@
       el.btnDisconnect.addEventListener("click", () => {
         localStorage.removeItem(STORAGE_GIST_KEY);
         state.gistId = "";
-        if (state.refreshTimer) clearInterval(state.refreshTimer);
+        if (state.tickTimer) clearInterval(state.tickTimer);
         el.settingsModal.classList.add("hidden");
         el.appWrap.classList.add("hidden");
         el.inputGistId.value = "";
@@ -1515,7 +1611,7 @@
         el.appWrap.classList.remove("hidden");
         resizeCanvas();
         fetchGistData(savedId, false);
-        setupAutoRefresh();
+        startCountdownLoop();
       } else {
         el.lockOverlay.classList.remove("hidden");
       }
