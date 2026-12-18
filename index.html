@@ -230,6 +230,12 @@
       border: 1px solid var(--border-subtle);
       padding: 5px 9px;
       border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+    .countdown-chip {
+      color: var(--accent-balance);
+      font-weight: 600;
+      border-color: rgba(0, 191, 255, 0.32);
     }
     .icon-btn {
       display: inline-flex;
@@ -448,16 +454,6 @@
       color: var(--text-muted);
       padding: 2px 4px;
     }
-    .footer-right-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .countdown-badge {
-      color: var(--accent-balance);
-      font-weight: 600;
-    }
 
     /* Settings Modal */
     .modal-backdrop {
@@ -536,6 +532,10 @@
     @media (max-width: 767px) {
       .app-wrap { padding: 8px 10px 16px; gap: 8px; }
       .top-bar { padding: 9px 11px; gap: 8px; }
+      .top-right { gap: 5px; }
+      .status-pill { padding: 4px 8px; font-size: 10.5px; }
+      .meta-chip { padding: 4px 7px; font-size: 10.5px; }
+      .icon-btn { padding: 4px 8px; font-size: 11.5px; }
       .app-title { font-size: 13.5px; }
       .app-sub { font-size: 10px; }
       .hide-mobile { display: none; }
@@ -612,6 +612,7 @@
         </div>
         <div class="meta-chip" id="chipUpdated">--:--:--</div>
         <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00 Vol)</div>
+        <div class="meta-chip countdown-chip" id="countdownBadge">Tự tải sau --:--</div>
         <button id="btnRefresh" class="icon-btn" title="Tải dữ liệu mới nhất">↻ <span class="hide-mobile">Tải lại</span></button>
         <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
       </div>
@@ -695,10 +696,7 @@
 
     <footer class="footer-bar">
       <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
-      <div class="footer-right-group">
-        <span id="countdownBadge" class="countdown-badge">Tự tải sau --:--</span>
-        <span id="footerRight">0 điểm dữ liệu</span>
-      </div>
+      <div id="footerRight">0 điểm dữ liệu</div>
     </footer>
   </div>
 
@@ -1069,7 +1067,6 @@
       function triggerWakeSync() {
         if (!state.gistId || document.hidden || state.isFetching) return;
         const elapsedSec = (Date.now() - state.lastSyncMs) / 1000;
-        // Mở sáng màn hình / quay lại app sau > 30 giây -> tự tải số mới nhất ngay
         if (elapsedSec >= 30) {
           fetchGistData(state.gistId, false);
         }
@@ -1130,7 +1127,6 @@
         el.kpiFloat.textContent = fmtMoney(flt, true);
         el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
         el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
-        // Sửa lỗi dấu ba chấm (...) trên iPhone: gọn sắc nét trên mọi kích thước
         el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở";
 
         const netPos = net >= 0;
@@ -1271,7 +1267,7 @@
           ctx.fillText(val.toFixed(1) + "%", padLeft + plotW + 7, y);
         }
 
-        // Vertical grid lines & X-axis dates (Sửa triệt để lỗi lẹm chữ bên trái trên iPhone)
+        // Vertical grid lines & X-axis dates
         const vSteps = isMobile ? 2 : 6;
         const shortSpan = (data[data.length - 1].ts - data[0].ts) < 2 * 86400000;
         ctx.textBaseline = "top";
@@ -1351,7 +1347,7 @@
         ctx.fillStyle = ombreGrad;
         ctx.fill();
 
-        // Đường viền đỉnh Balance sáng rực phía trên vùng Ombre
+        // Đường viền đỉnh Balance
         ctx.beginPath();
         if (data.length === 1) {
           const y0 = yTopAt(data[0].balance);
@@ -1378,7 +1374,7 @@
         ctx.fill();
         ctx.restore();
 
-        // ===== 2. EQUITY PURE LINE (LIME #00FF00 GIỮ NGUYÊN SẮC NÉT) =====
+        // ===== 2. EQUITY PURE LINE (LIME #00FF00) =====
         ctx.save();
         ctx.beginPath();
         if (data.length === 1) {
@@ -1532,7 +1528,6 @@
       }, { passive: true });
       el.canvas.addEventListener("touchend", () => setTimeout(hideHover, 1800));
 
-      // Wake-up & tab focus auto-sync
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) triggerWakeSync();
       });
