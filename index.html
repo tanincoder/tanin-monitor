@@ -267,7 +267,7 @@
       padding: 12px 14px 11px;
       position: relative;
       overflow: hidden;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.25s, box-shadow 0.25s;
     }
     .kpi-card:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
     .kpi-card::after {
@@ -279,6 +279,7 @@
       height: 2.5px;
       background: var(--card-accent, var(--accent-balance));
       opacity: 0.9;
+      transition: background 0.25s;
     }
     .kpi-label {
       font-size: 10.5px;
@@ -313,6 +314,59 @@
     .val-warn { color: var(--accent-warn); }
     .val-blue { color: var(--accent-balance); }
     .val-lime { color: var(--accent-equity); }
+
+    /* ===== DEPOSIT LOAD KIỂU 2 (LED + VIỀN ĐỘNG) ===== */
+    .kpi-val-load-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .kpi-mg-inline {
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      letter-spacing: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-load-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .load-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: currentColor;
+      box-shadow: 0 0 7px currentColor;
+    }
+    .kpi-card.load-alert-pulse {
+      border-color: rgba(255, 82, 82, 0.72);
+      animation: cardAlertPulse 1.8s ease-in-out infinite;
+    }
+    .kpi-card.load-alert-pulse .load-led {
+      animation: ledBlink 1s ease-in-out infinite;
+    }
+    @keyframes cardAlertPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.16), inset 0 0 10px rgba(255, 82, 82, 0.08);
+        border-color: rgba(255, 82, 82, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 14px 1px rgba(255, 82, 82, 0.34), inset 0 0 14px rgba(255, 82, 82, 0.16);
+        border-color: rgba(255, 82, 82, 0.95);
+      }
+    }
+    @keyframes ledBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
 
     /* ===== CHART CONTAINER ===== */
     .chart-shell {
@@ -454,6 +508,24 @@
       color: var(--text-muted);
       padding: 2px 4px;
     }
+    .footer-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-refresh-btn {
+      padding: 3px 9px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .footer-refresh-btn:hover {
+      color: var(--accent-balance);
+      border-color: var(--accent-balance);
+      background: var(--bg-elevated);
+    }
 
     /* Settings Modal */
     .modal-backdrop {
@@ -544,12 +616,17 @@
       .kpi-label { font-size: 9.5px; margin-bottom: 3px; }
       .kpi-val { font-size: 15.5px; }
       .kpi-sub { font-size: 10px; margin-top: 3px; }
+      .kpi-val-load-row { gap: 4px; }
+      .kpi-mg-inline { font-size: 9.5px; }
+      .load-led { width: 6px; height: 6px; }
       .chart-toolbar { padding: 8px 10px; gap: 6px; }
       .chart-title { font-size: 11px; }
       .legend-group { font-size: 10.5px; gap: 10px; }
       .tf-btn { padding: 4px 6px; font-size: 10.5px; }
       .canvas-stage { height: 375px; min-height: 350px; }
-      .footer-bar { font-size: 10px; }
+      .footer-bar { font-size: 10px; gap: 6px; }
+      .footer-right-group { gap: 6px; }
+      .footer-refresh-btn { padding: 2px 7px; font-size: 10px; }
     }
   </style>
 </head>
@@ -613,7 +690,6 @@
         <div class="meta-chip" id="chipUpdated">--:--:--</div>
         <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00 Vol)</div>
         <div class="meta-chip countdown-chip" id="countdownBadge">Tự tải sau --:--</div>
-        <button id="btnRefresh" class="icon-btn" title="Tải dữ liệu mới nhất">↻ <span class="hide-mobile">Tải lại</span></button>
         <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
       </div>
     </header>
@@ -650,10 +726,16 @@
         <div class="kpi-sub" id="kpiDDSub">Equity Peak-to-Trough</div>
       </div>
 
-      <div class="kpi-card" style="--card-accent: #00FF00;">
+      <div class="kpi-card" id="cardLoad" style="--card-accent: #00FF00;">
         <div class="kpi-label">Deposit Load (Ký quỹ)</div>
-        <div class="kpi-val val-lime" id="kpiLoad">0.00%</div>
-        <div class="kpi-sub" id="kpiLoadSub">Margin: $0.00</div>
+        <div class="kpi-val-load-row">
+          <span class="kpi-val val-lime" id="kpiLoad">0.00%</span>
+          <span class="kpi-mg-inline" id="kpiLoadMg">(MG $0)</span>
+        </div>
+        <div class="kpi-sub kpi-load-status" id="kpiLoadSub" style="color: #00FF00;">
+          <span class="load-led"></span>
+          <span id="kpiLoadStatusText">0–5%: Rất an toàn</span>
+        </div>
       </div>
     </section>
 
@@ -696,7 +778,10 @@
 
     <footer class="footer-bar">
       <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
-      <div id="footerRight">0 điểm dữ liệu</div>
+      <div class="footer-right-group">
+        <div id="footerRight">0 điểm dữ liệu</div>
+        <button id="btnRefresh" class="icon-btn footer-refresh-btn" title="Tải dữ liệu mới nhất">↻ Tải lại</button>
+      </div>
     </footer>
   </div>
 
@@ -815,8 +900,11 @@
         kpiNetSub:    document.getElementById("kpiNetSub"),
         kpiDD:        document.getElementById("kpiDD"),
         kpiDDSub:     document.getElementById("kpiDDSub"),
+        cardLoad:     document.getElementById("cardLoad"),
         kpiLoad:      document.getElementById("kpiLoad"),
+        kpiLoadMg:    document.getElementById("kpiLoadMg"),
         kpiLoadSub:   document.getElementById("kpiLoadSub"),
+        kpiLoadStatusText: document.getElementById("kpiLoadStatusText"),
         tfGroup:      document.getElementById("tfGroup"),
         canvasStage:  document.getElementById("canvasStage"),
         canvas:       document.getElementById("quantCanvas"),
@@ -869,6 +957,11 @@
         const formatted = abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         if (showSign) return (v >= 0 ? "+$" : "-$") + formatted;
         return (v < 0 ? "-$" : "$") + formatted;
+      }
+
+      function fmtMoneyInt(v) {
+        if (!isFinite(v)) return "$0";
+        return "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
       }
 
       function fmtMoneyAxis(v) {
@@ -1072,6 +1165,33 @@
         }
       }
 
+      // ===== UPDATE DEPOSIT LOAD CARD (KIỂU 2: LED + VIỀN ĐỘNG) =====
+      function updateDepositLoadCard(load, margin) {
+        let color = "#00FF00";
+        let statusText = "0–5%: Rất an toàn";
+        let isAlert = false;
+
+        if (load > 20) {
+          color = "#FF5252";
+          statusText = ">20%: Báo động";
+          isAlert = true;
+        } else if (load > 10) {
+          color = "#F59E0B";
+          statusText = "10–20%: Chú ý theo dõi";
+        } else if (load > 5) {
+          color = "#00BFFF";
+          statusText = "5–10%: An toàn";
+        }
+
+        el.kpiLoad.textContent = load.toFixed(2) + "%";
+        el.kpiLoad.style.color = color;
+        el.kpiLoadMg.textContent = "(MG " + fmtMoneyInt(margin) + ")";
+        el.kpiLoadSub.style.color = color;
+        el.kpiLoadStatusText.textContent = statusText;
+        el.cardLoad.style.setProperty("--card-accent", color);
+        el.cardLoad.classList.toggle("load-alert-pulse", isAlert);
+      }
+
       // ===== UPDATE KPI =====
       function updateKpiCards() {
         const pts = state.allPoints;
@@ -1138,8 +1258,7 @@
         el.kpiDD.textContent = "-" + maxDD.toFixed(2) + "%";
         el.kpiDDSub.textContent = maxDD < 3 ? "Mức an toàn cao" : (maxDD < 6 ? "Trong vùng kiểm soát" : "Cần theo dõi rủi ro");
 
-        el.kpiLoad.textContent = load.toFixed(2) + "%";
-        el.kpiLoadSub.textContent = "Margin: " + fmtMoney(margin, false);
+        updateDepositLoadCard(load, margin);
       }
 
       function applyTimeframe() {
