@@ -1266,7 +1266,7 @@
         const isMobile = W < 540;
         const padLeft = isMobile ? 12 : 18;
         const padRight = isMobile ? 64 : 78;
-        const padTop = 18;
+        const padTop = 38;
         const padBottom = 26;
         const gapMid = 26;
 
@@ -1466,7 +1466,8 @@
         ctx.textBaseline = 'bottom';
         ctx.fillText('DEPOSIT LOAD (%)', padLeft, lowerTop - 5);
 
-        const maxLoadAxis = Math.max(25, ...data.map(d => d.deposit_load || 0) * 1.15);
+        const maxDataLoad = data.reduce((m, d) => Math.max(m, Number(d.deposit_load) || 0), 0);
+        const maxLoadAxis = Math.max(25, maxDataLoad * 1.15);
         const loadTicks = [maxLoadAxis, maxLoadAxis / 2, 0];
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
         ctx.lineWidth = 1;
