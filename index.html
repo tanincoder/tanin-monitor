@@ -154,6 +154,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
@@ -356,7 +357,7 @@
       gap: 10px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(10, 16, 28, 0.84);
+      background: rgba(10, 16, 28, 0.86);
       border: 1px solid rgba(51, 65, 85, 0.65);
       backdrop-filter: blur(6px);
       font-family: var(--font-mono);
@@ -366,7 +367,7 @@
       pointer-events: none;
     }
 
-    .micro-led-bar.hidden { display: none; }
+    .micro-led-bar.hidden { display: none !important; }
 
     .led-item {
       display: inline-flex;
@@ -401,10 +402,102 @@
     .led-item.active-red { color: #f87171; }
     .led-item.active-red .led-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
+    /* MOBILE DOCKED PITCH GAUGE HUD (Chỉ hiện trên màn hình < 680px khi chọn chế độ Tách dải riêng) */
+    .mobile-gauge-dock {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      margin: 8px 8px 2px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(9, 14, 24, 0.96));
+      border: 1px solid #1e2d45;
+      border-radius: 9px;
+    }
+
+    .mobile-gauge-dock.hidden { display: none !important; }
+
+    #mobileGaugeCanvas {
+      width: 92px;
+      height: 112px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .mg-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--font-mono);
+    }
+
+    .mg-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .mg-deg {
+      font-size: 21px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.4px;
+      line-height: 1.05;
+    }
+
+    .mg-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(14, 165, 233, 0.12);
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+
+    .mg-badge.up {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ade80;
+    }
+
+    .mg-badge.down {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+    }
+
+    .mg-mid {
+      font-size: 11px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mg-scale {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    .mg-bot {
+      font-size: 10px;
+      color: #64748b;
+      padding-top: 4px;
+      border-top: 1px solid rgba(30, 41, 59, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     #mainCanvas {
       display: block;
       width: 100%;
-      height: 490px;
+      height: 510px;
       cursor: crosshair;
     }
 
@@ -428,6 +521,85 @@
     .hover-tip.show { display: block; }
     .tip-time { color: #94a3b8; border-bottom: 1px solid #1e293b; padding-bottom: 4px; margin-bottom: 4px; font-weight: 700; }
     .tip-row { display: flex; justify-content: space-between; gap: 12px; }
+
+    /* FOOTER BAR */
+    .app-footer {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.78), rgba(10, 15, 25, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .footer-left, .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 10px;
+    }
+
+    .footer-left strong {
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .ft-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
+      flex-shrink: 0;
+    }
+
+    .ft-dot.warn {
+      background: #f59e0b;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.75);
+    }
+
+    .ft-sep {
+      color: #334155;
+    }
+
+    .ft-points {
+      color: #94a3b8;
+    }
+
+    .ft-points strong {
+      color: #e2e8f0;
+    }
+
+    .ft-reload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ft-reload-btn:hover {
+      background: rgba(14, 165, 233, 0.24);
+    }
+
+    .ft-reload-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
 
     /* MODAL SETTINGS */
     .modal-backdrop {
@@ -615,12 +787,29 @@
 
     @media (max-width: 680px) {
       body { padding: 10px; }
+      .topbar { padding: 10px 12px; gap: 10px; }
+      .topbar-right { width: 100%; gap: 6px; }
+      .pill { padding: 5px 8px; font-size: 11px; }
+      .btn-refresh { flex: 1; justify-content: center; }
+      .btn-icon { width: 32px; height: 32px; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .kpi-value { font-size: 16.5px; }
       .kpi-card { padding: 10px 11px 12px; }
-      #mainCanvas { height: 420px; }
+      .chart-card { padding: 12px 10px 12px; }
+      .micro-led-bar {
+        position: static;
+        display: flex;
+        justify-content: center;
+        margin: 8px 8px 0;
+        font-size: 9.5px;
+        gap: 7px;
+        padding: 5px 10px;
+      }
+      .mobile-gauge-dock { display: flex; }
+      #mainCanvas { height: 315px; }
+      .app-footer { padding: 9px 11px; font-size: 10.5px; }
+      .footer-right { width: 100%; justify-content: space-between; }
       .form-grid, .check-grid { grid-template-columns: 1fr; }
-      .micro-led-bar { font-size: 9.5px; gap: 6px; padding: 4px 9px; }
     }
   </style>
 </head>
@@ -680,7 +869,7 @@
       </div>
 
       <div class="kpi-card" id="cardFloat" style="--accent: #22c55e;">
-        <div class="kpi-label">Thả nổi (Floating P&L)</div>
+        <div class="kpi-label">Thả nổi (Floating P&amp;L)</div>
         <div class="kpi-value c-lime" id="kpiFloat">+$0.00</div>
         <div class="kpi-sub" id="kpiFloatSub">+0.00% • 0 lệnh mở</div>
       </div>
@@ -734,10 +923,42 @@
           <span class="led-item" id="ledRisk"><span class="led-dot"></span><span id="ledTextRisk">PHÒNG THỦ</span></span>
         </div>
 
+        <!-- DẢI ĐỒNG HỒ GÓC RIÊNG CHO ĐIỆN THOẠI (Tránh che đường Balance/Equity) -->
+        <div class="mobile-gauge-dock" id="mobileGaugeDock">
+          <canvas id="mobileGaugeCanvas"></canvas>
+          <div class="mg-info">
+            <div class="mg-top">
+              <span class="mg-deg" id="mgDeg">+0.0°</span>
+              <span class="mg-badge" id="mgBadge">● CÂN BẰNG</span>
+            </div>
+            <div class="mg-mid">
+              <span id="mgRoi">+0.00% ROI</span>
+              <span class="mg-scale" id="mgScale">• Thang ±5%=45°</span>
+            </div>
+            <div class="mg-bot" id="mgBase">Gốc $100K (0°) • Đỉnh +0.00%</div>
+          </div>
+        </div>
+
         <canvas id="mainCanvas"></canvas>
         <div class="hover-tip" id="hoverTip"></div>
       </div>
     </section>
+
+    <!-- FOOTER BAR -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="ft-dot" id="ftDot"></span>
+        <span><strong>GitHub Pages</strong> • Secret Gist • Tự đồng bộ khi mở lại tab</span>
+        <span class="ft-sep">•</span>
+        <span id="ftLastSync">Lần cuối: --:--:--</span>
+      </div>
+      <div class="footer-right">
+        <span class="ft-points" id="ftPoints"><strong>0</strong> điểm dữ liệu</span>
+        <button class="ft-reload-btn" id="btnFooterRefresh" title="Tải lại dữ liệu từ GitHub Gist ngay">
+          ↻ Tải lại
+        </button>
+      </div>
+    </footer>
   </div>
 
   <!-- SETTINGS MODAL -->
@@ -780,6 +1001,14 @@
         <div class="set-section">
           <div class="set-section-title">2. Đồng hồ Kim đo góc Equity (Pitch Gauge)</div>
           <div class="form-grid">
+            <div class="field full">
+              <label for="inpMobileGaugeMode">Bố cục Kim đo góc trên điện thoại (&lt; 680px)</label>
+              <select id="inpMobileGaugeMode">
+                <option value="dock">Tách dải riêng phía trên đồ thị (Khuyên dùng - không che đường)</option>
+                <option value="overlay">Đè mờ lên đồ thị (giảm độ đậm tự động)</option>
+                <option value="hidden">Ẩn đồng hồ trên điện thoại (chỉ xem đồ thị)</option>
+              </select>
+            </div>
             <div class="field">
               <label for="inpAngleMode">Chế độ tính góc</label>
               <select id="inpAngleMode">
@@ -821,7 +1050,7 @@
               </select>
             </div>
             <div class="field">
-              <label for="inpRadius">Bán kính / Độ dài kim <strong id="valRadius">125px</strong></label>
+              <label for="inpRadius">Bán kính / Độ dài kim (PC) <strong id="valRadius">125px</strong></label>
               <input type="range" id="inpRadius" min="85" max="165" value="125" />
             </div>
             <div class="field full">
@@ -861,6 +1090,7 @@
         refreshSec: 60,
         manualBaseCapital: 0,
         showGauge: true,
+        mobileGaugeMode: 'dock',
         gaugeRadius: 125,
         gaugeOpacity: 90,
         angleMode: 'roi',
@@ -885,7 +1115,6 @@
       const STORAGE_CONN = 'tqm_connection_v1';
       const STORAGE_UI = 'tqm_display_v12';
 
-      // Đọc kết nối (tự nhận diện thêm các key cũ nếu trình duyệt đã lưu trước đó)
       function loadConnection() {
         let conn = { gistId: '', token: '' };
         try {
@@ -894,15 +1123,13 @@
         } catch (_) {}
 
         if (!conn.gistId) {
-          const legacyIdKeys = ['tanin_gist_id', 'tqm_gist_id', 'gist_id', 'gistId'];
-          for (const k of legacyIdKeys) {
+          for (const k of ['tanin_gist_id', 'tqm_gist_id', 'gist_id', 'gistId']) {
             const v = localStorage.getItem(k);
             if (v && v.trim()) { conn.gistId = v.trim(); break; }
           }
         }
         if (!conn.token) {
-          const legacyTokKeys = ['tanin_github_token', 'tqm_token', 'github_token', 'gistToken', 'token'];
-          for (const k of legacyTokKeys) {
+          for (const k of ['tanin_github_token', 'tqm_token', 'github_token', 'gistToken', 'token']) {
             const v = localStorage.getItem(k);
             if (v && v.trim()) { conn.token = v.trim(); break; }
           }
@@ -924,20 +1151,21 @@
       let activeTF = 'ALL';
       let countdownSec = settings.refreshSec;
       let timerId = null;
+      let lastFetchMs = 0;
+      let isFetching = false;
 
-      // Dữ liệu đang hiển thị
       let liveData = null;
       let allHistory = [];
       let visibleHistory = [];
-      let chartGeometry = null; // dùng cho hover tooltip
+      let chartGeometry = null;
 
-      // DOM refs
       const $ = (id) => document.getElementById(id);
       const canvas = $('mainCanvas');
       const ctx = canvas.getContext('2d');
+      const mgCanvas = $('mobileGaugeCanvas');
+      const mgCtx = mgCanvas.getContext('2d');
       const hoverTip = $('hoverTip');
 
-      // === FORMAT HELPERS ===
       const fmtMoney = (n, showSign = false) => {
         const num = Number(n) || 0;
         const abs = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -957,26 +1185,30 @@
         return `$${num.toFixed(0)}`;
       };
 
+      const fmtClockNow = () => {
+        const d = new Date();
+        const pad = (x) => String(x).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      };
+
       function parseDateMs(str) {
         if (!str) return 0;
         const s = String(str).trim();
         if (/^\d{10}$/.test(s)) return Number(s) * 1000;
         if (/^\d{13}$/.test(s)) return Number(s);
-        // Hỗ trợ định dạng MT5: 2026.12.21 07:15:18
         const norm = s.replace(/\./g, '-').replace(' ', 'T');
         const t = Date.parse(norm);
         return Number.isNaN(t) ? 0 : t;
       }
 
-      function formatAxisDate(str) {
+      function formatAxisDate(str, compact = false) {
         if (!str) return '';
         const s = String(str).trim();
         const m = s.match(/(\d{4})[-.](\d{2})[-.](\d{2})/);
-        if (m) return `${m[1]}.${m[2]}.${m[3]}`;
-        return s.slice(0, 10);
+        if (m) return compact ? `${m[2]}.${m[3]}` : `${m[1]}.${m[2]}.${m[3]}`;
+        return compact ? s.slice(0, 5) : s.slice(0, 10);
       }
 
-      // === DỮ LIỆU MẪU KHI CHƯA NHẬP GIST ID ===
       function buildDemoData() {
         const base = 100000;
         const pts = [];
@@ -1018,7 +1250,6 @@
         };
       }
 
-      // === PARSE CSV ===
       function parseHistoryCsv(text) {
         if (!text) return [];
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1027,7 +1258,6 @@
           const sep = lines[i].includes(';') ? ';' : ',';
           const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
           if (cols.length < 3) continue;
-          // Bỏ qua dòng tiêu đề
           if (i === 0 && isNaN(parseFloat(cols[1]))) continue;
           const bal = parseFloat(cols[1]);
           const eq = parseFloat(cols[2]);
@@ -1044,18 +1274,30 @@
         return rows;
       }
 
-      // === TẢI DỮ LIỆU TỪ GITHUB GIST ===
+      function setFooterBusy(busy) {
+        const btn = $('btnFooterRefresh');
+        if (!btn) return;
+        btn.disabled = busy;
+        btn.textContent = busy ? '↻ Đang tải...' : '↻ Tải lại';
+      }
+
       async function fetchData() {
+        if (isFetching) return;
         if (!conn.gistId) {
           const demo = buildDemoData();
           liveData = demo.live;
           allHistory = demo.history;
+          lastFetchMs = Date.now();
+          $('ftDot').classList.add('warn');
+          $('ftLastSync').textContent = `Dữ liệu mẫu • ${fmtClockNow()}`;
           $('demoBannerText').textContent = 'Đang hiển thị dữ liệu mẫu vì chưa nhập GitHub Gist ID trên trình duyệt này.';
           $('demoBanner').classList.add('show');
           applyDataToUI();
           return;
         }
 
+        isFetching = true;
+        setFooterBusy(true);
         try {
           const headers = { 'Accept': 'application/vnd.github+json' };
           if (conn.token) headers['Authorization'] = `Bearer ${conn.token}`;
@@ -1103,7 +1345,6 @@
           };
 
           allHistory = parsedHist;
-          // Ghép điểm live mới nhất vào cuối nếu history chưa có
           if (liveData.equity > 0) {
             const last = allHistory[allHistory.length - 1];
             const liveMs = parseDateMs(liveData.updated) || Date.now();
@@ -1118,10 +1359,15 @@
             }
           }
 
+          lastFetchMs = Date.now();
+          $('ftDot').classList.remove('warn');
+          $('ftLastSync').textContent = `Lần cuối: ${fmtClockNow()}`;
           $('demoBanner').classList.remove('show');
           applyDataToUI();
         } catch (err) {
           console.error(err);
+          $('ftDot').classList.add('warn');
+          $('ftLastSync').textContent = `Lỗi tải • ${fmtClockNow()}`;
           $('demoBannerText').textContent = `Không tải được Gist (${err.message}). Kiểm tra lại Gist ID hoặc Token trong ⚙️.`;
           $('demoBanner').classList.add('show');
           if (!liveData) {
@@ -1130,10 +1376,12 @@
             allHistory = demo.history;
             applyDataToUI();
           }
+        } finally {
+          isFetching = false;
+          setFooterBusy(false);
         }
       }
 
-      // === LỌC TIMEFRAME ===
       function filterHistoryByTF(rows, tf) {
         if (!rows || rows.length <= 2 || tf === 'ALL') return rows || [];
         const daysMap = { '1W': 7, '1M': 30, '3M': 90, '6M': 180, '1Y': 365 };
@@ -1150,7 +1398,18 @@
         return (liveData && liveData.initial_balance > 0) ? liveData.initial_balance : 100000;
       }
 
-      // === CẬP NHẬT GIAO DIỆN KPI & MICRO-LED ===
+      function getNeedlePalette(deg) {
+        if (settings.needleStyle === 'hud') {
+          return { main: '#dc2626', glow: 'rgba(220, 38, 38, 0.55)' };
+        }
+        if (settings.needleStyle === 'dynamic') {
+          if (deg > 0.2) return { main: '#22c55e', glow: 'rgba(34, 197, 94, 0.65)' };
+          if (deg < -0.2) return { main: '#ef4444', glow: 'rgba(239, 68, 68, 0.7)' };
+          return { main: '#38bdf8', glow: 'rgba(56, 189, 248, 0.6)' };
+        }
+        return { main: '#ef4444', glow: 'rgba(239, 68, 68, 0.75)' };
+      }
+
       function applyDataToUI() {
         if (!liveData) return;
 
@@ -1171,7 +1430,6 @@
           if (pt.equity > peakEq) peakEq = pt.equity;
         }
 
-        // Topbar
         $('uiSubtitle').textContent = settings.subtitle;
         const statusStr = String(liveData.status || 'LIVE').toUpperCase();
         $('uiStatusText').textContent = statusStr;
@@ -1179,34 +1437,28 @@
         $('uiUpdated').textContent = liveData.updated || '--';
         $('uiTrades').textContent = `${liveData.open_trades} lệnh (${liveData.total_lots.toFixed(2)} Vol)`;
 
-        // KPI 1: Balance
         $('kpiBalance').textContent = fmtMoney(bal);
         $('kpiBaseCap').textContent = `Vốn gốc ròng: ${fmtMoney(baseCap)}`;
 
-        // KPI 2: Equity
         $('kpiEquity').textContent = fmtMoney(eq);
         $('kpiEquity').className = 'kpi-value ' + (eq >= baseCap ? 'c-lime' : 'c-red');
         $('kpiPeakEq').textContent = `Đỉnh Equity: ${fmtMoney(peakEq)}`;
 
-        // KPI 3: Floating
         $('kpiFloat').textContent = fmtMoney(flt, true);
         $('kpiFloat').className = 'kpi-value ' + (flt >= 0 ? 'c-lime' : 'c-red');
         $('cardFloat').style.setProperty('--accent', flt >= 0 ? '#22c55e' : '#ef4444');
         $('kpiFloatSub').textContent = `${fltPct >= 0 ? '+' : ''}${fltPct.toFixed(2)}% • ${liveData.open_trades} lệnh mở`;
 
-        // KPI 4: Net Profit
         $('kpiNet').textContent = fmtMoney(net, true);
         $('kpiNet').className = 'kpi-value ' + (net >= 0 ? 'c-lime' : 'c-red');
         $('cardNet').style.setProperty('--accent', net >= 0 ? '#22c55e' : '#ef4444');
         $('kpiNetSub').textContent = `Equity vs Gốc: ${eqRoiPct >= 0 ? '+' : ''}${eqRoiPct.toFixed(2)}%`;
 
-        // KPI 5: Max DD
         const ddVal = dd > 0 ? -dd : dd;
         $('kpiDD').textContent = `${ddVal.toFixed(2)}%`;
         const absDD = Math.abs(ddVal);
         $('kpiDDSub').textContent = absDD < 3 ? 'Mức an toàn cao' : (absDD < 6 ? 'Trong ngưỡng kiểm soát' : 'Cần theo dõi rủi ro');
 
-        // KPI 6: Deposit Load & Margin label
         const mgnTag = settings.marginLabel || 'Margin';
         $('kpiLoad').innerHTML = `${load.toFixed(2)}% <span style="font-size:12px;font-weight:600;color:#64748b;">(${mgnTag} ${fmtMoneyShort(mgn)})</span>`;
         let loadColor = '#22c55e', loadClass = 'c-lime', loadText = '• 0-5%: Rất an toàn';
@@ -1218,7 +1470,6 @@
         $('kpiLoadSub').textContent = loadText;
         $('kpiLoadSub').style.color = loadColor;
 
-        // Micro-LED Cockpit
         const lbl = LABEL_SETS[settings.labelSet] || LABEL_SETS.vn1;
         $('ledTextGrow').textContent = lbl.ledUp;
         $('ledTextFlat').textContent = lbl.ledFlat;
@@ -1240,19 +1491,201 @@
         }
 
         visibleHistory = filterHistoryByTF(allHistory, activeTF);
+
+        // Footer point count
+        const totalCount = allHistory.length;
+        const visCount = visibleHistory.length;
+        if (activeTF === 'ALL' || visCount === totalCount) {
+          $('ftPoints').innerHTML = `<strong>${totalCount.toLocaleString('en-US')}</strong> điểm dữ liệu`;
+        } else {
+          $('ftPoints').innerHTML = `<strong>${visCount.toLocaleString('en-US')}</strong>/${totalCount.toLocaleString('en-US')} điểm dữ liệu (${activeTF})`;
+        }
+
         drawAll(baseCap, peakEq);
       }
 
-      // === VẼ BIỂU ĐỒ + ĐỒNG HỒ KIM ĐO GÓC ===
       function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(300, Math.round(rect.width * dpr));
-        canvas.height = Math.max(360, Math.round(rect.height * dpr));
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.max(280, Math.round(rect.width * dpr));
+        canvas.height = Math.max(280, Math.round(rect.height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
+      function drawMobileDockedGauge(baseCap, peakEq, curEq, roiPct, deg, peakDeg, peakRoiPct) {
+        const rectW = 92;
+        const rectH = 112;
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        mgCanvas.width = Math.round(rectW * dpr);
+        mgCanvas.height = Math.round(rectH * dpr);
+        mgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mgCtx.clearRect(0, 0, rectW, rectH);
+
+        const cx = 18;
+        const cy = 56;
+        const R = 37;
+        const rad = (-deg * Math.PI) / 180;
+        const alpha = Math.max(0.35, Math.min(1, (Number(settings.gaugeOpacity) || 90) / 100));
+
+        mgCtx.save();
+        mgCtx.globalAlpha = alpha;
+
+        // Wedge
+        if (settings.showWedge && Math.abs(deg) > 0.25) {
+          const wg = mgCtx.createRadialGradient(cx, cy, 4, cx, cy, R);
+          if (deg >= 0) {
+            wg.addColorStop(0, 'rgba(34, 197, 94, 0.05)');
+            wg.addColorStop(1, 'rgba(34, 197, 94, 0.28)');
+          } else {
+            wg.addColorStop(0, 'rgba(239, 68, 68, 0.05)');
+            wg.addColorStop(1, 'rgba(239, 68, 68, 0.28)');
+          }
+          mgCtx.fillStyle = wg;
+          mgCtx.beginPath();
+          mgCtx.moveTo(cx, cy);
+          mgCtx.arc(cx, cy, R, 0, rad, deg > 0);
+          mgCtx.closePath();
+          mgCtx.fill();
+        }
+
+        // Inner arc
+        mgCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        mgCtx.lineWidth = 1;
+        mgCtx.beginPath();
+        mgCtx.arc(cx, cy, R * 0.56, -Math.PI / 2, Math.PI / 2, false);
+        mgCtx.stroke();
+
+        // Outer rim
+        if (settings.showRiskRim) {
+          mgCtx.lineWidth = 2;
+          mgCtx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          mgCtx.beginPath();
+          mgCtx.arc(cx, cy, R, 0, -Math.PI / 2, true);
+          mgCtx.stroke();
+
+          mgCtx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+          mgCtx.beginPath();
+          mgCtx.arc(cx, cy, R, 0, Math.PI / 4, false);
+          mgCtx.stroke();
+
+          mgCtx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+          mgCtx.beginPath();
+          mgCtx.arc(cx, cy, R, Math.PI / 4, Math.PI / 2, false);
+          mgCtx.stroke();
+        } else {
+          mgCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+          mgCtx.lineWidth = 1.5;
+          mgCtx.beginPath();
+          mgCtx.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2, false);
+          mgCtx.stroke();
+        }
+
+        // Ticks & sparse crisp labels
+        mgCtx.font = '700 8px ui-monospace, Menlo, Consolas, monospace';
+        mgCtx.textAlign = 'center';
+        mgCtx.textBaseline = 'middle';
+        for (let a = -90; a <= 90; a += 5) {
+          const ar = (-a * Math.PI) / 180;
+          const isMajor = a % 15 === 0;
+          const isZero = a === 0;
+          const tickLen = isZero ? 7 : (isMajor ? 5 : 2.5);
+          mgCtx.beginPath();
+          mgCtx.moveTo(cx + Math.cos(ar) * (R - tickLen), cy + Math.sin(ar) * (R - tickLen));
+          mgCtx.lineTo(cx + Math.cos(ar) * R, cy + Math.sin(ar) * R);
+          mgCtx.lineWidth = isZero ? 1.8 : (isMajor ? 1.2 : 0.7);
+          mgCtx.strokeStyle = isZero ? '#f8fafc' : (a < -45 ? 'rgba(248,113,113,0.85)' : (a < 0 ? 'rgba(251,191,36,0.82)' : 'rgba(203,213,225,0.75)'));
+          mgCtx.stroke();
+
+          if (a % 45 === 0) {
+            const lx = cx + Math.cos(ar) * (R + 11);
+            const ly = cy + Math.sin(ar) * (R + 11);
+            mgCtx.fillStyle = isZero ? '#f8fafc' : (a < -45 ? '#f87171' : (a < 0 ? '#fbbf24' : '#94a3b8'));
+            mgCtx.fillText(a > 0 ? `+${a}°` : `${a}°`, lx, ly);
+          }
+        }
+
+        // Peak hold
+        if (settings.showPeakHold && peakRoiPct > 0.05) {
+          const pr = (-peakDeg * Math.PI) / 180;
+          mgCtx.save();
+          mgCtx.translate(cx + Math.cos(pr) * (R + 1), cy + Math.sin(pr) * (R + 1));
+          mgCtx.rotate(pr);
+          mgCtx.fillStyle = '#4ade80';
+          mgCtx.shadowColor = '#22c55e';
+          mgCtx.shadowBlur = 5;
+          mgCtx.beginPath();
+          mgCtx.moveTo(-2, 0);
+          mgCtx.lineTo(5, -3);
+          mgCtx.lineTo(5, 3);
+          mgCtx.closePath();
+          mgCtx.fill();
+          mgCtx.restore();
+        }
+
+        // Needle
+        const np = getNeedlePalette(deg);
+        mgCtx.save();
+        mgCtx.translate(cx, cy);
+        mgCtx.rotate(rad);
+        mgCtx.shadowColor = np.glow;
+        mgCtx.shadowBlur = 6;
+        mgCtx.fillStyle = np.main;
+        mgCtx.beginPath();
+        mgCtx.moveTo(-7, -2);
+        mgCtx.lineTo(R - 3, -0.6);
+        mgCtx.lineTo(R, 0);
+        mgCtx.lineTo(R - 3, 0.6);
+        mgCtx.lineTo(-7, 2);
+        mgCtx.closePath();
+        mgCtx.fill();
+        mgCtx.restore();
+
+        // Hub
+        mgCtx.fillStyle = '#0f172a';
+        mgCtx.strokeStyle = '#64748b';
+        mgCtx.lineWidth = 1.6;
+        mgCtx.beginPath();
+        mgCtx.arc(cx, cy, 4.8, 0, Math.PI * 2);
+        mgCtx.fill();
+        mgCtx.stroke();
+
+        mgCtx.fillStyle = np.main;
+        mgCtx.beginPath();
+        mgCtx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+        mgCtx.fill();
+        mgCtx.restore();
+
+        // Update telemetry text
+        const lbl = LABEL_SETS[settings.labelSet] || LABEL_SETS.vn1;
+        $('mgDeg').textContent = `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+        const badge = $('mgBadge');
+        if (deg > 0.25) {
+          badge.textContent = `▲ ${lbl.up}`;
+          badge.className = 'mg-badge up';
+        } else if (deg < -0.25) {
+          badge.textContent = `▼ ${lbl.down}`;
+          badge.className = 'mg-badge down';
+        } else {
+          badge.textContent = `● ${lbl.flat}`;
+          badge.className = 'mg-badge';
+        }
+
+        const roiEl = $('mgRoi');
+        roiEl.textContent = `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% ROI`;
+        roiEl.style.color = roiPct > 0.01 ? '#4ade80' : (roiPct < -0.01 ? '#f87171' : '#38bdf8');
+        $('mgScale').textContent = settings.angleMode === 'geom' ? '• Góc hình học' : `• Thang ±${settings.roiScale}%=45°`;
+        $('mgBase').textContent = `Gốc ${fmtBaseTag(baseCap)} (0°) • Đỉnh ${peakRoiPct >= 0 ? '+' : ''}${peakRoiPct.toFixed(2)}%`;
+      }
+
       function drawAll(baseCap, peakEq) {
+        const isSmallViewport = window.innerWidth <= 680;
+        const dockMode = isSmallViewport && settings.showGauge && settings.mobileGaugeMode === 'dock';
+        const showOverlayGauge = settings.showGauge && (
+          !isSmallViewport || settings.mobileGaugeMode === 'overlay'
+        );
+
+        $('mobileGaugeDock').classList.toggle('hidden', !dockMode);
+
         resizeCanvas();
         const W = canvas.getBoundingClientRect().width;
         const H = canvas.getBoundingClientRect().height;
@@ -1263,12 +1696,12 @@
           { timestamp: liveData?.updated || 'Now', balance: liveData?.balance || baseCap, equity: liveData?.equity || baseCap, deposit_load: liveData?.deposit_load || 0 }
         ];
 
-        const isMobile = W < 540;
-        const padLeft = isMobile ? 12 : 18;
-        const padRight = isMobile ? 64 : 78;
-        const padTop = 38;
-        const padBottom = 26;
-        const gapMid = 26;
+        const isMobileChart = W < 540;
+        const padLeft = isMobileChart ? 10 : 18;
+        const padRight = isMobileChart ? 58 : 78;
+        const padTop = (!isSmallViewport && settings.showMicroLed) ? 46 : 16;
+        const padBottom = 24;
+        const gapMid = isMobileChart ? 22 : 26;
 
         const plotW = W - padLeft - padRight;
         const usableH = H - padTop - padBottom - gapMid;
@@ -1280,7 +1713,6 @@
         const lowerTop = upperBottom + gapMid;
         const lowerBottom = lowerTop + lowerH;
 
-        // Trục Y đối xứng quanh Vốn gốc (0° luôn nằm chính giữa 50% chiều cao)
         let maxDev = 0;
         for (const p of data) {
           maxDev = Math.max(maxDev, Math.abs(p.balance - baseCap), Math.abs(p.equity - baseCap));
@@ -1291,16 +1723,16 @@
 
         const xAt = (i) => padLeft + (data.length === 1 ? plotW : (i / (data.length - 1)) * plotW);
         const yAt = (v) => upperTop + ((yMax - v) / (yMax - yMin)) * upperH;
-        const yBase = yAt(baseCap); // Chính giữa upper plot
+        const yBase = yAt(baseCap);
 
         chartGeometry = { W, H, padLeft, padRight, plotW, upperTop, upperBottom, lowerTop, lowerBottom, data, xAt, yAt, baseCap };
 
-        // --- 1. LƯỚI & TRỤC Y BIỂU ĐỒ TRÊN ---
+        // 1. Lưới & trục Y biểu đồ trên
         ctx.save();
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
         ctx.lineWidth = 1;
-        const yTicks = 6;
-        ctx.font = '10.5px ui-monospace, Menlo, Consolas, monospace';
+        const yTicks = isMobileChart ? 4 : 6;
+        ctx.font = `${isMobileChart ? 9.5 : 10.5}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.fillStyle = '#94a3b8';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
@@ -1313,11 +1745,10 @@
           ctx.moveTo(padLeft, y);
           ctx.lineTo(padLeft + plotW, y);
           ctx.stroke();
-          ctx.fillText(fmtMoneyShort(val), padLeft + plotW + 8, y);
+          ctx.fillText(fmtMoneyShort(val), padLeft + plotW + 6, y);
         }
 
-        // Lưới dọc
-        const vTicks = isMobile ? 4 : 6;
+        const vTicks = isMobileChart ? 3 : 6;
         for (let i = 0; i <= vTicks; i++) {
           const x = padLeft + (i / vTicks) * plotW;
           ctx.beginPath();
@@ -1327,7 +1758,7 @@
         }
         ctx.restore();
 
-        // --- 2. ĐƯỜNG VỐN GỐC (0°) ---
+        // 2. Đường Vốn gốc (0°)
         ctx.save();
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
         ctx.lineWidth = 1;
@@ -1338,14 +1769,18 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.font = `700 ${isMobileChart ? 9 : 10}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(`VỐN GỐC ${fmtBaseTag(baseCap)} (0°)`, padLeft + plotW - 6, yBase - 4);
+        ctx.fillText(
+          isMobileChart ? `Gốc ${fmtBaseTag(baseCap)} (0°)` : `VỐN GỐC ${fmtBaseTag(baseCap)} (0°)`,
+          padLeft + plotW - 4,
+          yBase - 4
+        );
         ctx.restore();
 
-        // --- 3. BALANCE AREA + LINE ---
+        // 3. Balance Area + Line
         ctx.save();
         ctx.beginPath();
         ctx.rect(padLeft, upperTop, plotW, upperH);
@@ -1374,10 +1809,10 @@
           else ctx.lineTo(x, y);
         });
         ctx.strokeStyle = '#0ea5e9';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = isMobileChart ? 1.6 : 1.8;
         ctx.stroke();
 
-        // --- 4. EQUITY LINE (XANH LIME) ---
+        // 4. Equity Line (xanh lime)
         ctx.beginPath();
         data.forEach((p, i) => {
           const x = xAt(i), y = yAt(p.equity);
@@ -1385,14 +1820,13 @@
           else ctx.lineTo(x, y);
         });
         ctx.strokeStyle = '#22c55e';
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = isMobileChart ? 1.9 : 2.1;
         ctx.shadowColor = 'rgba(34, 197, 94, 0.45)';
         ctx.shadowBlur = 6;
         ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.restore();
 
-        // Chấm phát sáng cuối Balance & Equity
         const lastPt = data[data.length - 1];
         const eqXEnd = xAt(data.length - 1);
         const eqYEnd = yAt(lastPt.equity);
@@ -1406,40 +1840,41 @@
 
         ctx.fillStyle = '#4ade80';
         ctx.shadowColor = '#22c55e';
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.arc(eqXEnd, eqYEnd, 4, 0, Math.PI * 2);
+        ctx.arc(eqXEnd, eqYEnd, 3.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // --- 5. ĐỒNG HỒ KIM ĐO GÓC (PITCH GAUGE) ---
-        if (settings.showGauge) {
-          const pivotX = padLeft + (isMobile ? 16 : 26);
-          const pivotY = yBase; // Khóa cứng tâm kim vào đường Vốn gốc 0°
+        // 5. Tính góc Pitch Gauge (dùng chung cho cả Mobile Dock & PC Overlay)
+        const curEq = lastPt.equity;
+        const roiPct = baseCap > 0 ? ((curEq - baseCap) / baseCap) * 100 : 0;
+        const peakRoiPct = baseCap > 0 ? ((peakEq - baseCap) / baseCap) * 100 : 0;
+        const pivotX = padLeft + (isMobileChart ? 16 : 26);
+        const pivotY = yBase;
 
+        let deg = 0;
+        let peakDeg = 0;
+        if (settings.angleMode === 'geom') {
+          const dx = Math.max(1, eqXEnd - pivotX);
+          deg = (Math.atan2(pivotY - eqYEnd, dx) * 180) / Math.PI;
+          peakDeg = (Math.atan2(pivotY - yAt(peakEq), dx) * 180) / Math.PI;
+        } else {
+          const scale = Number(settings.roiScale) || 5;
+          deg = (Math.atan(roiPct / scale) * 180) / Math.PI;
+          peakDeg = (Math.atan(peakRoiPct / scale) * 180) / Math.PI;
+        }
+        deg = Math.max(-89, Math.min(89, deg));
+        peakDeg = Math.max(-89, Math.min(89, peakDeg));
+
+        if (dockMode) {
+          drawMobileDockedGauge(baseCap, peakEq, curEq, roiPct, deg, peakDeg, peakRoiPct);
+        }
+
+        if (showOverlayGauge) {
           const maxRByH = (upperH / 2) - 24;
-          const maxRByW = plotW * (isMobile ? 0.36 : 0.25);
-          const R = Math.max(58, Math.min(Number(settings.gaugeRadius) || 125, maxRByH, maxRByW));
-
-          const curEq = lastPt.equity;
-          const roiPct = baseCap > 0 ? ((curEq - baseCap) / baseCap) * 100 : 0;
-          const peakRoiPct = baseCap > 0 ? ((peakEq - baseCap) / baseCap) * 100 : 0;
-
-          let deg = 0;
-          let peakDeg = 0;
-          if (settings.angleMode === 'geom') {
-            const dx = Math.max(1, eqXEnd - pivotX);
-            const dy = pivotY - eqYEnd; // dương = đi lên
-            deg = (Math.atan2(dy, dx) * 180) / Math.PI;
-            const dyPeak = pivotY - yAt(peakEq);
-            peakDeg = (Math.atan2(dyPeak, dx) * 180) / Math.PI;
-          } else {
-            const scale = Number(settings.roiScale) || 5;
-            deg = (Math.atan(roiPct / scale) * 180) / Math.PI;
-            peakDeg = (Math.atan(peakRoiPct / scale) * 180) / Math.PI;
-          }
-          deg = Math.max(-89, Math.min(89, deg));
-          peakDeg = Math.max(-89, Math.min(89, peakDeg));
+          const maxRByW = plotW * (isMobileChart ? 0.30 : 0.25);
+          const R = Math.max(54, Math.min(Number(settings.gaugeRadius) || 125, maxRByH, maxRByW));
 
           drawPitchGauge({
             cx: pivotX,
@@ -1454,24 +1889,26 @@
             upperTop,
             upperBottom,
             plotW,
-            padLeft
+            padLeft,
+            faintMobile: isSmallViewport
           });
         }
 
-        // --- 6. BIỂU ĐỒ PHỤ: DEPOSIT LOAD (%) ---
+        // 6. Biểu đồ phụ: Deposit Load (%)
         ctx.save();
-        ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.font = '700 9.5px ui-monospace, Menlo, Consolas, monospace';
         ctx.fillStyle = '#94a3b8';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('DEPOSIT LOAD (%)', padLeft, lowerTop - 5);
+        ctx.fillText('DEPOSIT LOAD (%)', padLeft, lowerTop - 4);
 
         const maxDataLoad = data.reduce((m, d) => Math.max(m, Number(d.deposit_load) || 0), 0);
         const maxLoadAxis = Math.max(25, maxDataLoad * 1.15);
         const loadTicks = [maxLoadAxis, maxLoadAxis / 2, 0];
+
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
         ctx.lineWidth = 1;
-        ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.font = `${isMobileChart ? 9 : 10}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.fillStyle = '#94a3b8';
         ctx.textBaseline = 'middle';
 
@@ -1481,10 +1918,9 @@
           ctx.moveTo(padLeft, y);
           ctx.lineTo(padLeft + plotW, y);
           ctx.stroke();
-          ctx.fillText(`${lv.toFixed(1)}%`, padLeft + plotW + 8, y);
+          ctx.fillText(`${lv.toFixed(1)}%`, padLeft + plotW + 6, y);
         });
 
-        // Cột Deposit Load
         const barStep = plotW / Math.max(1, data.length);
         const barW = Math.max(2, Math.min(10, barStep * 0.62));
         data.forEach((p, i) => {
@@ -1496,30 +1932,40 @@
           ctx.fillRect(bx, by, barW, Math.max(1.5, bh));
         });
 
-        // Nhãn ngày trục X
+        // Nhãn ngày trục X (trên màn hình nhỏ dùng 3 mốc MM.DD chống chồng chữ)
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
-        ctx.textAlign = 'center';
+        ctx.font = `${isMobileChart ? 9.5 : 10}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.textBaseline = 'top';
-        const labelCount = isMobile ? 4 : 6;
-        for (let i = 0; i < labelCount; i++) {
-          const idx = Math.round((i / (labelCount - 1)) * (data.length - 1));
-          const x = Math.max(padLeft + 32, Math.min(padLeft + plotW - 32, xAt(idx)));
-          ctx.fillText(formatAxisDate(data[idx].timestamp), x, lowerBottom + 6);
+        if (isMobileChart) {
+          const midIdx = Math.floor((data.length - 1) / 2);
+          ctx.textAlign = 'left';
+          ctx.fillText(formatAxisDate(data[0].timestamp, true), padLeft, lowerBottom + 6);
+          ctx.textAlign = 'center';
+          ctx.fillText(formatAxisDate(data[midIdx].timestamp, true), xAt(midIdx), lowerBottom + 6);
+          ctx.textAlign = 'right';
+          ctx.fillText(formatAxisDate(data[data.length - 1].timestamp, true), padLeft + plotW, lowerBottom + 6);
+        } else {
+          ctx.textAlign = 'center';
+          const labelCount = 6;
+          for (let i = 0; i < labelCount; i++) {
+            const idx = Math.round((i / (labelCount - 1)) * (data.length - 1));
+            const x = Math.max(padLeft + 34, Math.min(padLeft + plotW - 34, xAt(idx)));
+            ctx.fillText(formatAxisDate(data[idx].timestamp, false), x, lowerBottom + 6);
+          }
         }
         ctx.restore();
       }
 
       function drawPitchGauge(p) {
-        const { cx, cy, R, deg, peakDeg, peakRoiPct, roiPct, eqXEnd, eqYEnd, upperTop, upperBottom, plotW, padLeft } = p;
-        const alpha = Math.max(0.25, Math.min(1, (Number(settings.gaugeOpacity) || 90) / 100));
+        const { cx, cy, R, deg, peakDeg, peakRoiPct, roiPct, eqXEnd, eqYEnd, upperTop, upperBottom, plotW, padLeft, faintMobile } = p;
+        const baseAlpha = Math.max(0.25, Math.min(1, (Number(settings.gaugeOpacity) || 90) / 100));
+        const alpha = faintMobile ? Math.min(baseAlpha, 0.38) : baseAlpha;
         const rad = (-deg * Math.PI) / 180;
         const lbl = LABEL_SETS[settings.labelSet] || LABEL_SETS.vn1;
 
         ctx.save();
         ctx.globalAlpha = alpha;
 
-        // 1. Tia ngắm laser mờ (chỉ chế độ Hình học)
         if (settings.angleMode === 'geom' && settings.showLaser) {
           ctx.save();
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
@@ -1532,7 +1978,6 @@
           ctx.restore();
         }
 
-        // 2. Vùng tô góc (Wedge)
         if (settings.showWedge && Math.abs(deg) > 0.25) {
           ctx.save();
           const wg = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
@@ -1552,29 +1997,24 @@
           ctx.restore();
         }
 
-        // 3. Cung nền & vòng phụ bên trong
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(cx, cy, R * 0.58, -Math.PI / 2, Math.PI / 2, false);
         ctx.stroke();
 
-        // 4. Viền ngoài phân vùng rủi ro (+90..0 cyan, 0..-45 amber, -45..-90 red)
         if (settings.showRiskRim) {
           ctx.lineWidth = 2.2;
-          // Dương: 0 -> +90
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
           ctx.beginPath();
           ctx.arc(cx, cy, R, 0, -Math.PI / 2, true);
           ctx.stroke();
 
-          // Âm nhẹ: 0 -> -45
           ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
           ctx.beginPath();
           ctx.arc(cx, cy, R, 0, Math.PI / 4, false);
           ctx.stroke();
 
-          // Âm sâu: -45 -> -90
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
           ctx.beginPath();
           ctx.arc(cx, cy, R, Math.PI / 4, Math.PI / 2, false);
@@ -1587,7 +2027,6 @@
           ctx.stroke();
         }
 
-        // 5. Vạch chia độ (-90° đến +90°: vạch chính mỗi 15°, vạch phụ mỗi 5°)
         ctx.font = `${R < 85 ? 8.5 : 9.5}px ui-monospace, Menlo, Consolas, monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1615,12 +2054,10 @@
             const lx = cx + Math.cos(ar) * labelDist;
             const ly = cy + Math.sin(ar) * labelDist;
             ctx.fillStyle = isZero ? '#f8fafc' : (a < -45 ? '#f87171' : (a < 0 ? '#fbbf24' : '#94a3b8'));
-            const txt = a > 0 ? `+${a}°` : `${a}°`;
-            ctx.fillText(txt, lx, ly);
+            ctx.fillText(a > 0 ? `+${a}°` : `${a}°`, lx, ly);
           }
         }
 
-        // 6. Dấu Đỉnh Equity (Peak Hold) trên vành ngoài
         if (settings.showPeakHold && peakRoiPct > 0.05) {
           const pr = (-peakDeg * Math.PI) / 180;
           const px = cx + Math.cos(pr) * (R + 2);
@@ -1640,26 +2077,13 @@
           ctx.restore();
         }
 
-        // 7. Cây kim đồng hồ
-        let needleMain = '#ef4444';
-        let needleGlow = 'rgba(239, 68, 68, 0.75)';
-        if (settings.needleStyle === 'hud') {
-          needleMain = '#dc2626';
-          needleGlow = 'rgba(220, 38, 38, 0.55)';
-        } else if (settings.needleStyle === 'dynamic') {
-          if (deg > 0.2) { needleMain = '#22c55e'; needleGlow = 'rgba(34, 197, 94, 0.65)'; }
-          else if (deg < -0.2) { needleMain = '#ef4444'; needleGlow = 'rgba(239, 68, 68, 0.7)'; }
-          else { needleMain = '#38bdf8'; needleGlow = 'rgba(56, 189, 248, 0.6)'; }
-        }
-
+        const np = getNeedlePalette(deg);
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(rad);
-
-        // Thân kim vót nhọn kiểu Speedo
-        ctx.shadowColor = needleGlow;
+        ctx.shadowColor = np.glow;
         ctx.shadowBlur = 10;
-        ctx.fillStyle = needleMain;
+        ctx.fillStyle = np.main;
         ctx.beginPath();
         ctx.moveTo(-14, -2.5);
         ctx.lineTo(R - 4, -0.7);
@@ -1669,7 +2093,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Sống kim sáng nhẹ tăng chiều sâu
         ctx.shadowBlur = 0;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
         ctx.lineWidth = 0.7;
@@ -1679,7 +2102,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Nắp trục kim (Hub)
         ctx.save();
         ctx.fillStyle = '#0f172a';
         ctx.strokeStyle = '#475569';
@@ -1689,27 +2111,26 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = needleMain;
+        ctx.fillStyle = np.main;
         ctx.beginPath();
         ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // 8. Hộp thông số HUD nổi (Số độ + % ROI + Trạng thái)
+        // Hộp HUD nổi (trên mobile chế độ đè mờ thì thu nhỏ và đẩy xuống góc dưới trái)
         const stateText = deg > 0.25 ? `▲ ${lbl.up}` : (deg < -0.25 ? `▼ ${lbl.down}` : `● ${lbl.flat}`);
         const stateColor = deg > 0.25 ? '#4ade80' : (deg < -0.25 ? '#f87171' : '#38bdf8');
         const boxBorder = deg > 0.25 ? 'rgba(34, 197, 94, 0.45)' : (deg < -0.25 ? 'rgba(239, 68, 68, 0.45)' : 'rgba(56, 189, 248, 0.45)');
 
-        const boxW = 106;
-        const boxH = 52;
-        let bx = cx + R + 24;
-        let by = cy + Math.sin(rad) * (R * 0.58) - boxH / 2;
-        // Giữ hộp gọn trong biểu đồ trên
+        const boxW = faintMobile ? 88 : 106;
+        const boxH = faintMobile ? 42 : 52;
+        let bx = faintMobile ? padLeft + 6 : cx + R + 24;
+        let by = faintMobile ? upperBottom - boxH - 6 : cy + Math.sin(rad) * (R * 0.58) - boxH / 2;
         bx = Math.min(padLeft + plotW - boxW - 8, bx);
-        by = Math.max(upperTop + 34, Math.min(upperBottom - boxH - 8, by));
+        by = Math.max(upperTop + 10, Math.min(upperBottom - boxH - 6, by));
 
         ctx.save();
-        ctx.globalAlpha = 0.96;
+        ctx.globalAlpha = faintMobile ? 0.78 : 0.96;
         ctx.fillStyle = 'rgba(10, 16, 28, 0.9)';
         ctx.strokeStyle = boxBorder;
         ctx.lineWidth = 1.2;
@@ -1721,17 +2142,24 @@
         ctx.textBaseline = 'middle';
         const mx = bx + boxW / 2;
 
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '800 13.5px ui-monospace, Menlo, Consolas, monospace';
-        ctx.fillText(`${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, mx, by + 15);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 10px ui-monospace, Menlo, Consolas, monospace';
-        ctx.fillText(`${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% ROI`, mx, by + 30);
-
-        ctx.fillStyle = stateColor;
-        ctx.font = '800 9.5px ui-monospace, Menlo, Consolas, monospace';
-        ctx.fillText(stateText, mx, by + 43);
+        if (faintMobile) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 11.5px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText(`${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, mx, by + 14);
+          ctx.fillStyle = stateColor;
+          ctx.font = '700 8.5px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText(`${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% ROI`, mx, by + 29);
+        } else {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 13.5px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText(`${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, mx, by + 15);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 10px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText(`${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% ROI`, mx, by + 30);
+          ctx.fillStyle = stateColor;
+          ctx.font = '800 9.5px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillText(stateText, mx, by + 43);
+        }
         ctx.restore();
 
         ctx.restore();
@@ -1751,7 +2179,6 @@
         c.closePath();
       }
 
-      // === HOVER TOOLTIP ===
       canvas.addEventListener('mousemove', (e) => {
         if (!chartGeometry || !chartGeometry.data.length) return;
         const rect = canvas.getBoundingClientRect();
@@ -1780,14 +2207,13 @@
         const tipH = hoverTip.offsetHeight || 86;
         let tx = mx + 14;
         if (tx + tipW > rect.width - 8) tx = mx - tipW - 14;
-        let ty = Math.max(10, Math.min(rect.height - tipH - 10, my - tipH / 2));
+        const ty = Math.max(10, Math.min(rect.height - tipH - 10, my - tipH / 2));
         hoverTip.style.left = `${tx}px`;
         hoverTip.style.top = `${ty}px`;
       });
 
       canvas.addEventListener('mouseleave', () => hoverTip.classList.remove('show'));
 
-      // === TIMEFRAME BUTTONS ===
       $('tfGroup').addEventListener('click', (e) => {
         const btn = e.target.closest('.tf-btn');
         if (!btn) return;
@@ -1796,7 +2222,6 @@
         applyDataToUI();
       });
 
-      // === COUNTDOWN & AUTO REFRESH ===
       function resetTimer() {
         if (timerId) clearInterval(timerId);
         countdownSec = Math.max(10, Number(settings.refreshSec) || 60);
@@ -1817,18 +2242,24 @@
         $('uiCountdown').textContent = `${m}:${s}`;
       }
 
-      $('btnRefresh').addEventListener('click', () => {
-        fetchData();
-        resetTimer();
+      $('btnRefresh').addEventListener('click', () => { fetchData(); resetTimer(); });
+      $('btnFooterRefresh').addEventListener('click', () => { fetchData(); resetTimer(); });
+
+      // Tự đồng bộ khi quay lại tab Safari / trình duyệt
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && conn.gistId && Date.now() - lastFetchMs > 30000) {
+          fetchData();
+          resetTimer();
+        }
       });
 
-      // === SETTINGS MODAL & NÚT RESET MẶC ĐỊNH ===
       function syncModalInputs(s, c) {
         $('inpGistId').value = c.gistId || '';
         $('inpToken').value = c.token || '';
         $('inpRefresh').value = s.refreshSec;
         $('inpManualBase').value = s.manualBaseCapital;
         $('inpSubtitle').value = s.subtitle;
+        $('inpMobileGaugeMode').value = s.mobileGaugeMode || 'dock';
         $('inpAngleMode').value = s.angleMode;
         $('inpRoiScale').value = String(s.roiScale);
         $('inpLabelSet').value = s.labelSet;
@@ -1866,7 +2297,6 @@
       $('inpRadius').addEventListener('input', (e) => { $('valRadius').textContent = `${e.target.value}px`; });
       $('inpOpacity').addEventListener('input', (e) => { $('valOpacity').textContent = `${e.target.value}%`; });
 
-      // NÚT RESET VỀ MẶC ĐỊNH BAN ĐẦU (GIỮ NGUYÊN GIST ID & TOKEN)
       $('btnResetDefaults').addEventListener('click', () => {
         settings = { ...DEFAULT_SETTINGS };
         localStorage.setItem(STORAGE_UI, JSON.stringify(settings));
@@ -1885,6 +2315,7 @@
           refreshSec: Math.max(10, Number($('inpRefresh').value) || 60),
           manualBaseCapital: Math.max(0, Number($('inpManualBase').value) || 0),
           showGauge: $('chkShowGauge').checked,
+          mobileGaugeMode: $('inpMobileGaugeMode').value,
           gaugeRadius: Number($('inpRadius').value) || 125,
           gaugeOpacity: Number($('inpOpacity').value) || 90,
           angleMode: $('inpAngleMode').value,
@@ -1906,14 +2337,12 @@
         resetTimer();
       });
 
-      // Tự vẽ lại mượt khi đổi kích thước màn hình (PC / iPhone)
       let resizeTick = null;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTick);
         resizeTick = setTimeout(() => applyDataToUI(), 80);
       });
 
-      // KHỞI CHẠY
       fetchData();
       resetTimer();
     })();
