@@ -2,756 +2,716 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0F17" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="apple-mobile-web-app-title" content="Tanin Quant" />
-  <title>TANIN QUANT MONITOR — Live Darwinex Zero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TANIN QUANT MONITOR • Live Portfolio</title>
   <style>
     :root {
-      --bg-base: #0B0F17;
-      --bg-card: #131924;
-      --bg-card-hover: #17202E;
-      --bg-elevated: #1A2332;
-      --border-subtle: #1F2937;
-      --border-active: #334155;
-      --text-primary: #F1F5F9;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --accent-balance: #00BFFF;
-      --accent-equity: #00FF00;
-      --accent-profit: #00E676;
-      --accent-loss: #FF5252;
-      --accent-warn: #F59E0B;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --bg-body: #090d16;
+      --bg-card: #111827;
+      --bg-card-inner: #0d1320;
+      --border: #1e293b;
+      --border-light: #2b3a52;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #0ea5e9;
+      --cyan-bright: #38bdf8;
+      --lime: #22c55e;
+      --lime-bright: #4ade80;
+      --red: #ef4444;
+      --red-bright: #f87171;
+      --amber: #f59e0b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      background: var(--bg-base);
-      color: var(--text-primary);
+    body {
+      background: radial-gradient(circle at 20% 0%, #0f172a 0%, var(--bg-body) 55%);
+      color: var(--text-main);
       font-family: var(--font-sans);
       min-height: 100vh;
-      overflow-x: hidden;
+      padding: 14px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Thanh chắn an toàn trên cùng cho iOS Standalone App */
-    .ios-safe-top {
-      position: sticky;
-      top: 0;
-      height: env(safe-area-inset-top, 0px);
-      background: var(--bg-base);
-      z-index: 4000;
-    }
-
-    /* ===== LOCK / CONNECT SCREEN ===== */
-    .lock-overlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #131D2E 0%, #0B0F17 70%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .lock-overlay.hidden { display: none; }
-
-    .lock-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-active);
-      border-radius: 14px;
-      padding: 26px 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-    }
-    .lock-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(0, 255, 0, 0.14));
-      border: 1px solid rgba(0, 191, 255, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .lock-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; color: #FFFFFF; }
-    .lock-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-    .lock-desc {
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-      margin-bottom: 18px;
-    }
-    .input-group { margin-bottom: 14px; }
-    .input-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-    .text-input {
-      width: 100%;
-      background: #0B0F17;
-      border: 1px solid var(--border-active);
-      border-radius: 8px;
-      padding: 11px 13px;
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .text-input:focus { border-color: var(--accent-balance); }
-    .lock-error {
-      font-size: 12px;
-      color: var(--accent-loss);
-      margin-bottom: 12px;
-      min-height: 18px;
-    }
-    .btn-connect {
-      width: 100%;
-      background: linear-gradient(90deg, #0099CC, #00BFFF);
-      color: #05111A;
-      border: none;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-    .btn-connect:hover { opacity: 0.92; }
-    .btn-connect:active { transform: scale(0.99); }
-    .lock-note {
-      margin-top: 14px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    /* ===== MAIN APP SHELL ===== */
     .app-wrap {
-      max-width: 1680px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 14px 18px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .app-wrap.hidden { display: none; }
 
-    /* Top Header */
-    .top-bar {
+    /* TOP BAR */
+    .topbar {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(13, 19, 32, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-    }
-    .top-left { display: flex; align-items: center; gap: 11px; }
-    .app-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #FFFFFF;
-      line-height: 1.2;
-    }
-    .app-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      margin-top: 2px;
+      gap: 12px;
     }
 
-    .top-right {
+    .brand {
       display: flex;
       align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar-right {
+      display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
     }
-    .status-pill {
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
       font-family: var(--font-mono);
-      background: rgba(0, 230, 118, 0.12);
-      border: 1px solid rgba(0, 230, 118, 0.35);
-      color: var(--accent-profit);
+      background: #0d1526;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      white-space: nowrap;
     }
-    .status-pill.weekend {
-      background: rgba(245, 158, 11, 0.12);
+
+    .pill-live {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .pill-live.offline {
+      background: rgba(245, 158, 11, 0.1);
       border-color: rgba(245, 158, 11, 0.35);
-      color: var(--accent-warn);
+      color: #fbbf24;
     }
-    .status-pill.error {
-      background: rgba(255, 82, 82, 0.12);
-      border-color: rgba(255, 82, 82, 0.35);
-      color: var(--accent-loss);
-    }
-    .pulse-dot {
+
+    .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 8px currentColor;
     }
-    .meta-chip {
-      font-size: 11.5px;
-      font-family: var(--font-mono);
-      color: var(--text-secondary);
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      padding: 5px 9px;
-      border-radius: var(--radius-sm);
-      white-space: nowrap;
+
+    .btn-refresh {
+      cursor: pointer;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--cyan-bright);
+      transition: background 0.15s ease;
     }
-    .countdown-chip {
-      color: var(--accent-balance);
-      font-weight: 600;
-      border-color: rgba(0, 191, 255, 0.32);
-    }
-    .icon-btn {
+
+    .btn-refresh:hover { background: rgba(14, 165, 233, 0.24); }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1526;
+      color: #cbd5e1;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-active);
-      color: var(--text-primary);
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--cyan-bright);
+      color: var(--cyan-bright);
+      background: rgba(14, 165, 233, 0.1);
+    }
+
+    /* DEMO BANNER */
+    .demo-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      color: #fcd34d;
+    }
+
+    .demo-banner.show { display: flex; }
+
+    .demo-banner button {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fef3c7;
       padding: 5px 10px;
-      border-radius: var(--radius-sm);
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
-    .icon-btn:hover { background: #233044; border-color: var(--accent-balance); }
-    .icon-btn:disabled { opacity: 0.55; cursor: wait; }
 
-    /* ===== KPI CARDS GRID: 6x1 (27") | 3x2 (19") | 2x3 (iPhone) ===== */
+    /* KPI GRID */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 10px;
     }
+
     .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px 14px 11px;
       position: relative;
       overflow: hidden;
-      transition: background 0.15s, border-color 0.25s, box-shadow 0.25s;
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(12, 18, 30, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .kpi-card:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
+
     .kpi-card::after {
       content: "";
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 2.5px;
-      background: var(--card-accent, var(--accent-balance));
-      opacity: 0.9;
-      transition: background 0.25s;
+      height: 2px;
+      background: var(--accent, var(--cyan));
+      opacity: 0.85;
     }
+
     .kpi-label {
       font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
       text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .kpi-val {
-      font-size: 20px;
-      font-weight: 700;
+
+    .kpi-value {
       font-family: var(--font-mono);
-      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 800;
       letter-spacing: -0.3px;
       line-height: 1.15;
+      color: var(--text-main);
     }
-    .kpi-sub {
-      margin-top: 5px;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .val-pos { color: var(--accent-profit); }
-    .val-neg { color: var(--accent-loss); }
-    .val-warn { color: var(--accent-warn); }
-    .val-blue { color: var(--accent-balance); }
-    .val-lime { color: var(--accent-equity); }
 
-    /* ===== DEPOSIT LOAD KIỂU 2 (LED + VIỀN ĐỘNG) ===== */
-    .kpi-val-load-row {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .kpi-mg-inline {
-      font-size: 11.5px;
-      font-weight: 500;
+    .kpi-sub {
       font-family: var(--font-mono);
-      color: var(--text-secondary);
-      letter-spacing: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .kpi-load-status {
+      font-size: 11px;
+      color: var(--text-dim);
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-    .load-led {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: currentColor;
-      box-shadow: 0 0 7px currentColor;
-    }
-    .kpi-card.load-alert-pulse {
-      border-color: rgba(255, 82, 82, 0.72);
-      animation: cardAlertPulse 1.8s ease-in-out infinite;
-    }
-    .kpi-card.load-alert-pulse .load-led {
-      animation: ledBlink 1s ease-in-out infinite;
-    }
-    @keyframes cardAlertPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.16), inset 0 0 10px rgba(255, 82, 82, 0.08);
-        border-color: rgba(255, 82, 82, 0.55);
-      }
-      50% {
-        box-shadow: 0 0 14px 1px rgba(255, 82, 82, 0.34), inset 0 0 14px rgba(255, 82, 82, 0.16);
-        border-color: rgba(255, 82, 82, 0.95);
-      }
-    }
-    @keyframes ledBlink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* ===== CHART CONTAINER ===== */
-    .chart-shell {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    .c-cyan { color: var(--cyan-bright); }
+    .c-lime { color: var(--lime-bright); }
+    .c-red { color: var(--red-bright); }
+    .c-amber { color: var(--amber); }
+
+    /* CHART SECTION */
+    .chart-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(10, 15, 25, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px 16px;
     }
-    .chart-toolbar {
+
+    .chart-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(11, 15, 23, 0.45);
+      gap: 10px;
+      margin-bottom: 12px;
     }
+
     .chart-title-group {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
-    }
-    .chart-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #FFFFFF;
-      text-transform: uppercase;
-    }
-    .legend-group {
-      display: flex;
       align-items: center;
       gap: 14px;
-      font-size: 11.5px;
-      font-family: var(--font-mono);
-      color: #FFFFFF;
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-swatch { width: 12px; height: 3px; border-radius: 2px; }
-    .legend-swatch-area {
-      width: 12px;
-      height: 10px;
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #f8fafc;
+    }
+
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 4px;
       border-radius: 2px;
-      border-top: 2px solid #00BFFF;
-      background: linear-gradient(180deg, rgba(0, 191, 255, 0.55) 0%, rgba(0, 191, 255, 0.04) 100%);
     }
 
     .tf-group {
       display: inline-flex;
-      background: var(--bg-base);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 2px;
+      align-items: center;
+      background: #0b111e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
       gap: 2px;
     }
+
     .tf-btn {
-      background: transparent;
       border: none;
-      color: var(--text-secondary);
+      background: transparent;
+      color: var(--text-muted);
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 4px;
+      padding: 5px 9px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tf-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.06); }
-    .tf-btn.active {
-      background: var(--accent-balance);
-      color: #061018;
-      box-shadow: 0 0 10px rgba(0, 191, 255, 0.35);
+      transition: all 0.15s ease;
     }
 
-    .canvas-stage {
+    .tf-btn:hover { color: #f8fafc; }
+
+    .tf-btn.active {
+      background: var(--cyan);
+      color: #031524;
+    }
+
+    .chart-stage {
       position: relative;
       width: 100%;
-      height: calc(100vh - 240px);
-      min-height: 410px;
-      max-height: 760px;
-      background: #080C12;
-      touch-action: pan-y;
+      background: #080d17;
+      border: 1px solid #172133;
+      border-radius: 10px;
+      overflow: hidden;
     }
-    canvas#quantCanvas {
+
+    /* MICRO-LED COCKPIT */
+    .micro-led-bar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(10, 16, 28, 0.84);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      backdrop-filter: blur(6px);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      pointer-events: none;
+    }
+
+    .micro-led-bar.hidden { display: none; }
+
+    .led-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #475569;
+      transition: color 0.2s ease;
+    }
+
+    .led-sep {
+      color: #334155;
+      font-weight: 400;
+    }
+
+    .led-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #334155;
+      transition: all 0.2s ease;
+    }
+
+    .led-item.active-green { color: #4ade80; }
+    .led-item.active-green .led-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    .led-item.active-cyan { color: #38bdf8; }
+    .led-item.active-cyan .led-dot { background: #0ea5e9; box-shadow: 0 0 8px #0ea5e9; }
+
+    .led-item.active-amber { color: #fbbf24; }
+    .led-item.active-amber .led-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+    .led-item.active-red { color: #f87171; }
+    .led-item.active-red .led-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    #mainCanvas {
       display: block;
       width: 100%;
-      height: 100%;
+      height: 490px;
       cursor: crosshair;
     }
 
-    /* Floating Tooltip */
-    .chart-tooltip {
+    /* HOVER TOOLTIP */
+    .hover-tip {
       position: absolute;
+      z-index: 8;
       pointer-events: none;
-      background: rgba(15, 22, 34, 0.95);
-      border: 1px solid rgba(0, 191, 255, 0.45);
+      display: none;
+      background: rgba(11, 18, 32, 0.95);
+      border: 1px solid #334155;
       border-radius: 8px;
-      padding: 9px 12px;
-      min-width: 195px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(6px);
-      opacity: 0;
-      transition: opacity 0.08s ease;
-      z-index: 20;
+      padding: 8px 10px;
       font-family: var(--font-mono);
-    }
-    .chart-tooltip.visible { opacity: 1; }
-    .tt-time {
       font-size: 11px;
-      font-weight: 700;
-      color: #FFFFFF;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-      padding-bottom: 5px;
-      margin-bottom: 6px;
-    }
-    .tt-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      font-size: 11.5px;
-      line-height: 1.6;
-    }
-    .tt-lbl { color: #CBD5E1; }
-    .tt-val { font-weight: 700; color: #FFFFFF; }
-
-    /* Footer */
-    .footer-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      padding: 2px 4px;
-    }
-    .footer-right-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .footer-refresh-btn {
-      padding: 3px 9px;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      color: var(--text-secondary);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-    }
-    .footer-refresh-btn:hover {
-      color: var(--accent-balance);
-      border-color: var(--accent-balance);
-      background: var(--bg-elevated);
+      line-height: 1.5;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      min-width: 175px;
     }
 
-    /* Settings Modal */
+    .hover-tip.show { display: block; }
+    .tip-time { color: #94a3b8; border-bottom: 1px solid #1e293b; padding-bottom: 4px; margin-bottom: 4px; font-weight: 700; }
+    .tip-row { display: flex; justify-content: space-between; gap: 12px; }
+
+    /* MODAL SETTINGS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: flex;
+      background: rgba(2, 6, 15, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 5000;
     }
-    .modal-backdrop.hidden { display: none; }
-    .modal-box {
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
       width: 100%;
-      max-width: 430px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-active);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid #2b3a52;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
     }
+
     .modal-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid #1e293b;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
     }
-    .modal-head h3 { font-size: 14px; color: #FFFFFF; letter-spacing: 0.4px; }
-    .setting-row {
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .set-section {
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
-      margin-bottom: 13px;
-      font-size: 12.5px;
-      color: var(--text-primary);
     }
-    .setting-row input[type="range"] { width: 125px; accent-color: var(--accent-balance); }
-    .setting-row select {
-      background: var(--bg-base);
-      color: #FFFFFF;
-      border: 1px solid var(--border-active);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
+
+    .set-section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
     }
-    .modal-actions {
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 11.5px;
+      color: #cbd5e1;
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
+      align-items: center;
     }
-    .btn-danger {
-      background: rgba(255, 82, 82, 0.14);
-      border: 1px solid rgba(255, 82, 82, 0.45);
-      color: var(--accent-loss);
-      padding: 7px 11px;
-      border-radius: 6px;
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      background: #111827;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--cyan-bright);
+    }
+
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan-bright);
       cursor: pointer;
     }
-    .btn-danger:hover { background: rgba(255, 82, 82, 0.25); }
 
-    /* ===== RESPONSIVE BREAKPOINTS ===== */
-    @media (max-width: 1279px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-      .kpi-val { font-size: 19px; }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
     }
 
-    @media (max-width: 767px) {
-      .app-wrap { padding: 8px 10px 16px; gap: 8px; }
-      .top-bar { padding: 9px 11px; gap: 7px; }
-      .top-right { width: 100%; flex-wrap: nowrap; gap: 4px; align-items: center; }
-      .status-pill { padding: 3px 7px; font-size: 10px; gap: 4px; flex-shrink: 0; }
-      .meta-chip { padding: 3px 6px; font-size: 10px; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-      .icon-btn { padding: 3px 7px; font-size: 11.5px; flex-shrink: 0; }
-      .top-right .icon-btn { margin-left: auto; }
-      .app-title { font-size: 13.5px; }
-      .app-sub { font-size: 10px; }
-      .hide-mobile { display: none; }
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
-      .kpi-card { padding: 8px 10px 8px; border-radius: 8px; }
-      .kpi-label { font-size: 9.5px; margin-bottom: 3px; }
-      .kpi-val { font-size: 15.5px; }
-      .kpi-sub { font-size: 10px; margin-top: 3px; }
-      .kpi-val-load-row { gap: 4px; }
-      .kpi-mg-inline { font-size: 9.5px; }
-      .load-led { width: 6px; height: 6px; }
-      .chart-toolbar { padding: 8px 10px; gap: 6px; }
-      .chart-title { font-size: 11px; }
-      .legend-group { font-size: 10.5px; gap: 10px; }
-      .tf-btn { padding: 4px 6px; font-size: 10.5px; }
-      .canvas-stage { height: 375px; min-height: 350px; }
-      .footer-bar { font-size: 10px; gap: 6px; }
-      .footer-right-group { gap: 6px; }
-      .footer-refresh-btn { padding: 2px 7px; font-size: 10px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input {
+      accent-color: var(--cyan-bright);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .modal-foot {
+      padding: 13px 18px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .btn-reset:hover { background: rgba(245, 158, 11, 0.22); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    .btn-ghost:hover { border-color: #64748b; color: #fff; }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #031524;
+    }
+    .btn-primary:hover { background: var(--cyan-bright); }
+
+    .foot-right { display: flex; gap: 8px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      body { padding: 10px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi-value { font-size: 16.5px; }
+      .kpi-card { padding: 10px 11px 12px; }
+      #mainCanvas { height: 420px; }
+      .form-grid, .check-grid { grid-template-columns: 1fr; }
+      .micro-led-bar { font-size: 9.5px; gap: 6px; padding: 4px 9px; }
     }
   </style>
 </head>
 <body>
-  <div class="ios-safe-top"></div>
-
-  <!-- ===== MÀN HÌNH KHÓA KẾT NỐI ===== -->
-  <div id="lockOverlay" class="lock-overlay hidden">
-    <div class="lock-card">
-      <div class="lock-brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <div class="app-wrap">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
           </svg>
         </div>
         <div>
-          <div class="lock-title">TANIN QUANT MONITOR</div>
-          <div class="lock-sub">Kết nối riêng tư • Darwinex Zero Live</div>
+          <div class="brand-title">TANIN QUANT MONITOR</div>
+          <div class="brand-sub" id="uiSubtitle">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
       </div>
 
-      <p class="lock-desc">
-        Dán <strong>Gist ID</strong> (hoặc nguyên đường link Secret Gist) của anh vào ô bên dưới.
-        Mã kết nối chỉ lưu cục bộ trên trình duyệt thiết bị này, không gửi đi đâu khác.
-      </p>
-
-      <div class="input-group">
-        <label class="input-label" for="inputGistId">Mã kết nối (Secret Gist ID hoặc Link)</label>
-        <input id="inputGistId" class="text-input" type="text" placeholder="Ví dụ: 3a06d45f26d4162975..." autocomplete="off" spellcheck="false" />
-      </div>
-
-      <div id="lockError" class="lock-error"></div>
-      <button id="btnConnect" class="btn-connect">KẾT NỐI &amp; MỞ ĐỒ THỊ</button>
-
-      <div class="lock-note">
-        Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, iPhone).
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== GIAO DIỆN CHÍNH ===== -->
-  <div id="appWrap" class="app-wrap hidden">
-    <header class="top-bar">
-      <div class="top-left">
-        <div class="brand-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      <div class="topbar-right">
+        <div class="pill pill-live" id="uiStatusPill">
+          <span class="dot"></span>
+          <span id="uiStatusText">LIVE</span>
+        </div>
+        <div class="pill" id="uiUpdated">--:--:--</div>
+        <div class="pill" id="uiTrades">0 lệnh (0.00 Vol)</div>
+        <button class="pill btn-refresh" id="btnRefresh" title="Bấm để tải lại dữ liệu ngay">
+          Tự tải sau <span id="uiCountdown">01:00</span>
+        </button>
+        <button class="btn-icon" id="btnOpenSettings" title="Cài đặt Gist & Đồng hồ kim đo góc">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-        </div>
-        <div>
-          <div class="app-title">TANIN QUANT MONITOR</div>
-          <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
-        </div>
-      </div>
-
-      <div class="top-right">
-        <div id="statusPill" class="status-pill">
-          <span class="pulse-dot"></span>
-          <span id="statusText">LIVE</span>
-        </div>
-        <div class="meta-chip" id="chipUpdated">--:--:--</div>
-        <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00 Vol)</div>
-        <div class="meta-chip countdown-chip" id="countdownBadge">Tự tải sau --:--</div>
-        <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
+        </button>
       </div>
     </header>
 
-    <!-- 6 THẺ CHỈ SỐ KPI -->
+    <!-- NOTICE WHEN NO GIST ID -->
+    <div class="demo-banner" id="demoBanner">
+      <span id="demoBannerText">Đang hiển thị dữ liệu mẫu vì chưa nhập GitHub Gist ID trên thiết bị này.</span>
+      <button id="btnBannerConfig">Nhập Gist ID ngay (⚙️)</button>
+    </div>
+
+    <!-- 6 KPI CARDS -->
     <section class="kpi-grid">
-      <div class="kpi-card" style="--card-accent: #00BFFF;">
+      <div class="kpi-card" style="--accent: #0ea5e9;">
         <div class="kpi-label">Balance (Vốn hiện tại)</div>
-        <div class="kpi-val val-blue" id="kpiBalance">$--</div>
-        <div class="kpi-sub" id="kpiBalanceSub">Vốn gốc: $--</div>
+        <div class="kpi-value c-cyan" id="kpiBalance">$0.00</div>
+        <div class="kpi-sub" id="kpiBaseCap">Vốn gốc ròng: $100,000.00</div>
       </div>
 
-      <div class="kpi-card" style="--card-accent: #00FF00;">
+      <div class="kpi-card" style="--accent: #22c55e;">
         <div class="kpi-label">Equity (Tài sản thực)</div>
-        <div class="kpi-val val-lime" id="kpiEquity">$--</div>
-        <div class="kpi-sub" id="kpiEquitySub">Đỉnh: $--</div>
+        <div class="kpi-value c-lime" id="kpiEquity">$0.00</div>
+        <div class="kpi-sub" id="kpiPeakEq">Đỉnh Equity: $0.00</div>
       </div>
 
-      <div class="kpi-card" id="cardFloat" style="--card-accent: #00E676;">
-        <div class="kpi-label">Thả nổi (Floating P&amp;L)</div>
-        <div class="kpi-val" id="kpiFloat">$--</div>
-        <div class="kpi-sub" id="kpiFloatSub">0.00% • 0 lệnh mở</div>
+      <div class="kpi-card" id="cardFloat" style="--accent: #22c55e;">
+        <div class="kpi-label">Thả nổi (Floating P&L)</div>
+        <div class="kpi-value c-lime" id="kpiFloat">+$0.00</div>
+        <div class="kpi-sub" id="kpiFloatSub">+0.00% • 0 lệnh mở</div>
       </div>
 
-      <div class="kpi-card" id="cardNet" style="--card-accent: #00E676;">
+      <div class="kpi-card" id="cardNet" style="--accent: #ef4444;">
         <div class="kpi-label">Lãi ròng (Net Profit)</div>
-        <div class="kpi-val" id="kpiNet">$--</div>
-        <div class="kpi-sub" id="kpiNetSub">+0.00% từ vốn gốc</div>
+        <div class="kpi-value c-red" id="kpiNet">$0.00</div>
+        <div class="kpi-sub" id="kpiNetSub">Equity vs Gốc: 0.00%</div>
       </div>
 
-      <div class="kpi-card" style="--card-accent: #FF5252;">
+      <div class="kpi-card" style="--accent: #ef4444;">
         <div class="kpi-label">Max Drawdown</div>
-        <div class="kpi-val val-neg" id="kpiDD">-0.00%</div>
-        <div class="kpi-sub" id="kpiDDSub">Equity Peak-to-Trough</div>
+        <div class="kpi-value c-red" id="kpiDD">0.00%</div>
+        <div class="kpi-sub" id="kpiDDSub">Mức an toàn cao</div>
       </div>
 
-      <div class="kpi-card" id="cardLoad" style="--card-accent: #00FF00;">
+      <div class="kpi-card" id="cardLoad" style="--accent: #22c55e;">
         <div class="kpi-label">Deposit Load (Ký quỹ)</div>
-        <div class="kpi-val-load-row">
-          <span class="kpi-val val-lime" id="kpiLoad">0.00%</span>
-          <span class="kpi-mg-inline" id="kpiLoadMg">(MG $0)</span>
-        </div>
-        <div class="kpi-sub kpi-load-status" id="kpiLoadSub" style="color: #00FF00;">
-          <span class="load-led"></span>
-          <span id="kpiLoadStatusText">0–5%: Rất an toàn</span>
-        </div>
+        <div class="kpi-value c-lime" id="kpiLoad">0.00%</div>
+        <div class="kpi-sub" id="kpiLoadSub">• 0-5%: Rất an toàn</div>
       </div>
     </section>
 
-    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 + OMBRE AREA BALANCE -->
-    <section class="chart-shell">
-      <div class="chart-toolbar">
+    <!-- MAIN CHART + PITCH GAUGE -->
+    <section class="chart-card">
+      <div class="chart-header">
         <div class="chart-title-group">
-          <div class="chart-title">Đồ thị tài khoản • Balance / Equity</div>
-          <div class="legend-group">
-            <span class="legend-item">
-              <span class="legend-swatch-area"></span>Balance (Area)
-            </span>
-            <span class="legend-item">
-              <span class="legend-swatch" style="background:#00FF00;"></span>Equity &amp; Load
-            </span>
+          <div class="chart-title">ĐỒ THỊ TÀI KHOẢN • BALANCE / EQUITY</div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#0ea5e9;"></span>Balance (Area)</span>
+            <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Equity &amp; Load</span>
           </div>
         </div>
 
@@ -765,971 +725,1196 @@
         </div>
       </div>
 
-      <div class="canvas-stage" id="canvasStage">
-        <canvas id="quantCanvas"></canvas>
-        <div class="chart-tooltip" id="chartTooltip">
-          <div class="tt-time" id="ttTime">--</div>
-          <div class="tt-row"><span class="tt-lbl">Balance</span><span class="tt-val val-blue" id="ttBal">--</span></div>
-          <div class="tt-row"><span class="tt-lbl">Equity</span><span class="tt-val val-lime" id="ttEq">--</span></div>
-          <div class="tt-row"><span class="tt-lbl">Thả nổi</span><span class="tt-val" id="ttFlt">--</span></div>
-          <div class="tt-row"><span class="tt-lbl">Deposit Load</span><span class="tt-val val-lime" id="ttLoad">--</span></div>
+      <div class="chart-stage" id="chartStage">
+        <div class="micro-led-bar" id="microLedBar">
+          <span class="led-item" id="ledGrow"><span class="led-dot"></span><span id="ledTextGrow">TĂNG TRƯỞNG</span></span>
+          <span class="led-sep">|</span>
+          <span class="led-item" id="ledFlat"><span class="led-dot"></span><span id="ledTextFlat">CÂN BẰNG</span></span>
+          <span class="led-sep">|</span>
+          <span class="led-item" id="ledRisk"><span class="led-dot"></span><span id="ledTextRisk">PHÒNG THỦ</span></span>
         </div>
+
+        <canvas id="mainCanvas"></canvas>
+        <div class="hover-tip" id="hoverTip"></div>
       </div>
     </section>
-
-    <footer class="footer-bar">
-      <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
-      <div class="footer-right-group">
-        <div id="footerRight">0 điểm dữ liệu</div>
-        <button id="btnRefresh" class="icon-btn footer-refresh-btn" title="Tải dữ liệu mới nhất">↻ Tải lại</button>
-      </div>
-    </footer>
   </div>
 
-  <!-- ===== HỘP THOẠI CÀI ĐẶT ===== -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-box">
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
       <div class="modal-head">
-        <h3>⚙ Cài đặt hiển thị &amp; kết nối</h3>
-        <button id="btnCloseModal" class="icon-btn">✕</button>
+        <div class="modal-title">Cài đặt Tanin Quant Monitor &amp; Kim Đo Góc</div>
+        <button class="btn-icon" id="btnCloseModal" aria-label="Đóng">✕</button>
       </div>
 
-      <div class="setting-row">
-        <span>Độ đậm vùng loang Balance (<strong id="lblAreaOp">48%</strong>)</span>
-        <input id="rngAreaOp" type="range" min="10" max="80" step="2" value="48" />
+      <div class="modal-body">
+        <!-- GIST CONNECTION -->
+        <div class="set-section">
+          <div class="set-section-title">1. Kết nối GitHub Gist (Lưu cục bộ trên trình duyệt)</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="inpGistId">GitHub Gist ID</label>
+              <input type="text" id="inpGistId" placeholder="VD: a1b2c3d4e5f6g7h8i9j0..." autocomplete="off" />
+            </div>
+            <div class="field full">
+              <label for="inpToken">GitHub Personal Access Token (tùy chọn, giúp tránh giới hạn API)</label>
+              <input type="password" id="inpToken" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="inpRefresh">Chu kỳ tự tải lại (giây)</label>
+              <input type="number" id="inpRefresh" min="10" max="3600" value="60" />
+            </div>
+            <div class="field">
+              <label for="inpManualBase">Vốn gốc ròng tùy chỉnh (0 = tự lấy từ Gist)</label>
+              <input type="number" id="inpManualBase" min="0" step="100" value="0" />
+            </div>
+            <div class="field full">
+              <label for="inpSubtitle">Tiêu đề phụ dưới logo</label>
+              <input type="text" id="inpSubtitle" value="DARWINEX ZERO • MT5 LIVE • M30" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PITCH GAUGE SETTINGS -->
+        <div class="set-section">
+          <div class="set-section-title">2. Đồng hồ Kim đo góc Equity (Pitch Gauge)</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="inpAngleMode">Chế độ tính góc</label>
+              <select id="inpAngleMode">
+                <option value="roi">Chuẩn hóa % ROI (Khuyên dùng)</option>
+                <option value="geom">Bám chấm Equity (Hình học thực)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpRoiScale">Độ nhạy thang ROI</label>
+              <select id="inpRoiScale">
+                <option value="3">±3% = 45° (Nhạy cao)</option>
+                <option value="5">±5% = 45° (Chuẩn)</option>
+                <option value="10">±10% = 45° (Biên rộng)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpLabelSet">Nhãn trạng thái (Việt / Anh)</label>
+              <select id="inpLabelSet">
+                <option value="vn1">VN 1: TĂNG TRƯỞNG / CÂN BẰNG / SỤT GIẢM</option>
+                <option value="vn2">VN 2: BỨT PHÁ / ĐI NGANG / PHÒNG THỦ</option>
+                <option value="en1">EN 1: CLIMB / LEVEL / DRAWDOWN</option>
+                <option value="en2">EN 2: GROWTH / NEUTRAL / DEFENSE</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpNeedleStyle">Phong cách màu kim</label>
+              <select id="inpNeedleStyle">
+                <option value="speedo">Đỏ Speedo (Chuẩn)</option>
+                <option value="hud">Đỏ Đô HUD</option>
+                <option value="dynamic">Xanh / Đỏ theo lãi lỗ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpMarginLabel">Chữ Ký quỹ trên thẻ KPI</label>
+              <select id="inpMarginLabel">
+                <option value="Margin">Margin (Chuẩn đầy đủ)</option>
+                <option value="MGN">MGN (Viết tắt tài chính)</option>
+                <option value="MG">MG (Ngắn gọn)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpRadius">Bán kính / Độ dài kim <strong id="valRadius">125px</strong></label>
+              <input type="range" id="inpRadius" min="85" max="165" value="125" />
+            </div>
+            <div class="field full">
+              <label for="inpOpacity">Độ đậm đồng hồ <strong id="valOpacity">90%</strong></label>
+              <input type="range" id="inpOpacity" min="30" max="100" value="90" />
+            </div>
+          </div>
+
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="chkShowGauge" /> Hiện đồng hồ Kim đo góc</label>
+            <label class="check-item"><input type="checkbox" id="chkPeakHold" /> Dấu Đỉnh Equity (Peak Hold)</label>
+            <label class="check-item"><input type="checkbox" id="chkMicroLed" /> Đèn Micro-LED Cockpit</label>
+            <label class="check-item"><input type="checkbox" id="chkWedge" /> Vùng tô góc (Wedge)</label>
+            <label class="check-item"><input type="checkbox" id="chkRiskRim" /> Viền phân vùng rủi ro</label>
+            <label class="check-item"><input type="checkbox" id="chkLaser" /> Tia ngắm (chỉ chế độ Hình học)</label>
+          </div>
+        </div>
       </div>
 
-      <div class="setting-row">
-        <span>Độ mờ lưới TradingView (<strong id="lblGridOp">7%</strong>)</span>
-        <input id="rngGridOp" type="range" min="0" max="20" step="1" value="7" />
-      </div>
-
-      <div class="setting-row">
-        <span>Độ dày nét vẽ (<strong id="lblLineW">2.0px</strong>)</span>
-        <input id="rngLineW" type="range" min="1.0" max="3.0" step="0.2" value="2.0" />
-      </div>
-
-      <div class="setting-row">
-        <span>Hiệu ứng phát sáng đường kẻ</span>
-        <select id="selGlow">
-          <option value="on">Bật (Nổi bật)</option>
-          <option value="off">Tắt (Sắc nét thuần)</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <span>Tự động tải lại dữ liệu</span>
-        <select id="selRefresh">
-          <option value="300">Mỗi 5 phút (Khuyên dùng)</option>
-          <option value="120">Mỗi 2 phút</option>
-          <option value="600">Mỗi 10 phút</option>
-          <option value="0">Chỉ tải thủ công</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <span>Tải file CSV về máy</span>
-        <button id="btnExportCsv" class="icon-btn">⬇ Xuất history.csv</button>
-      </div>
-
-      <div class="modal-actions">
-        <button id="btnDisconnect" class="btn-danger">Đổi Gist ID / Khóa lại</button>
-        <button id="btnSaveSettings" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Lưu &amp; Đóng</button>
+      <div class="modal-foot">
+        <button class="btn btn-reset" id="btnResetDefaults" title="Đưa toàn bộ hiển thị đồng hồ về mặc định ban đầu (giữ nguyên Gist ID & Token)">
+          ↺ Reset mặc định
+        </button>
+        <div class="foot-right">
+          <button class="btn btn-ghost" id="btnCancelModal">Hủy</button>
+          <button class="btn btn-primary" id="btnSaveSettings">Lưu &amp; Áp dụng</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    (function () {
-      "use strict";
-
-      const STORAGE_GIST_KEY  = "tanin_quant_gist_id_v1";
-      const STORAGE_PREFS_KEY = "tanin_quant_prefs_v11";
-
-      const COLORS = {
-        balance: "#00BFFF", // DeepSkyBlue
-        equity:  "#00FF00", // Lime
-        text:    "#FFFFFF"  // Pure White for chart axes & labels
+    (() => {
+      // === CẤU HÌNH MẶC ĐỊNH CHUẨN ĐÃ DUYỆT ===
+      const DEFAULT_SETTINGS = {
+        subtitle: 'DARWINEX ZERO • MT5 LIVE • M30',
+        refreshSec: 60,
+        manualBaseCapital: 0,
+        showGauge: true,
+        gaugeRadius: 125,
+        gaugeOpacity: 90,
+        angleMode: 'roi',
+        roiScale: 5,
+        labelSet: 'vn1',
+        marginLabel: 'Margin',
+        needleStyle: 'speedo',
+        showPeakHold: true,
+        showMicroLed: true,
+        showWedge: true,
+        showRiskRim: true,
+        showLaser: true
       };
 
-      let prefs = {
-        areaOpacity: 48,   // % độ đậm ngay sát đường Balance (Ombre loang xuống đáy)
-        gridOpacity: 7,
-        lineWidth: 2.0,
-        glow: true,
-        autoRefreshSec: 300
+      const LABEL_SETS = {
+        vn1: { up: 'TĂNG TRƯỞNG', flat: 'CÂN BẰNG', down: 'SỤT GIẢM', ledUp: 'TĂNG TRƯỞNG', ledFlat: 'CÂN BẰNG', ledRisk: 'PHÒNG THỦ' },
+        vn2: { up: 'BỨT PHÁ',     flat: 'ĐI NGANG', down: 'PHÒNG THỦ', ledUp: 'BỨT PHÁ',     ledFlat: 'ĐI NGANG', ledRisk: 'PHÒNG THỦ' },
+        en1: { up: 'CLIMB',       flat: 'LEVEL',    down: 'DRAWDOWN',  ledUp: 'CLIMB',       ledFlat: 'LEVEL',    ledRisk: 'ALERT' },
+        en2: { up: 'GROWTH',      flat: 'NEUTRAL',  down: 'DEFENSE',   ledUp: 'GROWTH',      ledFlat: 'NEUTRAL',  ledRisk: 'DEFENSE' }
       };
 
-      let state = {
-        gistId: "",
-        rawCsv: "",
-        allPoints: [],
-        viewPoints: [],
-        live: null,
-        timeframe: "ALL",
-        hoverIdx: -1,
-        tickTimer: null,
-        lastSyncMs: 0,
-        nextSyncMs: 0,
-        isFetching: false,
-        layout: null
-      };
+      const STORAGE_CONN = 'tqm_connection_v1';
+      const STORAGE_UI = 'tqm_display_v12';
+
+      // Đọc kết nối (tự nhận diện thêm các key cũ nếu trình duyệt đã lưu trước đó)
+      function loadConnection() {
+        let conn = { gistId: '', token: '' };
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_CONN) || 'null');
+          if (saved) conn = { gistId: saved.gistId || '', token: saved.token || '' };
+        } catch (_) {}
+
+        if (!conn.gistId) {
+          const legacyIdKeys = ['tanin_gist_id', 'tqm_gist_id', 'gist_id', 'gistId'];
+          for (const k of legacyIdKeys) {
+            const v = localStorage.getItem(k);
+            if (v && v.trim()) { conn.gistId = v.trim(); break; }
+          }
+        }
+        if (!conn.token) {
+          const legacyTokKeys = ['tanin_github_token', 'tqm_token', 'github_token', 'gistToken', 'token'];
+          for (const k of legacyTokKeys) {
+            const v = localStorage.getItem(k);
+            if (v && v.trim()) { conn.token = v.trim(); break; }
+          }
+        }
+        return conn;
+      }
+
+      function loadSettings() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_UI) || 'null');
+          return raw ? { ...DEFAULT_SETTINGS, ...raw } : { ...DEFAULT_SETTINGS };
+        } catch (_) {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      let conn = loadConnection();
+      let settings = loadSettings();
+      let activeTF = 'ALL';
+      let countdownSec = settings.refreshSec;
+      let timerId = null;
+
+      // Dữ liệu đang hiển thị
+      let liveData = null;
+      let allHistory = [];
+      let visibleHistory = [];
+      let chartGeometry = null; // dùng cho hover tooltip
 
       // DOM refs
-      const el = {
-        lockOverlay:  document.getElementById("lockOverlay"),
-        appWrap:      document.getElementById("appWrap"),
-        inputGistId:  document.getElementById("inputGistId"),
-        lockError:    document.getElementById("lockError"),
-        btnConnect:   document.getElementById("btnConnect"),
-        subHeader:    document.getElementById("subHeader"),
-        statusPill:   document.getElementById("statusPill"),
-        statusText:   document.getElementById("statusText"),
-        chipUpdated:  document.getElementById("chipUpdated"),
-        chipPositions:document.getElementById("chipPositions"),
-        btnRefresh:   document.getElementById("btnRefresh"),
-        btnSettings:  document.getElementById("btnSettings"),
-        kpiBalance:   document.getElementById("kpiBalance"),
-        kpiBalanceSub:document.getElementById("kpiBalanceSub"),
-        kpiEquity:    document.getElementById("kpiEquity"),
-        kpiEquitySub: document.getElementById("kpiEquitySub"),
-        cardFloat:    document.getElementById("cardFloat"),
-        kpiFloat:     document.getElementById("kpiFloat"),
-        kpiFloatSub:  document.getElementById("kpiFloatSub"),
-        cardNet:      document.getElementById("cardNet"),
-        kpiNet:       document.getElementById("kpiNet"),
-        kpiNetSub:    document.getElementById("kpiNetSub"),
-        kpiDD:        document.getElementById("kpiDD"),
-        kpiDDSub:     document.getElementById("kpiDDSub"),
-        cardLoad:     document.getElementById("cardLoad"),
-        kpiLoad:      document.getElementById("kpiLoad"),
-        kpiLoadMg:    document.getElementById("kpiLoadMg"),
-        kpiLoadSub:   document.getElementById("kpiLoadSub"),
-        kpiLoadStatusText: document.getElementById("kpiLoadStatusText"),
-        tfGroup:      document.getElementById("tfGroup"),
-        canvasStage:  document.getElementById("canvasStage"),
-        canvas:       document.getElementById("quantCanvas"),
-        tooltip:      document.getElementById("chartTooltip"),
-        ttTime:       document.getElementById("ttTime"),
-        ttBal:        document.getElementById("ttBal"),
-        ttEq:         document.getElementById("ttEq"),
-        ttFlt:        document.getElementById("ttFlt"),
-        ttLoad:       document.getElementById("ttLoad"),
-        footerLeft:   document.getElementById("footerLeft"),
-        countdownBadge:document.getElementById("countdownBadge"),
-        footerRight:  document.getElementById("footerRight"),
-        settingsModal:document.getElementById("settingsModal"),
-        btnCloseModal:document.getElementById("btnCloseModal"),
-        rngAreaOp:    document.getElementById("rngAreaOp"),
-        lblAreaOp:    document.getElementById("lblAreaOp"),
-        rngGridOp:    document.getElementById("rngGridOp"),
-        lblGridOp:    document.getElementById("lblGridOp"),
-        rngLineW:     document.getElementById("rngLineW"),
-        lblLineW:     document.getElementById("lblLineW"),
-        selGlow:      document.getElementById("selGlow"),
-        selRefresh:   document.getElementById("selRefresh"),
-        btnExportCsv: document.getElementById("btnExportCsv"),
-        btnDisconnect:document.getElementById("btnDisconnect"),
-        btnSaveSettings:document.getElementById("btnSaveSettings")
+      const $ = (id) => document.getElementById(id);
+      const canvas = $('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const hoverTip = $('hoverTip');
+
+      // === FORMAT HELPERS ===
+      const fmtMoney = (n, showSign = false) => {
+        const num = Number(n) || 0;
+        const abs = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (showSign) return (num >= 0 ? '+$' : '-$') + abs;
+        return (num < 0 ? '-$' : '$') + abs;
       };
 
-      const ctx = el.canvas.getContext("2d");
+      const fmtMoneyShort = (n) => {
+        const num = Number(n) || 0;
+        return (num < 0 ? '-$' : '$') + Math.round(Math.abs(num)).toLocaleString('en-US');
+      };
 
-      // ===== UTILITIES =====
-      function extractGistId(raw) {
-        const s = (raw || "").trim();
-        if (!s) return "";
-        const urlMatch = s.match(/([a-fA-F0-9]{20,64})(?:\/?#.*)?$/);
-        if (urlMatch) return urlMatch[1];
-        return s.replace(/[^a-fA-F0-9]/g, "");
+      const fmtBaseTag = (n) => {
+        const num = Number(n) || 0;
+        if (num >= 1000 && num % 1000 === 0) return `$${num / 1000}K`;
+        if (num >= 1000) return `$${(num / 1000).toFixed(1)}K`;
+        return `$${num.toFixed(0)}`;
+      };
+
+      function parseDateMs(str) {
+        if (!str) return 0;
+        const s = String(str).trim();
+        if (/^\d{10}$/.test(s)) return Number(s) * 1000;
+        if (/^\d{13}$/.test(s)) return Number(s);
+        // Hỗ trợ định dạng MT5: 2026.12.21 07:15:18
+        const norm = s.replace(/\./g, '-').replace(' ', 'T');
+        const t = Date.parse(norm);
+        return Number.isNaN(t) ? 0 : t;
       }
 
-      function parseMT5Time(str) {
-        if (!str) return null;
-        const clean = str.trim().replace(/\./g, "-");
-        const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-        if (!m) return null;
-        return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+      function formatAxisDate(str) {
+        if (!str) return '';
+        const s = String(str).trim();
+        const m = s.match(/(\d{4})[-.](\d{2})[-.](\d{2})/);
+        if (m) return `${m[1]}.${m[2]}.${m[3]}`;
+        return s.slice(0, 10);
       }
 
-      function fmtMoney(v, showSign) {
-        if (!isFinite(v)) return "$--";
-        const abs = Math.abs(v);
-        const formatted = abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (showSign) return (v >= 0 ? "+$" : "-$") + formatted;
-        return (v < 0 ? "-$" : "$") + formatted;
-      }
-
-      function fmtMoneyInt(v) {
-        if (!isFinite(v)) return "$0";
-        return "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
-      }
-
-      function fmtMoneyAxis(v) {
-        if (!isFinite(v)) return "";
-        if (Math.abs(v) >= 1000) return "$" + Math.round(v).toLocaleString("en-US");
-        return "$" + v.toFixed(0);
-      }
-
-      function fmtDateAxis(d, shortSpan) {
-        const pad = (n) => (n < 10 ? "0" + n : "" + n);
-        if (shortSpan) {
-          return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
-        }
-        return d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
-      }
-
-      function loadPrefs() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY) || "null");
-          if (saved) prefs = Object.assign(prefs, saved);
-        } catch (e) {}
-        el.rngAreaOp.value = prefs.areaOpacity;
-        el.lblAreaOp.textContent = prefs.areaOpacity + "%";
-        el.rngGridOp.value = prefs.gridOpacity;
-        el.lblGridOp.textContent = prefs.gridOpacity + "%";
-        el.rngLineW.value = prefs.lineWidth;
-        el.lblLineW.textContent = Number(prefs.lineWidth).toFixed(1) + "px";
-        el.selGlow.value = prefs.glow ? "on" : "off";
-        el.selRefresh.value = String(prefs.autoRefreshSec);
-      }
-
-      function savePrefs() {
-        try { localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
-      }
-
-      function parseCsv(csvText) {
-        const rows = (csvText || "").split(/\r?\n/);
+      // === DỮ LIỆU MẪU KHI CHƯA NHẬP GIST ID ===
+      function buildDemoData() {
+        const base = 100000;
         const pts = [];
-        for (let i = 0; i < rows.length; i++) {
-          const line = rows[i].trim();
-          if (!line || line.toLowerCase().startsWith("timestamp")) continue;
-          const cols = line.split(",");
-          if (cols.length < 4) continue;
-          const d = parseMT5Time(cols[0]);
-          const bal = parseFloat(cols[1]);
-          const eq  = parseFloat(cols[2]);
-          const ld  = parseFloat(cols[3]);
-          if (!d || isNaN(bal) || isNaN(eq)) continue;
+        const total = 64;
+        const now = Date.now();
+        for (let i = 0; i < total; i++) {
+          const p = i / (total - 1);
+          const ts = new Date(now - (total - 1 - i) * 30 * 60 * 1000);
+          const pad = (x) => String(x).padStart(2, '0');
+          const tsStr = `${ts.getFullYear()}.${pad(ts.getMonth() + 1)}.${pad(ts.getDate())} ${pad(ts.getHours())}:${pad(ts.getMinutes())}`;
+          const bal = i < 18 ? 100000 : (i < 34 ? 99915.99 - (i - 18) * 6 : 99915.99);
+          const eq = 100180 + p * 3320 + Math.sin(i * 0.55) * 45;
+          const load = Math.max(1.6, 4.4 - p * 1.9 + Math.sin(i * 0.8) * 0.35);
           pts.push({
-            rawTime: cols[0].trim(),
-            date: d,
-            ts: d.getTime(),
+            timestamp: tsStr,
+            ms: ts.getTime(),
+            balance: Number(bal.toFixed(2)),
+            equity: Number(eq.toFixed(2)),
+            deposit_load: Number(load.toFixed(2))
+          });
+        }
+        return {
+          live: {
+            status: 'DEMO',
+            updated: pts[pts.length - 1].timestamp.slice(5),
+            initial_balance: base,
+            balance: 99915.99,
+            equity: 103500.00,
+            floating: 3584.01,
+            net_profit: -84.01,
+            max_dd_pct: -0.08,
+            deposit_load: 2.60,
+            margin: 2600,
+            open_trades: 8,
+            total_lots: 47.47,
+            interval: 60
+          },
+          history: pts
+        };
+      }
+
+      // === PARSE CSV ===
+      function parseHistoryCsv(text) {
+        if (!text) return [];
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const rows = [];
+        for (let i = 0; i < lines.length; i++) {
+          const sep = lines[i].includes(';') ? ';' : ',';
+          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+          if (cols.length < 3) continue;
+          // Bỏ qua dòng tiêu đề
+          if (i === 0 && isNaN(parseFloat(cols[1]))) continue;
+          const bal = parseFloat(cols[1]);
+          const eq = parseFloat(cols[2]);
+          const load = cols.length >= 4 ? parseFloat(cols[3]) : 0;
+          if (Number.isNaN(bal) || Number.isNaN(eq)) continue;
+          rows.push({
+            timestamp: cols[0],
+            ms: parseDateMs(cols[0]),
             balance: bal,
             equity: eq,
-            load: isNaN(ld) ? 0 : ld
+            deposit_load: Number.isNaN(load) ? 0 : load
           });
         }
-        pts.sort((a, b) => a.ts - b.ts);
-        return pts;
+        return rows;
       }
 
-      // ===== FETCH FROM GITHUB GIST API =====
-      async function fetchGistData(gistId, isInitialConnect) {
-        if (state.isFetching) return false;
-        state.isFetching = true;
-        el.btnRefresh.disabled = true;
-        el.countdownBadge.textContent = "Đang đồng bộ...";
+      // === TẢI DỮ LIỆU TỪ GITHUB GIST ===
+      async function fetchData() {
+        if (!conn.gistId) {
+          const demo = buildDemoData();
+          liveData = demo.live;
+          allHistory = demo.history;
+          $('demoBannerText').textContent = 'Đang hiển thị dữ liệu mẫu vì chưa nhập GitHub Gist ID trên trình duyệt này.';
+          $('demoBanner').classList.add('show');
+          applyDataToUI();
+          return;
+        }
 
         try {
-          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId) + "?t=" + Date.now(), {
-            headers: { "Accept": "application/vnd.github+json" },
-            cache: "no-store"
+          const headers = { 'Accept': 'application/vnd.github+json' };
+          if (conn.token) headers['Authorization'] = `Bearer ${conn.token}`;
+
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(conn.gistId)}?t=${Date.now()}`, {
+            headers,
+            cache: 'no-store'
           });
+          if (!res.ok) throw new Error(`GitHub API lỗi ${res.status}`);
 
-          if (!resp.ok) {
-            if (resp.status === 404) throw new Error("Không tìm thấy Secret Gist (404). Kiểm tra lại mã Gist ID.");
-            if (resp.status === 403) throw new Error("Vượt giới hạn tạm thời của GitHub (60 lượt/giờ). Vui lòng đợi ít phút.");
-            throw new Error("Lỗi kết nối GitHub HTTP " + resp.status);
-          }
-
-          const gist = await resp.json();
+          const gist = await res.json();
           const files = gist.files || {};
-          if (!files["history.csv"] && !files["live.json"]) {
-            throw new Error("Gist này không chứa file history.csv hoặc live.json.");
+
+          async function readGistFile(fileObj) {
+            if (!fileObj) return '';
+            if (fileObj.truncated && fileObj.raw_url) {
+              const r = await fetch(`${fileObj.raw_url}?t=${Date.now()}`, { cache: 'no-store' });
+              return await r.text();
+            }
+            return fileObj.content || '';
           }
 
-          let csvContent = "";
-          if (files["history.csv"]) {
-            if (files["history.csv"].truncated && files["history.csv"].raw_url) {
-              const rRaw = await fetch(files["history.csv"].raw_url, { cache: "no-store" });
-              csvContent = await rRaw.text();
-            } else {
-              csvContent = files["history.csv"].content || "";
+          const liveRaw = await readGistFile(files['live.json']);
+          const histRaw = await readGistFile(files['history.csv']);
+
+          if (!liveRaw) throw new Error('Không tìm thấy file live.json trong Gist');
+
+          const parsedLive = JSON.parse(liveRaw);
+          const parsedHist = parseHistoryCsv(histRaw);
+
+          liveData = {
+            status: parsedLive.status || 'LIVE',
+            updated: parsedLive.updated || '--',
+            initial_balance: Number(parsedLive.initial_balance) || 100000,
+            balance: Number(parsedLive.balance) || 0,
+            equity: Number(parsedLive.equity) || 0,
+            floating: parsedLive.floating !== undefined ? Number(parsedLive.floating) : ((Number(parsedLive.equity) || 0) - (Number(parsedLive.balance) || 0)),
+            net_profit: parsedLive.net_profit !== undefined ? Number(parsedLive.net_profit) : ((Number(parsedLive.balance) || 0) - (Number(parsedLive.initial_balance) || 100000)),
+            max_dd_pct: Number(parsedLive.max_dd_pct) || 0,
+            deposit_load: Number(parsedLive.deposit_load) || 0,
+            margin: Number(parsedLive.margin) || 0,
+            open_trades: Number(parsedLive.open_trades) || 0,
+            total_lots: Number(parsedLive.total_lots) || 0,
+            interval: Number(parsedLive.interval) || settings.refreshSec
+          };
+
+          allHistory = parsedHist;
+          // Ghép điểm live mới nhất vào cuối nếu history chưa có
+          if (liveData.equity > 0) {
+            const last = allHistory[allHistory.length - 1];
+            const liveMs = parseDateMs(liveData.updated) || Date.now();
+            if (!last || Math.abs(last.equity - liveData.equity) > 0.01 || Math.abs(last.balance - liveData.balance) > 0.01) {
+              allHistory.push({
+                timestamp: liveData.updated,
+                ms: liveMs,
+                balance: liveData.balance,
+                equity: liveData.equity,
+                deposit_load: liveData.deposit_load
+              });
             }
           }
 
-          let liveObj = null;
-          if (files["live.json"] && files["live.json"].content) {
-            try { liveObj = JSON.parse(files["live.json"].content); } catch (e) {}
-          }
-
-          state.rawCsv = csvContent;
-          state.live = liveObj;
-          const pts = parseCsv(csvContent);
-
-          if (liveObj && isFinite(liveObj.balance) && isFinite(liveObj.equity)) {
-            const liveDate = parseMT5Time(liveObj.updated);
-            if (liveDate) {
-              const lastPt = pts.length ? pts[pts.length - 1] : null;
-              if (!lastPt || liveDate.getTime() > lastPt.ts) {
-                pts.push({
-                  rawTime: liveObj.updated.slice(0, 16),
-                  date: liveDate,
-                  ts: liveDate.getTime(),
-                  balance: Number(liveObj.balance),
-                  equity: Number(liveObj.equity),
-                  load: Number(liveObj.deposit_load || 0)
-                });
-              }
-            }
-          }
-
-          state.allPoints = pts;
-          state.lastSyncMs = Date.now();
-          scheduleNextSync();
-          applyTimeframe();
-          updateKpiCards();
-          drawChart();
-
-          if (isInitialConnect) {
-            localStorage.setItem(STORAGE_GIST_KEY, gistId);
-            state.gistId = gistId;
-            el.lockOverlay.classList.add("hidden");
-            el.appWrap.classList.remove("hidden");
-            requestAnimationFrame(() => { resizeCanvas(); drawChart(); });
-            startCountdownLoop();
-          }
-
-          const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-          el.footerLeft.textContent = "GitHub Secret Gist • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + " • Sync lúc " + nowStr;
-          return true;
+          $('demoBanner').classList.remove('show');
+          applyDataToUI();
         } catch (err) {
-          scheduleNextSync();
-          if (isInitialConnect) {
-            el.lockError.textContent = err.message || "Không thể kết nối tới GitHub.";
-          } else {
-            el.statusPill.className = "status-pill error";
-            el.statusText.textContent = "LỖI SYNC";
-            el.footerLeft.textContent = err.message || "Lỗi kết nối GitHub";
+          console.error(err);
+          $('demoBannerText').textContent = `Không tải được Gist (${err.message}). Kiểm tra lại Gist ID hoặc Token trong ⚙️.`;
+          $('demoBanner').classList.add('show');
+          if (!liveData) {
+            const demo = buildDemoData();
+            liveData = demo.live;
+            allHistory = demo.history;
+            applyDataToUI();
           }
-          return false;
-        } finally {
-          state.isFetching = false;
-          el.btnRefresh.disabled = false;
-          updateCountdownLabel();
         }
       }
 
-      // ===== SMART AUTO-REFRESH & COUNTDOWN =====
-      function scheduleNextSync() {
-        if (prefs.autoRefreshSec > 0) {
-          state.nextSyncMs = Date.now() + prefs.autoRefreshSec * 1000;
-        } else {
-          state.nextSyncMs = 0;
-        }
+      // === LỌC TIMEFRAME ===
+      function filterHistoryByTF(rows, tf) {
+        if (!rows || rows.length <= 2 || tf === 'ALL') return rows || [];
+        const daysMap = { '1W': 7, '1M': 30, '3M': 90, '6M': 180, '1Y': 365 };
+        const days = daysMap[tf];
+        if (!days) return rows;
+        const lastMs = rows[rows.length - 1].ms || Date.now();
+        const cutoff = lastMs - days * 86400 * 1000;
+        const filtered = rows.filter(r => !r.ms || r.ms >= cutoff);
+        return filtered.length >= 2 ? filtered : rows.slice(-Math.min(rows.length, 20));
       }
 
-      function updateCountdownLabel() {
-        if (state.isFetching) {
-          el.countdownBadge.textContent = "Đang đồng bộ...";
-          return;
-        }
-        if (prefs.autoRefreshSec <= 0 || !state.nextSyncMs) {
-          el.countdownBadge.textContent = "Tải thủ công";
-          return;
-        }
-        const remSec = Math.max(0, Math.ceil((state.nextSyncMs - Date.now()) / 1000));
-        const mm = Math.floor(remSec / 60);
-        const ss = remSec % 60;
-        el.countdownBadge.textContent = "Tự tải sau " + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
+      function getBaseCapital() {
+        if (Number(settings.manualBaseCapital) > 0) return Number(settings.manualBaseCapital);
+        return (liveData && liveData.initial_balance > 0) ? liveData.initial_balance : 100000;
       }
 
-      function startCountdownLoop() {
-        if (state.tickTimer) clearInterval(state.tickTimer);
-        scheduleNextSync();
-        updateCountdownLabel();
-        state.tickTimer = setInterval(() => {
-          if (!state.gistId) return;
-          updateCountdownLabel();
-          if (prefs.autoRefreshSec > 0 && state.nextSyncMs > 0 && Date.now() >= state.nextSyncMs && !document.hidden) {
-            fetchGistData(state.gistId, false);
-          }
-        }, 1000);
-      }
+      // === CẬP NHẬT GIAO DIỆN KPI & MICRO-LED ===
+      function applyDataToUI() {
+        if (!liveData) return;
 
-      function triggerWakeSync() {
-        if (!state.gistId || document.hidden || state.isFetching) return;
-        const elapsedSec = (Date.now() - state.lastSyncMs) / 1000;
-        if (elapsedSec >= 30) {
-          fetchGistData(state.gistId, false);
-        }
-      }
+        const baseCap = getBaseCapital();
+        const bal = liveData.balance;
+        const eq = liveData.equity;
+        const flt = liveData.floating;
+        const net = liveData.net_profit;
+        const dd = liveData.max_dd_pct;
+        const load = liveData.deposit_load;
+        const mgn = liveData.margin;
 
-      // ===== UPDATE DEPOSIT LOAD CARD (KIỂU 2: LED + VIỀN ĐỘNG) =====
-      function updateDepositLoadCard(load, margin) {
-        let color = "#00FF00";
-        let statusText = "0–5%: Rất an toàn";
-        let isAlert = false;
-
-        if (load > 20) {
-          color = "#FF5252";
-          statusText = ">20%: Báo động";
-          isAlert = true;
-        } else if (load > 10) {
-          color = "#F59E0B";
-          statusText = "10–20%: Chú ý theo dõi";
-        } else if (load > 5) {
-          color = "#00BFFF";
-          statusText = "5–10%: An toàn";
-        }
-
-        el.kpiLoad.textContent = load.toFixed(2) + "%";
-        el.kpiLoad.style.color = color;
-        el.kpiLoadMg.textContent = "(MG " + fmtMoneyInt(margin) + ")";
-        el.kpiLoadSub.style.color = color;
-        el.kpiLoadStatusText.textContent = statusText;
-        el.cardLoad.style.setProperty("--card-accent", color);
-        el.cardLoad.classList.toggle("load-alert-pulse", isAlert);
-      }
-
-      // ===== UPDATE KPI =====
-      function updateKpiCards() {
-        const pts = state.allPoints;
-        const last = pts.length ? pts[pts.length - 1] : null;
-        const lv = state.live || {};
-
-        const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance)
-                        : (pts.length ? pts[0].balance : 100000);
-        const bal  = isFinite(lv.balance) ? Number(lv.balance) : (last ? last.balance : initBal);
-        const eq   = isFinite(lv.equity)  ? Number(lv.equity)  : (last ? last.equity : bal);
-        const flt  = isFinite(lv.floating) ? Number(lv.floating) : (eq - bal);
+        const eqRoiPct = baseCap > 0 ? ((eq - baseCap) / baseCap) * 100 : 0;
         const fltPct = bal > 0 ? (flt / bal) * 100 : 0;
-        const net  = isFinite(lv.net_profit) ? Number(lv.net_profit) : (bal - initBal);
-        const netPct = initBal > 0 ? (net / initBal) * 100 : 0;
-        const load = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
-        const margin = isFinite(lv.margin) ? Number(lv.margin) : (eq * load / 100);
-        const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : 0;
-        const totalLots  = isFinite(lv.total_lots)  ? Number(lv.total_lots)  : 0;
 
-        let peakEq = initBal;
-        let calcDD = 0;
-        for (let i = 0; i < pts.length; i++) {
-          if (pts[i].equity > peakEq) peakEq = pts[i].equity;
-          if (peakEq > 0) {
-            const dd = ((peakEq - pts[i].equity) / peakEq) * 100;
-            if (dd > calcDD) calcDD = dd;
-          }
+        let peakEq = Math.max(baseCap, eq);
+        for (const pt of allHistory) {
+          if (pt.equity > peakEq) peakEq = pt.equity;
         }
-        if (eq > peakEq) peakEq = eq;
-        const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
 
-        const st = (lv.status || "LIVE").toUpperCase();
-        if (st === "WEEKEND") {
-          el.statusPill.className = "status-pill weekend";
-          el.statusText.textContent = "CUỐI TUẦN";
+        // Topbar
+        $('uiSubtitle').textContent = settings.subtitle;
+        const statusStr = String(liveData.status || 'LIVE').toUpperCase();
+        $('uiStatusText').textContent = statusStr;
+        $('uiStatusPill').classList.toggle('offline', statusStr !== 'LIVE');
+        $('uiUpdated').textContent = liveData.updated || '--';
+        $('uiTrades').textContent = `${liveData.open_trades} lệnh (${liveData.total_lots.toFixed(2)} Vol)`;
+
+        // KPI 1: Balance
+        $('kpiBalance').textContent = fmtMoney(bal);
+        $('kpiBaseCap').textContent = `Vốn gốc ròng: ${fmtMoney(baseCap)}`;
+
+        // KPI 2: Equity
+        $('kpiEquity').textContent = fmtMoney(eq);
+        $('kpiEquity').className = 'kpi-value ' + (eq >= baseCap ? 'c-lime' : 'c-red');
+        $('kpiPeakEq').textContent = `Đỉnh Equity: ${fmtMoney(peakEq)}`;
+
+        // KPI 3: Floating
+        $('kpiFloat').textContent = fmtMoney(flt, true);
+        $('kpiFloat').className = 'kpi-value ' + (flt >= 0 ? 'c-lime' : 'c-red');
+        $('cardFloat').style.setProperty('--accent', flt >= 0 ? '#22c55e' : '#ef4444');
+        $('kpiFloatSub').textContent = `${fltPct >= 0 ? '+' : ''}${fltPct.toFixed(2)}% • ${liveData.open_trades} lệnh mở`;
+
+        // KPI 4: Net Profit
+        $('kpiNet').textContent = fmtMoney(net, true);
+        $('kpiNet').className = 'kpi-value ' + (net >= 0 ? 'c-lime' : 'c-red');
+        $('cardNet').style.setProperty('--accent', net >= 0 ? '#22c55e' : '#ef4444');
+        $('kpiNetSub').textContent = `Equity vs Gốc: ${eqRoiPct >= 0 ? '+' : ''}${eqRoiPct.toFixed(2)}%`;
+
+        // KPI 5: Max DD
+        const ddVal = dd > 0 ? -dd : dd;
+        $('kpiDD').textContent = `${ddVal.toFixed(2)}%`;
+        const absDD = Math.abs(ddVal);
+        $('kpiDDSub').textContent = absDD < 3 ? 'Mức an toàn cao' : (absDD < 6 ? 'Trong ngưỡng kiểm soát' : 'Cần theo dõi rủi ro');
+
+        // KPI 6: Deposit Load & Margin label
+        const mgnTag = settings.marginLabel || 'Margin';
+        $('kpiLoad').innerHTML = `${load.toFixed(2)}% <span style="font-size:12px;font-weight:600;color:#64748b;">(${mgnTag} ${fmtMoneyShort(mgn)})</span>`;
+        let loadColor = '#22c55e', loadClass = 'c-lime', loadText = '• 0-5%: Rất an toàn';
+        if (load >= 25) { loadColor = '#ef4444'; loadClass = 'c-red'; loadText = '• >25%: Rủi ro cao'; }
+        else if (load >= 15) { loadColor = '#f59e0b'; loadClass = 'c-amber'; loadText = '• 15-25%: Cảnh báo'; }
+        else if (load >= 5) { loadColor = '#38bdf8'; loadClass = 'c-cyan'; loadText = '• 5-15%: Bình thường'; }
+        $('kpiLoad').className = 'kpi-value ' + loadClass;
+        $('cardLoad').style.setProperty('--accent', loadColor);
+        $('kpiLoadSub').textContent = loadText;
+        $('kpiLoadSub').style.color = loadColor;
+
+        // Micro-LED Cockpit
+        const lbl = LABEL_SETS[settings.labelSet] || LABEL_SETS.vn1;
+        $('ledTextGrow').textContent = lbl.ledUp;
+        $('ledTextFlat').textContent = lbl.ledFlat;
+        $('ledTextRisk').textContent = lbl.ledRisk;
+        $('microLedBar').classList.toggle('hidden', !settings.showMicroLed);
+
+        $('ledGrow').className = 'led-item';
+        $('ledFlat').className = 'led-item';
+        $('ledRisk').className = 'led-item';
+
+        if (load >= 15 || eqRoiPct <= -1.5) {
+          $('ledRisk').classList.add(load >= 25 || eqRoiPct <= -4 ? 'active-red' : 'active-amber');
+        } else if (eqRoiPct >= 0.05) {
+          $('ledGrow').classList.add('active-green');
+        } else if (eqRoiPct <= -0.05) {
+          $('ledRisk').classList.add('active-amber');
         } else {
-          el.statusPill.className = "status-pill";
-          el.statusText.textContent = st;
+          $('ledFlat').classList.add('active-cyan');
         }
 
-        const intervalStr = lv.interval || "M30";
-        el.subHeader.textContent = "DARWINEX ZERO • MT5 LIVE • " + intervalStr;
-        el.chipUpdated.textContent = lv.updated ? lv.updated.slice(5) : (last ? last.rawTime.slice(5) : "--");
-        el.chipPositions.textContent = openTrades + " lệnh (" + totalLots.toFixed(2) + " Vol)";
-
-        el.kpiBalance.textContent = fmtMoney(bal, false);
-        el.kpiBalanceSub.textContent = "Vốn gốc: " + fmtMoney(initBal, false);
-
-        el.kpiEquity.textContent = fmtMoney(eq, false);
-        el.kpiEquitySub.textContent = "Đỉnh Equity: " + fmtMoney(peakEq, false);
-
-        const fltPos = flt >= 0;
-        el.kpiFloat.textContent = fmtMoney(flt, true);
-        el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
-        el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
-        el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở";
-
-        const netPos = net >= 0;
-        el.kpiNet.textContent = fmtMoney(net, true);
-        el.kpiNet.className = "kpi-val " + (netPos ? "val-pos" : "val-neg");
-        el.cardNet.style.setProperty("--card-accent", netPos ? "#00E676" : "#FF5252");
-        el.kpiNetSub.textContent = (netPct >= 0 ? "+" : "") + netPct.toFixed(2) + "% từ vốn gốc";
-
-        el.kpiDD.textContent = "-" + maxDD.toFixed(2) + "%";
-        el.kpiDDSub.textContent = maxDD < 3 ? "Mức an toàn cao" : (maxDD < 6 ? "Trong vùng kiểm soát" : "Cần theo dõi rủi ro");
-
-        updateDepositLoadCard(load, margin);
+        visibleHistory = filterHistoryByTF(allHistory, activeTF);
+        drawAll(baseCap, peakEq);
       }
 
-      function applyTimeframe() {
-        const all = state.allPoints;
-        if (!all.length || state.timeframe === "ALL") {
-          state.viewPoints = all.slice();
-        } else {
-          const latestTs = all[all.length - 1].ts;
-          const daysMap = { "1W": 7, "1M": 30, "3M": 90, "6M": 180, "1Y": 365 };
-          const cutoff = latestTs - (daysMap[state.timeframe] || 3650) * 86400000;
-          const filtered = all.filter((p) => p.ts >= cutoff);
-          state.viewPoints = filtered.length >= 2 ? filtered : all.slice();
-        }
-        el.footerRight.textContent = state.viewPoints.length.toLocaleString("en-US") + " / " + state.allPoints.length.toLocaleString("en-US") + " điểm dữ liệu";
-      }
-
+      // === VẼ BIỂU ĐỒ + ĐỒNG HỒ KIM ĐO GÓC ===
       function resizeCanvas() {
-        const rect = el.canvasStage.getBoundingClientRect();
+        const rect = canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        el.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        el.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        canvas.width = Math.max(300, Math.round(rect.width * dpr));
+        canvas.height = Math.max(360, Math.round(rect.height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function drawChart() {
-        const rect = el.canvasStage.getBoundingClientRect();
-        const w = rect.width;
-        const h = rect.height;
-        if (w < 10 || h < 10) return;
+      function drawAll(baseCap, peakEq) {
+        resizeCanvas();
+        const W = canvas.getBoundingClientRect().width;
+        const H = canvas.getBoundingClientRect().height;
+        ctx.clearRect(0, 0, W, H);
 
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "#080C12";
-        ctx.fillRect(0, 0, w, h);
+        const data = visibleHistory.length >= 2 ? visibleHistory : [
+          { timestamp: 'Start', balance: baseCap, equity: baseCap, deposit_load: 0 },
+          { timestamp: liveData?.updated || 'Now', balance: liveData?.balance || baseCap, equity: liveData?.equity || baseCap, deposit_load: liveData?.deposit_load || 0 }
+        ];
 
-        const data = state.viewPoints;
-        if (!data.length) {
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
-          ctx.textAlign = "center";
-          ctx.fillText("Chưa có dữ liệu lịch sử trong history.csv", w / 2, h / 2);
-          return;
+        const isMobile = W < 540;
+        const padLeft = isMobile ? 12 : 18;
+        const padRight = isMobile ? 64 : 78;
+        const padTop = 18;
+        const padBottom = 26;
+        const gapMid = 26;
+
+        const plotW = W - padLeft - padRight;
+        const usableH = H - padTop - padBottom - gapMid;
+        const upperH = Math.round(usableH * 0.74);
+        const lowerH = usableH - upperH;
+
+        const upperTop = padTop;
+        const upperBottom = upperTop + upperH;
+        const lowerTop = upperBottom + gapMid;
+        const lowerBottom = lowerTop + lowerH;
+
+        // Trục Y đối xứng quanh Vốn gốc (0° luôn nằm chính giữa 50% chiều cao)
+        let maxDev = 0;
+        for (const p of data) {
+          maxDev = Math.max(maxDev, Math.abs(p.balance - baseCap), Math.abs(p.equity - baseCap));
         }
+        const halfSpan = Math.max(maxDev * 1.18, baseCap * 0.0035);
+        const yMin = baseCap - halfSpan;
+        const yMax = baseCap + halfSpan;
 
-        const isMobile = w < 600;
-        const padLeft  = isMobile ? 10 : 16;
-        const padRight = isMobile ? 64 : 84;
-        const padTop   = 18;
-        const padBot   = 28;
-        const gapMid   = 26;
+        const xAt = (i) => padLeft + (data.length === 1 ? plotW : (i / (data.length - 1)) * plotW);
+        const yAt = (v) => upperTop + ((yMax - v) / (yMax - yMin)) * upperH;
+        const yBase = yAt(baseCap); // Chính giữa upper plot
 
-        const plotW = Math.max(50, w - padLeft - padRight);
-        const totalPlotH = Math.max(120, h - padTop - padBot - gapMid);
-        const topH = Math.round(totalPlotH * 0.72);
-        const botH = totalPlotH - topH;
-        const botTop = padTop + topH + gapMid;
+        chartGeometry = { W, H, padLeft, padRight, plotW, upperTop, upperBottom, lowerTop, lowerBottom, data, xAt, yAt, baseCap };
 
-        let minY = Infinity, maxY = -Infinity, maxBal = -Infinity, maxLoad = 0;
-        for (let i = 0; i < data.length; i++) {
-          const p = data[i];
-          if (p.balance < minY) minY = p.balance;
-          if (p.equity < minY)  minY = p.equity;
-          if (p.balance > maxY) maxY = p.balance;
-          if (p.equity > maxY)  maxY = p.equity;
-          if (p.balance > maxBal) maxBal = p.balance;
-          if (p.load > maxLoad) maxLoad = p.load;
-        }
-
-        let spanY = maxY - minY;
-        const minVisibleSpan = Math.max(300, maxY * 0.004);
-        if (spanY < minVisibleSpan) {
-          const mid = (maxY + minY) / 2;
-          minY = mid - minVisibleSpan / 2;
-          maxY = mid + minVisibleSpan / 2;
-        } else {
-          minY -= spanY * 0.10;
-          maxY += spanY * 0.08;
-        }
-
-        const loadAxisMax = Math.max(25, Math.ceil((maxLoad * 1.15) / 5) * 5);
-
-        const xAt = (i) => {
-          if (data.length === 1) return padLeft + plotW * 0.5;
-          return padLeft + (i / (data.length - 1)) * plotW;
-        };
-        const yTopAt = (val) => padTop + (1 - (val - minY) / (maxY - minY)) * topH;
-        const yBotAt = (val) => botTop + (1 - Math.min(val, loadAxisMax) / loadAxisMax) * botH;
-
-        state.layout = { w, h, padLeft, padRight, padTop, topH, botTop, botH, plotW, minY, maxY, loadAxisMax, xAt, yTopAt, yBotAt };
-
-        // Subtle TradingView Grid
-        const gridAlpha = Math.max(0, Math.min(0.25, prefs.gridOpacity / 100));
-        ctx.strokeStyle = "rgba(255, 255, 255, " + gridAlpha.toFixed(3) + ")";
-        ctx.lineWidth = 1;
-
-        const hStepsTop = isMobile ? 5 : 6;
-        ctx.font = (isMobile ? "600 10px " : "600 11px ") + 'ui-monospace, Consolas, monospace';
-        ctx.textBaseline = "middle";
-
-        for (let i = 0; i <= hStepsTop; i++) {
-          const ratio = i / hStepsTop;
-          const y = Math.round(padTop + ratio * topH) + 0.5;
-          const val = maxY - ratio * (maxY - minY);
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(padLeft + plotW, y);
-          ctx.stroke();
-
-          ctx.fillStyle = COLORS.text;
-          ctx.textAlign = "left";
-          ctx.fillText(fmtMoneyAxis(val), padLeft + plotW + 7, y);
-        }
-
-        const hStepsBot = 2;
-        for (let i = 0; i <= hStepsBot; i++) {
-          const ratio = i / hStepsBot;
-          const y = Math.round(botTop + ratio * botH) + 0.5;
-          const val = loadAxisMax * (1 - ratio);
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(padLeft + plotW, y);
-          ctx.stroke();
-
-          ctx.fillStyle = COLORS.text;
-          ctx.textAlign = "left";
-          ctx.fillText(val.toFixed(1) + "%", padLeft + plotW + 7, y);
-        }
-
-        // Vertical grid lines & X-axis dates
-        const vSteps = isMobile ? 2 : 6;
-        const shortSpan = (data[data.length - 1].ts - data[0].ts) < 2 * 86400000;
-        ctx.textBaseline = "top";
-
-        const drawnIndices = new Set();
-        for (let s = 0; s <= vSteps; s++) {
-          const idx = data.length === 1 ? 0 : Math.round((s / vSteps) * (data.length - 1));
-          if (drawnIndices.has(idx)) continue;
-          drawnIndices.add(idx);
-          const x = Math.round(xAt(idx)) + 0.5;
-
-          ctx.beginPath();
-          ctx.moveTo(x, padTop);
-          ctx.lineTo(x, padTop + topH);
-          ctx.moveTo(x, botTop);
-          ctx.lineTo(x, botTop + botH);
-          ctx.stroke();
-
-          if (data.length === 1) ctx.textAlign = "center";
-          else if (s === 0) ctx.textAlign = "left";
-          else if (s === vSteps) ctx.textAlign = "right";
-          else ctx.textAlign = "center";
-
-          ctx.fillStyle = COLORS.text;
-          ctx.fillText(fmtDateAxis(data[idx].date, shortSpan), x, botTop + botH + 7);
-        }
-
-        // Frame borders & DEPOSIT LOAD label
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(padLeft + 0.5, padTop + 0.5, plotW, topH);
-        ctx.strokeRect(padLeft + 0.5, botTop + 0.5, plotW, botH);
-
-        ctx.fillStyle = COLORS.text;
-        ctx.font = (isMobile ? "700 10px " : "700 11px ") + getComputedStyle(document.body).fontFamily;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText("DEPOSIT LOAD (%)", padLeft, padTop + topH + gapMid * 0.54);
-
-        // ===== DRAW DEPOSIT LOAD BARS (LIME #00FF00) =====
-        const barSlot = data.length > 1 ? plotW / data.length : Math.min(24, plotW * 0.15);
-        const barW = Math.max(1.5, Math.min(14, barSlot * 0.72));
-        for (let i = 0; i < data.length; i++) {
-          const x = xAt(i);
-          const y = yBotAt(data[i].load);
-          const barH = Math.max(1, botTop + botH - y);
-          ctx.fillStyle = "rgba(0, 255, 0, 0.78)";
-          ctx.fillRect(x - barW / 2, y, barW, barH);
-        }
-
-        // ===== 1. BALANCE OMBRE AREA (DEEPSKYBLUE #00BFFF LOANG MỜ XUỐNG ĐÁY) =====
+        // --- 1. LƯỚI & TRỤC Y BIỂU ĐỒ TRÊN ---
         ctx.save();
-        const peakBalY = Math.max(padTop, Math.min(padTop + topH - 12, yTopAt(maxBal)));
-        const topAlpha = Math.max(0.08, Math.min(0.85, prefs.areaOpacity / 100));
-        const midAlpha = topAlpha * 0.42;
-        const botAlpha = 0.02;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+        ctx.lineWidth = 1;
+        const yTicks = 6;
+        ctx.font = '10.5px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
 
-        const ombreGrad = ctx.createLinearGradient(0, peakBalY, 0, padTop + topH);
-        ombreGrad.addColorStop(0.00, "rgba(0, 191, 255, " + topAlpha.toFixed(3) + ")");
-        ombreGrad.addColorStop(0.45, "rgba(0, 191, 255, " + midAlpha.toFixed(3) + ")");
-        ombreGrad.addColorStop(1.00, "rgba(0, 191, 255, " + botAlpha.toFixed(3) + ")");
+        for (let i = 0; i <= yTicks; i++) {
+          const frac = i / yTicks;
+          const y = upperTop + frac * upperH;
+          const val = yMax - frac * (yMax - yMin);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+          ctx.fillText(fmtMoneyShort(val), padLeft + plotW + 8, y);
+        }
+
+        // Lưới dọc
+        const vTicks = isMobile ? 4 : 6;
+        for (let i = 0; i <= vTicks; i++) {
+          const x = padLeft + (i / vTicks) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(x, upperTop);
+          ctx.lineTo(x, upperBottom);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // --- 2. ĐƯỜNG VỐN GỐC (0°) ---
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yBase);
+        ctx.lineTo(padLeft + plotW, yBase);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`VỐN GỐC ${fmtBaseTag(baseCap)} (0°)`, padLeft + plotW - 6, yBase - 4);
+        ctx.restore();
+
+        // --- 3. BALANCE AREA + LINE ---
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padLeft, upperTop, plotW, upperH);
+        ctx.clip();
+
+        const gradBal = ctx.createLinearGradient(0, upperTop, 0, upperBottom);
+        gradBal.addColorStop(0, 'rgba(14, 165, 233, 0.24)');
+        gradBal.addColorStop(1, 'rgba(14, 165, 233, 0.01)');
 
         ctx.beginPath();
-        if (data.length === 1) {
-          const y0 = yTopAt(data[0].balance);
-          ctx.moveTo(padLeft, y0);
-          ctx.lineTo(padLeft + plotW, y0);
-          ctx.lineTo(padLeft + plotW, padTop + topH);
-          ctx.lineTo(padLeft, padTop + topH);
-        } else {
-          ctx.moveTo(xAt(0), yTopAt(data[0].balance));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
-          ctx.lineTo(xAt(data.length - 1), padTop + topH);
-          ctx.lineTo(xAt(0), padTop + topH);
-        }
+        data.forEach((p, i) => {
+          const x = xAt(i), y = yAt(p.balance);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(xAt(data.length - 1), upperBottom);
+        ctx.lineTo(xAt(0), upperBottom);
         ctx.closePath();
-        ctx.fillStyle = ombreGrad;
+        ctx.fillStyle = gradBal;
         ctx.fill();
 
-        // Đường viền đỉnh Balance
         ctx.beginPath();
-        if (data.length === 1) {
-          const y0 = yTopAt(data[0].balance);
-          ctx.moveTo(padLeft, y0);
-          ctx.lineTo(padLeft + plotW, y0);
-        } else {
-          ctx.moveTo(xAt(0), yTopAt(data[0].balance));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
-        }
-        ctx.strokeStyle = COLORS.balance;
-        ctx.lineWidth = Number(prefs.lineWidth);
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-        if (prefs.glow) {
-          ctx.shadowColor = COLORS.balance;
-          ctx.shadowBlur = 9;
-        }
+        data.forEach((p, i) => {
+          const x = xAt(i), y = yAt(p.balance);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#0ea5e9';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = COLORS.balance;
+        // --- 4. EQUITY LINE (XANH LIME) ---
         ctx.beginPath();
-        ctx.arc(xAt(data.length - 1), yTopAt(data[data.length - 1].balance), 3.4, 0, Math.PI * 2);
-        ctx.fill();
+        data.forEach((p, i) => {
+          const x = xAt(i), y = yAt(p.equity);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 2.1;
+        ctx.shadowColor = 'rgba(34, 197, 94, 0.45)';
+        ctx.shadowBlur = 6;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
         ctx.restore();
 
-        // ===== 2. EQUITY PURE LINE (LIME #00FF00) =====
+        // Chấm phát sáng cuối Balance & Equity
+        const lastPt = data[data.length - 1];
+        const eqXEnd = xAt(data.length - 1);
+        const eqYEnd = yAt(lastPt.equity);
+        const balYEnd = yAt(lastPt.balance);
+
         ctx.save();
+        ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
-        if (data.length === 1) {
-          const y0 = yTopAt(data[0].equity);
-          ctx.moveTo(padLeft, y0);
-          ctx.lineTo(padLeft + plotW, y0);
-        } else {
-          ctx.moveTo(xAt(0), yTopAt(data[0].equity));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].equity));
-        }
-        ctx.strokeStyle = COLORS.equity;
-        ctx.lineWidth = Number(prefs.lineWidth);
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-        if (prefs.glow) {
-          ctx.shadowColor = COLORS.equity;
-          ctx.shadowBlur = 7;
-        }
-        ctx.stroke();
+        ctx.arc(eqXEnd, balYEnd, 3, 0, Math.PI * 2);
+        ctx.fill();
 
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = COLORS.equity;
+        ctx.fillStyle = '#4ade80';
+        ctx.shadowColor = '#22c55e';
+        ctx.shadowBlur = 12;
         ctx.beginPath();
-        ctx.arc(xAt(data.length - 1), yTopAt(data[data.length - 1].equity), 3.4, 0, Math.PI * 2);
+        ctx.arc(eqXEnd, eqYEnd, 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // ===== CROSSHAIR ON HOVER / TOUCH =====
-        if (state.hoverIdx >= 0 && state.hoverIdx < data.length) {
-          const p = data[state.hoverIdx];
-          const hx = Math.round(xAt(state.hoverIdx)) + 0.5;
-          const hyBal = yTopAt(p.balance);
-          const hyEq  = yTopAt(p.equity);
+        // --- 5. ĐỒNG HỒ KIM ĐO GÓC (PITCH GAUGE) ---
+        if (settings.showGauge) {
+          const pivotX = padLeft + (isMobile ? 16 : 26);
+          const pivotY = yBase; // Khóa cứng tâm kim vào đường Vốn gốc 0°
 
-          ctx.save();
-          ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-          ctx.lineWidth = 1;
+          const maxRByH = (upperH / 2) - 24;
+          const maxRByW = plotW * (isMobile ? 0.36 : 0.25);
+          const R = Math.max(58, Math.min(Number(settings.gaugeRadius) || 125, maxRByH, maxRByW));
+
+          const curEq = lastPt.equity;
+          const roiPct = baseCap > 0 ? ((curEq - baseCap) / baseCap) * 100 : 0;
+          const peakRoiPct = baseCap > 0 ? ((peakEq - baseCap) / baseCap) * 100 : 0;
+
+          let deg = 0;
+          let peakDeg = 0;
+          if (settings.angleMode === 'geom') {
+            const dx = Math.max(1, eqXEnd - pivotX);
+            const dy = pivotY - eqYEnd; // dương = đi lên
+            deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+            const dyPeak = pivotY - yAt(peakEq);
+            peakDeg = (Math.atan2(dyPeak, dx) * 180) / Math.PI;
+          } else {
+            const scale = Number(settings.roiScale) || 5;
+            deg = (Math.atan(roiPct / scale) * 180) / Math.PI;
+            peakDeg = (Math.atan(peakRoiPct / scale) * 180) / Math.PI;
+          }
+          deg = Math.max(-89, Math.min(89, deg));
+          peakDeg = Math.max(-89, Math.min(89, peakDeg));
+
+          drawPitchGauge({
+            cx: pivotX,
+            cy: pivotY,
+            R,
+            deg,
+            peakDeg,
+            peakRoiPct,
+            roiPct,
+            eqXEnd,
+            eqYEnd,
+            upperTop,
+            upperBottom,
+            plotW,
+            padLeft
+          });
+        }
+
+        // --- 6. BIỂU ĐỒ PHỤ: DEPOSIT LOAD (%) ---
+        ctx.save();
+        ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('DEPOSIT LOAD (%)', padLeft, lowerTop - 5);
+
+        const maxLoadAxis = Math.max(25, ...data.map(d => d.deposit_load || 0) * 1.15);
+        const loadTicks = [maxLoadAxis, maxLoadAxis / 2, 0];
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textBaseline = 'middle';
+
+        loadTicks.forEach((lv, idx) => {
+          const y = lowerTop + (idx / 2) * lowerH;
           ctx.beginPath();
-          ctx.moveTo(hx, padTop);
-          ctx.lineTo(hx, padTop + topH);
-          ctx.moveTo(hx, botTop);
-          ctx.lineTo(hx, botTop + botH);
-          ctx.moveTo(padLeft, hyEq);
-          ctx.lineTo(padLeft + plotW, hyEq);
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+          ctx.fillText(`${lv.toFixed(1)}%`, padLeft + plotW + 8, y);
+        });
+
+        // Cột Deposit Load
+        const barStep = plotW / Math.max(1, data.length);
+        const barW = Math.max(2, Math.min(10, barStep * 0.62));
+        data.forEach((p, i) => {
+          const lv = Math.max(0, p.deposit_load || 0);
+          const bh = Math.min(lowerH, (lv / maxLoadAxis) * lowerH);
+          const bx = xAt(i) - barW / 2;
+          const by = lowerBottom - bh;
+          ctx.fillStyle = lv >= 25 ? '#ef4444' : (lv >= 15 ? '#f59e0b' : '#22c55e');
+          ctx.fillRect(bx, by, barW, Math.max(1.5, bh));
+        });
+
+        // Nhãn ngày trục X
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const labelCount = isMobile ? 4 : 6;
+        for (let i = 0; i < labelCount; i++) {
+          const idx = Math.round((i / (labelCount - 1)) * (data.length - 1));
+          const x = Math.max(padLeft + 32, Math.min(padLeft + plotW - 32, xAt(idx)));
+          ctx.fillText(formatAxisDate(data[idx].timestamp), x, lowerBottom + 6);
+        }
+        ctx.restore();
+      }
+
+      function drawPitchGauge(p) {
+        const { cx, cy, R, deg, peakDeg, peakRoiPct, roiPct, eqXEnd, eqYEnd, upperTop, upperBottom, plotW, padLeft } = p;
+        const alpha = Math.max(0.25, Math.min(1, (Number(settings.gaugeOpacity) || 90) / 100));
+        const rad = (-deg * Math.PI) / 180;
+        const lbl = LABEL_SETS[settings.labelSet] || LABEL_SETS.vn1;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. Tia ngắm laser mờ (chỉ chế độ Hình học)
+        if (settings.angleMode === 'geom' && settings.showLaser) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(eqXEnd, eqYEnd);
           ctx.stroke();
           ctx.restore();
-
-          ctx.fillStyle = COLORS.balance;
-          ctx.beginPath(); ctx.arc(hx, hyBal, 4.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = COLORS.equity;
-          ctx.beginPath(); ctx.arc(hx, hyEq, 4.5, 0, Math.PI * 2); ctx.fill();
         }
+
+        // 2. Vùng tô góc (Wedge)
+        if (settings.showWedge && Math.abs(deg) > 0.25) {
+          ctx.save();
+          const wg = ctx.createRadialGradient(cx, cy, 8, cx, cy, R);
+          if (deg >= 0) {
+            wg.addColorStop(0, 'rgba(34, 197, 94, 0.04)');
+            wg.addColorStop(1, 'rgba(34, 197, 94, 0.22)');
+          } else {
+            wg.addColorStop(0, 'rgba(239, 68, 68, 0.04)');
+            wg.addColorStop(1, 'rgba(239, 68, 68, 0.24)');
+          }
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, R, 0, rad, deg > 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Cung nền & vòng phụ bên trong
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.58, -Math.PI / 2, Math.PI / 2, false);
+        ctx.stroke();
+
+        // 4. Viền ngoài phân vùng rủi ro (+90..0 cyan, 0..-45 amber, -45..-90 red)
+        if (settings.showRiskRim) {
+          ctx.lineWidth = 2.2;
+          // Dương: 0 -> +90
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, -Math.PI / 2, true);
+          ctx.stroke();
+
+          // Âm nhẹ: 0 -> -45
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI / 4, false);
+          ctx.stroke();
+
+          // Âm sâu: -45 -> -90
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, Math.PI / 4, Math.PI / 2, false);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, -Math.PI / 2, Math.PI / 2, false);
+          ctx.stroke();
+        }
+
+        // 5. Vạch chia độ (-90° đến +90°: vạch chính mỗi 15°, vạch phụ mỗi 5°)
+        ctx.font = `${R < 85 ? 8.5 : 9.5}px ui-monospace, Menlo, Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let a = -90; a <= 90; a += 5) {
+          const ar = (-a * Math.PI) / 180;
+          const isMajor = a % 15 === 0;
+          const isZero = a === 0;
+          const tickLen = isZero ? 11 : (isMajor ? 8 : 4);
+
+          const x1 = cx + Math.cos(ar) * (R - tickLen);
+          const y1 = cy + Math.sin(ar) * (R - tickLen);
+          const x2 = cx + Math.cos(ar) * R;
+          const y2 = cy + Math.sin(ar) * R;
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineWidth = isZero ? 2 : (isMajor ? 1.4 : 0.9);
+          ctx.strokeStyle = isZero ? '#e2e8f0' : (a < -45 ? 'rgba(248,113,113,0.75)' : (a < 0 ? 'rgba(251,191,36,0.72)' : 'rgba(203,213,225,0.65)'));
+          ctx.stroke();
+
+          if (isMajor && (R >= 85 || a % 30 === 0)) {
+            const labelDist = R + (R < 85 ? 12 : 15);
+            const lx = cx + Math.cos(ar) * labelDist;
+            const ly = cy + Math.sin(ar) * labelDist;
+            ctx.fillStyle = isZero ? '#f8fafc' : (a < -45 ? '#f87171' : (a < 0 ? '#fbbf24' : '#94a3b8'));
+            const txt = a > 0 ? `+${a}°` : `${a}°`;
+            ctx.fillText(txt, lx, ly);
+          }
+        }
+
+        // 6. Dấu Đỉnh Equity (Peak Hold) trên vành ngoài
+        if (settings.showPeakHold && peakRoiPct > 0.05) {
+          const pr = (-peakDeg * Math.PI) / 180;
+          const px = cx + Math.cos(pr) * (R + 2);
+          const py = cy + Math.sin(pr) * (R + 2);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(pr);
+          ctx.fillStyle = '#4ade80';
+          ctx.shadowColor = '#22c55e';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.moveTo(-2, 0);
+          ctx.lineTo(6, -4);
+          ctx.lineTo(6, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 7. Cây kim đồng hồ
+        let needleMain = '#ef4444';
+        let needleGlow = 'rgba(239, 68, 68, 0.75)';
+        if (settings.needleStyle === 'hud') {
+          needleMain = '#dc2626';
+          needleGlow = 'rgba(220, 38, 38, 0.55)';
+        } else if (settings.needleStyle === 'dynamic') {
+          if (deg > 0.2) { needleMain = '#22c55e'; needleGlow = 'rgba(34, 197, 94, 0.65)'; }
+          else if (deg < -0.2) { needleMain = '#ef4444'; needleGlow = 'rgba(239, 68, 68, 0.7)'; }
+          else { needleMain = '#38bdf8'; needleGlow = 'rgba(56, 189, 248, 0.6)'; }
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+
+        // Thân kim vót nhọn kiểu Speedo
+        ctx.shadowColor = needleGlow;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = needleMain;
+        ctx.beginPath();
+        ctx.moveTo(-14, -2.5);
+        ctx.lineTo(R - 4, -0.7);
+        ctx.lineTo(R, 0);
+        ctx.lineTo(R - 4, 0.7);
+        ctx.lineTo(-14, 2.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sống kim sáng nhẹ tăng chiều sâu
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(4, 0);
+        ctx.lineTo(R - 6, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        // Nắp trục kim (Hub)
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = needleMain;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 8. Hộp thông số HUD nổi (Số độ + % ROI + Trạng thái)
+        const stateText = deg > 0.25 ? `▲ ${lbl.up}` : (deg < -0.25 ? `▼ ${lbl.down}` : `● ${lbl.flat}`);
+        const stateColor = deg > 0.25 ? '#4ade80' : (deg < -0.25 ? '#f87171' : '#38bdf8');
+        const boxBorder = deg > 0.25 ? 'rgba(34, 197, 94, 0.45)' : (deg < -0.25 ? 'rgba(239, 68, 68, 0.45)' : 'rgba(56, 189, 248, 0.45)');
+
+        const boxW = 106;
+        const boxH = 52;
+        let bx = cx + R + 24;
+        let by = cy + Math.sin(rad) * (R * 0.58) - boxH / 2;
+        // Giữ hộp gọn trong biểu đồ trên
+        bx = Math.min(padLeft + plotW - boxW - 8, bx);
+        by = Math.max(upperTop + 34, Math.min(upperBottom - boxH - 8, by));
+
+        ctx.save();
+        ctx.globalAlpha = 0.96;
+        ctx.fillStyle = 'rgba(10, 16, 28, 0.9)';
+        ctx.strokeStyle = boxBorder;
+        ctx.lineWidth = 1.2;
+        roundRect(ctx, bx, by, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const mx = bx + boxW / 2;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 13.5px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillText(`${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, mx, by + 15);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillText(`${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}% ROI`, mx, by + 30);
+
+        ctx.fillStyle = stateColor;
+        ctx.font = '800 9.5px ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillText(stateText, mx, by + 43);
+        ctx.restore();
+
+        ctx.restore();
       }
 
-      // ===== POINTER / TOUCH INTERACTION =====
-      function handlePointer(clientX) {
-        const L = state.layout;
-        const data = state.viewPoints;
-        if (!L || !data.length) return;
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
 
-        const rect = el.canvas.getBoundingClientRect();
-        const x = clientX - rect.left;
-        if (x < L.padLeft || x > L.padLeft + L.plotW) {
-          hideHover();
+      // === HOVER TOOLTIP ===
+      canvas.addEventListener('mousemove', (e) => {
+        if (!chartGeometry || !chartGeometry.data.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const { padLeft, plotW, upperTop, lowerBottom, data } = chartGeometry;
+
+        if (mx < padLeft || mx > padLeft + plotW || my < upperTop || my > lowerBottom) {
+          hoverTip.classList.remove('show');
           return;
         }
 
-        let idx = 0;
-        if (data.length > 1) {
-          const ratio = (x - L.padLeft) / L.plotW;
-          idx = Math.max(0, Math.min(data.length - 1, Math.round(ratio * (data.length - 1))));
-        }
+        const ratio = (mx - padLeft) / plotW;
+        const idx = Math.max(0, Math.min(data.length - 1, Math.round(ratio * (data.length - 1))));
+        const pt = data[idx];
 
-        if (idx !== state.hoverIdx) {
-          state.hoverIdx = idx;
-          drawChart();
-        }
+        hoverTip.innerHTML = `
+          <div class="tip-time">${pt.timestamp}</div>
+          <div class="tip-row"><span style="color:#94a3b8;">Balance:</span><strong style="color:#38bdf8;">${fmtMoney(pt.balance)}</strong></div>
+          <div class="tip-row"><span style="color:#94a3b8;">Equity:</span><strong style="color:#4ade80;">${fmtMoney(pt.equity)}</strong></div>
+          <div class="tip-row"><span style="color:#94a3b8;">Load:</span><strong style="color:#e2e8f0;">${(pt.deposit_load || 0).toFixed(2)}%</strong></div>
+        `;
+        hoverTip.classList.add('show');
 
-        const p = data[idx];
-        const flt = p.equity - p.balance;
-        el.ttTime.textContent = p.rawTime;
-        el.ttBal.textContent  = fmtMoney(p.balance, false);
-        el.ttEq.textContent   = fmtMoney(p.equity, false);
-        el.ttFlt.textContent  = fmtMoney(flt, true);
-        el.ttFlt.className    = "tt-val " + (flt >= 0 ? "val-pos" : "val-neg");
-        el.ttLoad.textContent = p.load.toFixed(2) + "%";
-
-        const px = L.xAt(idx);
-        const ttW = el.tooltip.offsetWidth || 200;
-        let left = px + 14;
-        if (left + ttW > L.w - 10) left = px - ttW - 14;
-        if (left < 10) left = 10;
-
-        el.tooltip.style.left = left + "px";
-        el.tooltip.style.top  = "18px";
-        el.tooltip.classList.add("visible");
-      }
-
-      function hideHover() {
-        if (state.hoverIdx !== -1) {
-          state.hoverIdx = -1;
-          el.tooltip.classList.remove("visible");
-          drawChart();
-        }
-      }
-
-      // ===== EVENT BINDINGS =====
-      el.btnConnect.addEventListener("click", () => {
-        el.lockError.textContent = "";
-        const id = extractGistId(el.inputGistId.value);
-        if (id.length < 15) {
-          el.lockError.textContent = "Mã Gist ID không hợp lệ. Hãy dán đúng chuỗi ID hoặc nguyên link Gist.";
-          return;
-        }
-        el.btnConnect.textContent = "ĐANG KẾT NỐI...";
-        el.btnConnect.disabled = true;
-        fetchGistData(id, true).finally(() => {
-          el.btnConnect.textContent = "KẾT NỐI & MỞ ĐỒ THỊ";
-          el.btnConnect.disabled = false;
-        });
+        const tipW = hoverTip.offsetWidth || 180;
+        const tipH = hoverTip.offsetHeight || 86;
+        let tx = mx + 14;
+        if (tx + tipW > rect.width - 8) tx = mx - tipW - 14;
+        let ty = Math.max(10, Math.min(rect.height - tipH - 10, my - tipH / 2));
+        hoverTip.style.left = `${tx}px`;
+        hoverTip.style.top = `${ty}px`;
       });
 
-      el.inputGistId.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") el.btnConnect.click();
-      });
+      canvas.addEventListener('mouseleave', () => hoverTip.classList.remove('show'));
 
-      el.btnRefresh.addEventListener("click", () => {
-        if (state.gistId) fetchGistData(state.gistId, false);
-      });
-
-      el.tfGroup.addEventListener("click", (e) => {
-        const btn = e.target.closest(".tf-btn");
+      // === TIMEFRAME BUTTONS ===
+      $('tfGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.tf-btn');
         if (!btn) return;
-        el.tfGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.timeframe = btn.dataset.tf;
-        state.hoverIdx = -1;
-        el.tooltip.classList.remove("visible");
-        applyTimeframe();
-        drawChart();
+        activeTF = btn.dataset.tf;
+        document.querySelectorAll('.tf-btn').forEach(b => b.classList.toggle('active', b === btn));
+        applyDataToUI();
       });
 
-      el.canvas.addEventListener("mousemove", (e) => handlePointer(e.clientX));
-      el.canvas.addEventListener("mouseleave", hideHover);
-      el.canvas.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches.length) handlePointer(e.touches[0].clientX);
-      }, { passive: true });
-      el.canvas.addEventListener("touchmove", (e) => {
-        if (e.touches && e.touches.length) handlePointer(e.touches[0].clientX);
-      }, { passive: true });
-      el.canvas.addEventListener("touchend", () => setTimeout(hideHover, 1800));
-
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) triggerWakeSync();
-      });
-      window.addEventListener("focus", triggerWakeSync);
-
-      // Settings Modal
-      el.btnSettings.addEventListener("click", () => el.settingsModal.classList.remove("hidden"));
-      el.btnCloseModal.addEventListener("click", () => el.settingsModal.classList.add("hidden"));
-      el.settingsModal.addEventListener("click", (e) => {
-        if (e.target === el.settingsModal) el.settingsModal.classList.add("hidden");
-      });
-
-      el.rngAreaOp.addEventListener("input", () => {
-        prefs.areaOpacity = Number(el.rngAreaOp.value);
-        el.lblAreaOp.textContent = prefs.areaOpacity + "%";
-        drawChart();
-      });
-      el.rngGridOp.addEventListener("input", () => {
-        prefs.gridOpacity = Number(el.rngGridOp.value);
-        el.lblGridOp.textContent = prefs.gridOpacity + "%";
-        drawChart();
-      });
-      el.rngLineW.addEventListener("input", () => {
-        prefs.lineWidth = Number(el.rngLineW.value);
-        el.lblLineW.textContent = prefs.lineWidth.toFixed(1) + "px";
-        drawChart();
-      });
-      el.selGlow.addEventListener("change", () => {
-        prefs.glow = el.selGlow.value === "on";
-        drawChart();
-      });
-      el.selRefresh.addEventListener("change", () => {
-        prefs.autoRefreshSec = Number(el.selRefresh.value);
-      });
-      el.btnSaveSettings.addEventListener("click", () => {
-        savePrefs();
-        scheduleNextSync();
-        updateCountdownLabel();
-        el.settingsModal.classList.add("hidden");
-      });
-
-      el.btnExportCsv.addEventListener("click", () => {
-        if (!state.rawCsv) return;
-        const blob = new Blob([state.rawCsv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "TaninQuant_history.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      el.btnDisconnect.addEventListener("click", () => {
-        localStorage.removeItem(STORAGE_GIST_KEY);
-        state.gistId = "";
-        if (state.tickTimer) clearInterval(state.tickTimer);
-        el.settingsModal.classList.add("hidden");
-        el.appWrap.classList.add("hidden");
-        el.inputGistId.value = "";
-        el.lockError.textContent = "";
-        el.lockOverlay.classList.remove("hidden");
-      });
-
-      window.addEventListener("resize", () => {
-        if (!el.appWrap.classList.contains("hidden")) {
-          resizeCanvas();
-          drawChart();
-        }
-      });
-
-      // ===== BOOT =====
-      loadPrefs();
-      const savedId = localStorage.getItem(STORAGE_GIST_KEY);
-      if (savedId) {
-        state.gistId = savedId;
-        el.appWrap.classList.remove("hidden");
-        resizeCanvas();
-        fetchGistData(savedId, false);
-        startCountdownLoop();
-      } else {
-        el.lockOverlay.classList.remove("hidden");
+      // === COUNTDOWN & AUTO REFRESH ===
+      function resetTimer() {
+        if (timerId) clearInterval(timerId);
+        countdownSec = Math.max(10, Number(settings.refreshSec) || 60);
+        updateCountdownText();
+        timerId = setInterval(() => {
+          countdownSec--;
+          if (countdownSec <= 0) {
+            countdownSec = Math.max(10, Number(settings.refreshSec) || 60);
+            fetchData();
+          }
+          updateCountdownText();
+        }, 1000);
       }
+
+      function updateCountdownText() {
+        const m = String(Math.floor(countdownSec / 60)).padStart(2, '0');
+        const s = String(countdownSec % 60).padStart(2, '0');
+        $('uiCountdown').textContent = `${m}:${s}`;
+      }
+
+      $('btnRefresh').addEventListener('click', () => {
+        fetchData();
+        resetTimer();
+      });
+
+      // === SETTINGS MODAL & NÚT RESET MẶC ĐỊNH ===
+      function syncModalInputs(s, c) {
+        $('inpGistId').value = c.gistId || '';
+        $('inpToken').value = c.token || '';
+        $('inpRefresh').value = s.refreshSec;
+        $('inpManualBase').value = s.manualBaseCapital;
+        $('inpSubtitle').value = s.subtitle;
+        $('inpAngleMode').value = s.angleMode;
+        $('inpRoiScale').value = String(s.roiScale);
+        $('inpLabelSet').value = s.labelSet;
+        $('inpNeedleStyle').value = s.needleStyle;
+        $('inpMarginLabel').value = s.marginLabel;
+        $('inpRadius').value = s.gaugeRadius;
+        $('valRadius').textContent = `${s.gaugeRadius}px`;
+        $('inpOpacity').value = s.gaugeOpacity;
+        $('valOpacity').textContent = `${s.gaugeOpacity}%`;
+        $('chkShowGauge').checked = s.showGauge;
+        $('chkPeakHold').checked = s.showPeakHold;
+        $('chkMicroLed').checked = s.showMicroLed;
+        $('chkWedge').checked = s.showWedge;
+        $('chkRiskRim').checked = s.showRiskRim;
+        $('chkLaser').checked = s.showLaser;
+      }
+
+      function openModal() {
+        syncModalInputs(settings, conn);
+        $('settingsModal').classList.add('open');
+      }
+
+      function closeModal() {
+        $('settingsModal').classList.remove('open');
+      }
+
+      $('btnOpenSettings').addEventListener('click', openModal);
+      $('btnBannerConfig').addEventListener('click', openModal);
+      $('btnCloseModal').addEventListener('click', closeModal);
+      $('btnCancelModal').addEventListener('click', closeModal);
+      $('settingsModal').addEventListener('click', (e) => {
+        if (e.target === $('settingsModal')) closeModal();
+      });
+
+      $('inpRadius').addEventListener('input', (e) => { $('valRadius').textContent = `${e.target.value}px`; });
+      $('inpOpacity').addEventListener('input', (e) => { $('valOpacity').textContent = `${e.target.value}%`; });
+
+      // NÚT RESET VỀ MẶC ĐỊNH BAN ĐẦU (GIỮ NGUYÊN GIST ID & TOKEN)
+      $('btnResetDefaults').addEventListener('click', () => {
+        settings = { ...DEFAULT_SETTINGS };
+        localStorage.setItem(STORAGE_UI, JSON.stringify(settings));
+        syncModalInputs(settings, conn);
+        applyDataToUI();
+        resetTimer();
+      });
+
+      $('btnSaveSettings').addEventListener('click', () => {
+        conn = {
+          gistId: $('inpGistId').value.trim(),
+          token: $('inpToken').value.trim()
+        };
+        settings = {
+          subtitle: $('inpSubtitle').value.trim() || DEFAULT_SETTINGS.subtitle,
+          refreshSec: Math.max(10, Number($('inpRefresh').value) || 60),
+          manualBaseCapital: Math.max(0, Number($('inpManualBase').value) || 0),
+          showGauge: $('chkShowGauge').checked,
+          gaugeRadius: Number($('inpRadius').value) || 125,
+          gaugeOpacity: Number($('inpOpacity').value) || 90,
+          angleMode: $('inpAngleMode').value,
+          roiScale: Number($('inpRoiScale').value) || 5,
+          labelSet: $('inpLabelSet').value,
+          marginLabel: $('inpMarginLabel').value,
+          needleStyle: $('inpNeedleStyle').value,
+          showPeakHold: $('chkPeakHold').checked,
+          showMicroLed: $('chkMicroLed').checked,
+          showWedge: $('chkWedge').checked,
+          showRiskRim: $('chkRiskRim').checked,
+          showLaser: $('chkLaser').checked
+        };
+
+        localStorage.setItem(STORAGE_CONN, JSON.stringify(conn));
+        localStorage.setItem(STORAGE_UI, JSON.stringify(settings));
+        closeModal();
+        fetchData();
+        resetTimer();
+      });
+
+      // Tự vẽ lại mượt khi đổi kích thước màn hình (PC / iPhone)
+      let resizeTick = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTick);
+        resizeTick = setTimeout(() => applyDataToUI(), 80);
+      });
+
+      // KHỞI CHẠY
+      fetchData();
+      resetTimer();
     })();
   </script>
 </body>
