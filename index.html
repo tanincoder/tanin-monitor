@@ -592,12 +592,44 @@
     .pos-table thead th.col-center,
     .pos-table tbody td.col-center { text-align: center; }
 
+    /* Nút Sort cho cột SYMBOL & TIME */
+    .pos-table thead th.sortable-th {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s, background 0.15s;
+    }
+    .pos-table thead th.sortable-th:hover {
+      color: #FFFFFF;
+      background: #151F2E;
+    }
+    .pos-table thead th.sortable-th.active-sort {
+      color: var(--accent-balance);
+    }
+    .sort-arrow {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 9.5px;
+      opacity: 0.45;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .pos-table thead th.sortable-th:hover .sort-arrow {
+      opacity: 0.85;
+    }
+    .pos-table thead th.sortable-th.active-sort .sort-arrow {
+      opacity: 1;
+      color: var(--accent-balance);
+    }
+
     .pos-table tbody tr {
       border-bottom: 1px solid rgba(31, 41, 55, 0.72);
       transition: background 0.12s;
     }
+    /* Màu đậm nhạt xen kẽ rất nhẹ để dễ phân biệt từng dòng */
+    .pos-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.032);
+    }
     .pos-table tbody tr:hover {
-      background: rgba(0, 191, 255, 0.06);
+      background: rgba(0, 191, 255, 0.08);
     }
     .pos-table tbody td {
       padding: 9px 11px;
@@ -1006,15 +1038,19 @@
         </div>
       </div>
 
-      <!-- Vùng 2: Bảng Open Positions chuẩn MT5 + cột MAGIC (ẩn mặc định) -->
+      <!-- Vùng 2: Bảng Open Positions chuẩn MT5 + cột MAGIC + Sort SYMBOL/TIME -->
       <div class="positions-stage hidden" id="positionsStage">
         <div class="pos-table-scroll">
           <table class="pos-table">
             <thead>
               <tr>
-                <th class="col-left">Symbol</th>
+                <th class="col-left sortable-th" id="thSortSymbol" title="Bấm để sắp xếp A→Z / Z→A">
+                  Symbol<span class="sort-arrow" id="arrowSymbol">⇅</span>
+                </th>
                 <th class="col-left">Ticket</th>
-                <th class="col-left">Time</th>
+                <th class="col-left sortable-th active-sort" id="thSortTime" title="Bấm để sắp xếp Cũ→Mới / Mới→Cũ">
+                  Time<span class="sort-arrow" id="arrowTime">▲</span>
+                </th>
                 <th class="col-center">Type</th>
                 <th>Volume</th>
                 <th>Price</th>
@@ -1135,7 +1171,9 @@
         viewPoints: [],
         live: null,
         timeframe: "ALL",
-        viewMode: "chart", // "chart" | "positions"
+        viewMode: "chart",   // "chart" | "positions"
+        posSortCol: "time",  // "time" | "symbol"
+        posSortDir: "asc",   // "asc" (Cũ->Mới / A->Z) | "desc" (Mới->Cũ / Z->A)
         isSwitching: false,
         hoverIdx: -1,
         tickTimer: null,
@@ -1181,6 +1219,10 @@
         positionsToolbar: document.getElementById("positionsToolbar"),
         posTitle:     document.getElementById("posTitle"),
         btnBackToChart: document.getElementById("btnBackToChart"),
+        thSortSymbol: document.getElementById("thSortSymbol"),
+        arrowSymbol:  document.getElementById("arrowSymbol"),
+        thSortTime:   document.getElementById("thSortTime"),
+        arrowTime:    document.getElementById("arrowTime"),
         tfGroup:      document.getElementById("tfGroup"),
         canvasStage:  document.getElementById("canvasStage"),
         positionsStage: document.getElementById("positionsStage"),
@@ -1359,8 +1401,32 @@
         }, 250);
       }
 
+      // ===== SORT CONTROLS FOR OPEN POSITIONS =====
+      function updateSortIndicators() {
+        const isSym = state.posSortCol === "symbol";
+        const isTime = state.posSortCol === "time";
+
+        el.thSortSymbol.classList.toggle("active-sort", isSym);
+        el.thSortTime.classList.toggle("active-sort", isTime);
+
+        el.arrowSymbol.textContent = isSym ? (state.posSortDir === "asc" ? "▲" : "▼") : "⇅";
+        el.arrowTime.textContent   = isTime ? (state.posSortDir === "asc" ? "▲" : "▼") : "⇅";
+      }
+
+      function handleSortClick(col) {
+        if (state.posSortCol === col) {
+          state.posSortDir = state.posSortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.posSortCol = col;
+          state.posSortDir = "asc";
+        }
+        updateSortIndicators();
+        renderPositionsTable();
+      }
+
       // ===== RENDER OPEN POSITIONS TABLE =====
       function renderPositionsTable() {
+        updateSortIndicators();
         const lv = state.live || {};
         const list = Array.isArray(lv.positions) ? lv.positions : null;
 
@@ -1396,11 +1462,29 @@
           return;
         }
 
+        // Sắp xếp danh sách theo SYMBOL hoặc TIME
+        const sorted = list.slice().sort((a, b) => {
+          const dir = state.posSortDir === "asc" ? 1 : -1;
+          if (state.posSortCol === "symbol") {
+            const sA = String((a && a.symbol) || "").toUpperCase();
+            const sB = String((b && b.symbol) || "").toUpperCase();
+            const cmp = sA.localeCompare(sB);
+            if (cmp !== 0) return cmp * dir;
+            return String((a && a.time) || "").localeCompare(String((b && b.time) || ""));
+          } else {
+            const tA = String((a && a.time) || "");
+            const tB = String((b && b.time) || "");
+            const cmp = tA.localeCompare(tB);
+            if (cmp !== 0) return cmp * dir;
+            return (Number((a && a.ticket) || 0) - Number((b && b.ticket) || 0)) * dir;
+          }
+        });
+
         let sumVol = 0, sumComm = 0, sumSwap = 0, sumProfit = 0;
         const rowsHtml = [];
 
-        for (let i = 0; i < list.length; i++) {
-          const p = list[i] || {};
+        for (let i = 0; i < sorted.length; i++) {
+          const p = sorted[i] || {};
           const sym = escapeHtml(p.symbol || "--");
           const ticket = escapeHtml(p.ticket != null ? p.ticket : "--");
           const timeStr = escapeHtml(p.time || "--");
@@ -1451,7 +1535,7 @@
         }
 
         el.posTableBody.innerHTML = rowsHtml.join("");
-        el.posSumCount.textContent = String(list.length);
+        el.posSumCount.textContent = String(sorted.length);
         el.posSumVol.textContent = sumVol.toFixed(2);
         el.posSumComm.textContent = fmtMoney(sumComm, false);
         el.posSumComm.className = sumComm < 0 ? "val-neg" : "";
@@ -2077,6 +2161,9 @@
         }
       });
       el.btnBackToChart.addEventListener("click", () => applyViewMode("chart"));
+
+      el.thSortSymbol.addEventListener("click", () => handleSortClick("symbol"));
+      el.thSortTime.addEventListener("click", () => handleSortClick("time"));
 
       el.tfGroup.addEventListener("click", (e) => {
         const btn = e.target.closest(".tf-btn");
