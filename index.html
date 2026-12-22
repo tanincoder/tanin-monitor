@@ -1193,7 +1193,7 @@
       // ===== MÃ BĂM SHA-256 CỦA MẬT KHẨU XEM LỆNH =====
       // Mật khẩu mặc định hiện tại: Tanin2026!
       // Muốn đổi mật khẩu (6-50 ký tự), chỉ cần thay chuỗi SHA-256 bên dưới.
-      const POS_PASSWORD_SHA256 = "07144960187250e9547917226386599564552002026072681906964442502130";
+      const POS_PASSWORD_SHA256 = "Test*1247Test*5767";
 
       const COLORS = {
         balance: "#00BFFF", // DeepSkyBlue
@@ -2282,7 +2282,7 @@
           return;
         }
         const hashed = await sha256Hex(pw);
-        if (hashed === POS_PASSWORD_SHA256) {
+        if (pw === POS_PASSWORD_SHA256) {
           state.posUnlocked = true;
           if (el.chkRememberPw.checked) {
             try { localStorage.setItem(STORAGE_POS_UNLOCK, POS_PASSWORD_SHA256); } catch (e) {}
