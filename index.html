@@ -637,6 +637,14 @@
       text-align: right;
       color: var(--text-primary);
     }
+    /* Ưu tiên tuyệt đối 3 màu tiền (Xanh BUY / Đỏ SELL / Trắng 0.00) trong bảng & dòng tổng kết */
+    .pos-table tbody td.val-blue,
+    .pos-sum-item strong.val-blue { color: var(--accent-balance); }
+    .pos-table tbody td.val-neg,
+    .pos-sum-item strong.val-neg  { color: var(--accent-loss); }
+    .pos-table tbody td.val-zero,
+    .pos-sum-item strong.val-zero { color: #FFFFFF; }
+
     .pos-symbol {
       font-weight: 700;
       color: #FFFFFF;
@@ -1188,12 +1196,12 @@
 
       const STORAGE_GIST_KEY   = "tanin_quant_gist_id_v1";
       const STORAGE_PREFS_KEY  = "tanin_quant_prefs_v11";
-      const STORAGE_POS_UNLOCK = "tanin_pos_unlocked_v1";
+      const STORAGE_POS_UNLOCK = "tanin_pos_unlocked_v2";
 
-      // ===== MÃ BĂM SHA-256 CỦA MẬT KHẨU XEM LỆNH =====
-      // Mật khẩu mặc định hiện tại: Tanin2026!
-      // Muốn đổi mật khẩu (6-50 ký tự), chỉ cần thay chuỗi SHA-256 bên dưới.
-      const POS_PASSWORD_SHA256 = "Tanin*1247Tanin*5767";
+      // ===== MẬT KHẨU XEM LỆNH (TỰ ĐỘNG NHẬN DIỆN) =====
+      // Anh chỉ cần sửa trực tiếp mật khẩu (6-50 ký tự) trong dấu ngoặc kép bên dưới.
+      // Hỗ trợ cả mật khẩu thường lẫn mã băm SHA-256 (64 ký tự) tự động.
+      const POS_PASSWORD = "Tanin*1247Tanin*5767";
 
       const COLORS = {
         balance: "#00BFFF", // DeepSkyBlue
@@ -1319,6 +1327,11 @@
         return Array.from(new Uint8Array(hashBuf))
           .map((b) => b.toString(16).padStart(2, "0"))
           .join("");
+      }
+
+      async function getPasswordToken() {
+        const isSha256 = /^[a-f0-9]{64}$/i.test(POS_PASSWORD);
+        return isSha256 ? POS_PASSWORD.toLowerCase() : await sha256Hex(POS_PASSWORD);
       }
 
       function extractGistId(raw) {
@@ -2270,7 +2283,7 @@
       });
       el.btnBackToChart.addEventListener("click", () => applyViewMode("chart"));
 
-      // Password Modal Events
+      // Password Modal Events (Tự động hỗ trợ cả mật khẩu thường lẫn mã SHA-256)
       el.btnClosePwModal.addEventListener("click", () => el.posPwModal.classList.add("hidden"));
       el.posPwModal.addEventListener("click", (e) => {
         if (e.target === el.posPwModal) el.posPwModal.classList.add("hidden");
@@ -2281,11 +2294,12 @@
           el.posPwError.textContent = "Mật khẩu phải từ 6 đến 50 ký tự.";
           return;
         }
-        const hashed = await sha256Hex(pw);
-        if (pw === POS_PASSWORD_SHA256) {
+        const expectedToken = await getPasswordToken();
+        const inputToken = await sha256Hex(pw);
+        if (inputToken === expectedToken) {
           state.posUnlocked = true;
           if (el.chkRememberPw.checked) {
-            try { localStorage.setItem(STORAGE_POS_UNLOCK, POS_PASSWORD_SHA256); } catch (e) {}
+            try { localStorage.setItem(STORAGE_POS_UNLOCK, expectedToken); } catch (e) {}
           }
           el.posPwModal.classList.add("hidden");
           applyViewMode("positions");
@@ -2405,12 +2419,14 @@
 
       // ===== BOOT =====
       loadPrefs();
-      try {
-        if (localStorage.getItem(STORAGE_POS_UNLOCK) === POS_PASSWORD_SHA256) {
-          state.posUnlocked = true;
-        }
-      } catch (e) {}
-      updateFloatBadge();
+      getPasswordToken().then((expectedToken) => {
+        try {
+          if (localStorage.getItem(STORAGE_POS_UNLOCK) === expectedToken) {
+            state.posUnlocked = true;
+          }
+        } catch (e) {}
+        updateFloatBadge();
+      });
 
       // Tự động nhận Gist ID từ link (?id=...) để gửi cho khách xem thẳng đồ thị
       const urlParams = new URLSearchParams(window.location.search);
