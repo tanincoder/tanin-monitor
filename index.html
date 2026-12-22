@@ -12,7 +12,7 @@
     :root {
       --bg-base: #0B0F17;
       --bg-card: #131924;
-      --bg-card-hover: #17202E;
+      --bg-card-hover: #182232;
       --bg-elevated: #1A2332;
       --border-subtle: #1F2937;
       --border-active: #334155;
@@ -31,6 +31,8 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    .hidden { display: none !important; }
 
     html, body {
       background: var(--bg-base);
@@ -60,7 +62,6 @@
       padding: 20px;
       z-index: 9999;
     }
-    .lock-overlay.hidden { display: none; }
 
     .lock-card {
       width: 100%;
@@ -157,7 +158,6 @@
       flex-direction: column;
       gap: 12px;
     }
-    .app-wrap.hidden { display: none; }
 
     /* Top Header */
     .top-bar {
@@ -267,9 +267,20 @@
       padding: 12px 14px 11px;
       position: relative;
       overflow: hidden;
-      transition: background 0.15s, border-color 0.25s, box-shadow 0.25s;
+      transition: background 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease, opacity 0.2s ease;
     }
-    .kpi-card:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
+    /* Hiệu ứng rê chuột mức 2 (êm mắt, rõ ràng, không gắt) */
+    .kpi-grid:hover .kpi-card:not(:hover) {
+      opacity: 0.85;
+    }
+    .kpi-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--card-accent, var(--accent-balance)) 55%, var(--border-active));
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.36),
+        0 0 12px color-mix(in srgb, var(--card-accent, var(--accent-balance)) 20%, transparent);
+    }
     .kpi-card::after {
       content: "";
       position: absolute;
@@ -279,8 +290,60 @@
       height: 2.5px;
       background: var(--card-accent, var(--accent-balance));
       opacity: 0.9;
-      transition: background 0.25s;
+      transition: background 0.25s, height 0.18s ease;
     }
+    .kpi-card:hover::after {
+      height: 3px;
+      opacity: 1;
+    }
+
+    /* Nút bấm cơ học cho thẻ Thả nổi (Floating P&L) */
+    .kpi-card.clickable-card {
+      cursor: pointer;
+      user-select: none;
+    }
+    .kpi-card.clickable-card.is-pressing {
+      transform: translateY(2px) scale(0.985) !important;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6) !important;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .kpi-card.clickable-card.view-active {
+      background: #172334;
+      border-color: color-mix(in srgb, var(--card-accent, #00E676) 70%, #ffffff 10%);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--card-accent, #00E676) 35%, transparent),
+        0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+    .kpi-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .kpi-label-row .kpi-label { margin-bottom: 0; }
+    .float-toggle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 230, 118, 0.12);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--accent-profit);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .kpi-card.view-active .float-toggle-badge {
+      background: rgba(0, 191, 255, 0.16);
+      border-color: rgba(0, 191, 255, 0.45);
+      color: var(--accent-balance);
+    }
+
     .kpi-label {
       font-size: 10.5px;
       font-weight: 700;
@@ -368,7 +431,7 @@
       50% { opacity: 0.45; transform: scale(0.85); }
     }
 
-    /* ===== CHART CONTAINER ===== */
+    /* ===== CHART & POSITIONS CONTAINER ===== */
     .chart-shell {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -461,6 +524,151 @@
       cursor: crosshair;
     }
 
+    /* ===== OPEN POSITIONS VIEW (CHUẨN MT5 + TRADINGVIEW DARK) ===== */
+    .btn-back-chart {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 191, 255, 0.12);
+      border: 1px solid rgba(0, 191, 255, 0.45);
+      color: var(--accent-balance);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-back-chart:hover { background: rgba(0, 191, 255, 0.22); }
+    .btn-back-chart:active { transform: scale(0.97); }
+
+    .pos-dot-buy { color: var(--accent-balance); font-weight: 700; }
+    .pos-dot-sell { color: var(--accent-loss); font-weight: 700; }
+
+    .positions-stage {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 240px);
+      min-height: 410px;
+      max-height: 760px;
+      background: #080C12;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pos-table-scroll {
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #2A3649 #080C12;
+    }
+    .pos-table-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .pos-table-scroll::-webkit-scrollbar-track { background: #080C12; }
+    .pos-table-scroll::-webkit-scrollbar-thumb { background: #2A3649; border-radius: 4px; }
+
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pos-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0E141F;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 10px 11px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-active);
+    }
+    .pos-table thead th.col-left,
+    .pos-table tbody td.col-left { text-align: left; }
+    .pos-table thead th.col-center,
+    .pos-table tbody td.col-center { text-align: center; }
+
+    .pos-table tbody tr {
+      border-bottom: 1px solid rgba(31, 41, 55, 0.72);
+      transition: background 0.12s;
+    }
+    .pos-table tbody tr:hover {
+      background: rgba(0, 191, 255, 0.06);
+    }
+    .pos-table tbody td {
+      padding: 9px 11px;
+      text-align: right;
+      color: var(--text-primary);
+    }
+    .pos-symbol {
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.3px;
+    }
+    .pos-ticket { color: var(--text-secondary); }
+    .pos-time { color: #CBD5E1; }
+    .pos-magic {
+      color: #93C5FD;
+      font-weight: 600;
+    }
+    .pos-comment {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+    }
+    .type-badge {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .type-badge.buy {
+      background: rgba(0, 191, 255, 0.15);
+      border: 1px solid rgba(0, 191, 255, 0.42);
+      color: var(--accent-balance);
+    }
+    .type-badge.sell {
+      background: rgba(255, 82, 82, 0.15);
+      border: 1px solid rgba(255, 82, 82, 0.42);
+      color: var(--accent-loss);
+    }
+    .pos-empty-cell {
+      text-align: center !important;
+      padding: 46px 16px !important;
+      color: var(--text-secondary) !important;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      white-space: normal;
+      line-height: 1.6;
+    }
+    .pos-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #0E141F;
+      border-top: 1px solid var(--border-active);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .pos-sum-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .pos-sum-item { color: var(--text-secondary); }
+    .pos-sum-item strong { color: #FFFFFF; margin-left: 5px; }
+
     /* Floating Tooltip */
     .chart-tooltip {
       position: absolute;
@@ -538,7 +746,6 @@
       padding: 16px;
       z-index: 5000;
     }
-    .modal-backdrop.hidden { display: none; }
     .modal-box {
       width: 100%;
       max-width: 430px;
@@ -615,6 +822,8 @@
       .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
       .kpi-card { padding: 8px 10px 8px; border-radius: 8px; }
       .kpi-label { font-size: 9.5px; margin-bottom: 3px; }
+      .kpi-label-row { margin-bottom: 3px; }
+      .float-toggle-badge { font-size: 8.5px; padding: 1px 4px; }
       .kpi-val { font-size: 15.5px; }
       .kpi-sub { font-size: 10px; margin-top: 3px; }
       .kpi-val-load-row { gap: 4px; }
@@ -624,7 +833,11 @@
       .chart-title { font-size: 11px; }
       .legend-group { font-size: 10.5px; gap: 10px; }
       .tf-btn { padding: 4px 6px; font-size: 10.5px; }
-      .canvas-stage { height: 375px; min-height: 350px; }
+      .canvas-stage, .positions-stage { height: 375px; min-height: 350px; }
+      .pos-table { font-size: 11px; }
+      .pos-table thead th, .pos-table tbody td { padding: 7px 8px; }
+      .pos-summary-bar { padding: 8px 10px; font-size: 11px; gap: 8px; }
+      .pos-sum-group { gap: 10px; }
       .footer-bar { font-size: 10px; gap: 6px; }
       .footer-right-group { gap: 6px; }
       .footer-refresh-btn { padding: 2px 7px; font-size: 10px; }
@@ -709,8 +922,11 @@
         <div class="kpi-sub" id="kpiEquitySub">Đỉnh: $--</div>
       </div>
 
-      <div class="kpi-card" id="cardFloat" style="--card-accent: #00E676;">
-        <div class="kpi-label">Thả nổi (Floating P&amp;L)</div>
+      <div class="kpi-card clickable-card" id="cardFloat" style="--card-accent: #00E676;" role="button" tabindex="0" title="Bấm để xem danh sách lệnh đang mở / quay lại đồ thị">
+        <div class="kpi-label-row">
+          <div class="kpi-label">Thả nổi (Floating P&amp;L)</div>
+          <span class="float-toggle-badge" id="floatToggleBadge">📋 Xem lệnh</span>
+        </div>
         <div class="kpi-val" id="kpiFloat">$--</div>
         <div class="kpi-sub" id="kpiFloatSub">0.00% • 0 lệnh mở</div>
       </div>
@@ -731,7 +947,7 @@
         <div class="kpi-label">Deposit Load (Ký quỹ)</div>
         <div class="kpi-val-load-row">
           <span class="kpi-val val-lime" id="kpiLoad">0.00%</span>
-          <span class="kpi-mg-inline" id="kpiLoadMg">(MG $0)</span>
+          <span class="kpi-mg-inline" id="kpiLoadMg">(Margin $0)</span>
         </div>
         <div class="kpi-sub kpi-load-status" id="kpiLoadSub" style="color: #00FF00;">
           <span class="load-led"></span>
@@ -740,9 +956,10 @@
       </div>
     </section>
 
-    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 + OMBRE AREA BALANCE -->
+    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 / BẢNG LỆNH ĐANG MỞ -->
     <section class="chart-shell">
-      <div class="chart-toolbar">
+      <!-- Thanh tiêu đề 1: Đồ thị tài khoản -->
+      <div class="chart-toolbar" id="chartToolbar">
         <div class="chart-title-group">
           <div class="chart-title">Đồ thị tài khoản • Balance / Equity</div>
           <div class="legend-group">
@@ -765,6 +982,19 @@
         </div>
       </div>
 
+      <!-- Thanh tiêu đề 2: Lệnh đang mở (ẩn mặc định) -->
+      <div class="chart-toolbar hidden" id="positionsToolbar">
+        <div class="chart-title-group">
+          <div class="chart-title" id="posTitle">Lệnh đang mở • Open Positions (0)</div>
+          <div class="legend-group">
+            <span class="legend-item pos-dot-buy">● BUY</span>
+            <span class="legend-item pos-dot-sell">● SELL</span>
+          </div>
+        </div>
+        <button id="btnBackToChart" class="btn-back-chart">◀ Quay lại Đồ thị</button>
+      </div>
+
+      <!-- Vùng 1: Đồ thị Canvas -->
       <div class="canvas-stage" id="canvasStage">
         <canvas id="quantCanvas"></canvas>
         <div class="chart-tooltip" id="chartTooltip">
@@ -773,6 +1003,44 @@
           <div class="tt-row"><span class="tt-lbl">Equity</span><span class="tt-val val-lime" id="ttEq">--</span></div>
           <div class="tt-row"><span class="tt-lbl">Thả nổi</span><span class="tt-val" id="ttFlt">--</span></div>
           <div class="tt-row"><span class="tt-lbl">Deposit Load</span><span class="tt-val val-lime" id="ttLoad">--</span></div>
+        </div>
+      </div>
+
+      <!-- Vùng 2: Bảng Open Positions chuẩn MT5 + cột MAGIC (ẩn mặc định) -->
+      <div class="positions-stage hidden" id="positionsStage">
+        <div class="pos-table-scroll">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th class="col-left">Symbol</th>
+                <th class="col-left">Ticket</th>
+                <th class="col-left">Time</th>
+                <th class="col-center">Type</th>
+                <th>Volume</th>
+                <th>Price</th>
+                <th>S / L</th>
+                <th>T / P</th>
+                <th>Price</th>
+                <th>Commission</th>
+                <th>Swap</th>
+                <th>Profit</th>
+                <th class="col-center">Magic</th>
+                <th class="col-left">Comment</th>
+              </tr>
+            </thead>
+            <tbody id="posTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pos-summary-bar">
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Tổng lệnh:<strong id="posSumCount">0</strong></span>
+            <span class="pos-sum-item">Tổng Volume:<strong id="posSumVol">0.00</strong></span>
+          </div>
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Commission:<strong id="posSumComm">$0.00</strong></span>
+            <span class="pos-sum-item">Swap:<strong id="posSumSwap">$0.00</strong></span>
+            <span class="pos-sum-item">Floating P&amp;L:<strong id="posSumProfit">$0.00</strong></span>
+          </div>
         </div>
       </div>
     </section>
@@ -853,7 +1121,7 @@
       };
 
       let prefs = {
-        areaOpacity: 48,   // % độ đậm ngay sát đường Balance (Ombre loang xuống đáy)
+        areaOpacity: 48,
         gridOpacity: 7,
         lineWidth: 2.0,
         glow: true,
@@ -867,6 +1135,8 @@
         viewPoints: [],
         live: null,
         timeframe: "ALL",
+        viewMode: "chart", // "chart" | "positions"
+        isSwitching: false,
         hoverIdx: -1,
         tickTimer: null,
         lastSyncMs: 0,
@@ -894,6 +1164,7 @@
         kpiEquity:    document.getElementById("kpiEquity"),
         kpiEquitySub: document.getElementById("kpiEquitySub"),
         cardFloat:    document.getElementById("cardFloat"),
+        floatToggleBadge: document.getElementById("floatToggleBadge"),
         kpiFloat:     document.getElementById("kpiFloat"),
         kpiFloatSub:  document.getElementById("kpiFloatSub"),
         cardNet:      document.getElementById("cardNet"),
@@ -906,8 +1177,19 @@
         kpiLoadMg:    document.getElementById("kpiLoadMg"),
         kpiLoadSub:   document.getElementById("kpiLoadSub"),
         kpiLoadStatusText: document.getElementById("kpiLoadStatusText"),
+        chartToolbar: document.getElementById("chartToolbar"),
+        positionsToolbar: document.getElementById("positionsToolbar"),
+        posTitle:     document.getElementById("posTitle"),
+        btnBackToChart: document.getElementById("btnBackToChart"),
         tfGroup:      document.getElementById("tfGroup"),
         canvasStage:  document.getElementById("canvasStage"),
+        positionsStage: document.getElementById("positionsStage"),
+        posTableBody: document.getElementById("posTableBody"),
+        posSumCount:  document.getElementById("posSumCount"),
+        posSumVol:    document.getElementById("posSumVol"),
+        posSumComm:   document.getElementById("posSumComm"),
+        posSumSwap:   document.getElementById("posSumSwap"),
+        posSumProfit: document.getElementById("posSumProfit"),
         canvas:       document.getElementById("quantCanvas"),
         tooltip:      document.getElementById("chartTooltip"),
         ttTime:       document.getElementById("ttTime"),
@@ -971,6 +1253,23 @@
         return "$" + v.toFixed(0);
       }
 
+      function fmtPrice(v, digits) {
+        const num = Number(v);
+        if (!isFinite(num) || num === 0) return "0.00000";
+        if (isFinite(digits) && digits >= 0 && digits <= 8) return num.toFixed(digits);
+        if (Math.abs(num) >= 1000) return num.toFixed(2);
+        if (Math.abs(num) >= 20) return num.toFixed(3);
+        return num.toFixed(5);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function fmtDateAxis(d, shortSpan) {
         const pad = (n) => (n < 10 ? "0" + n : "" + n);
         if (shortSpan) {
@@ -1022,6 +1321,145 @@
         }
         pts.sort((a, b) => a.ts - b.ts);
         return pts;
+      }
+
+      // ===== SWITCH VIEW (CHART <-> OPEN POSITIONS) =====
+      function applyViewMode(mode) {
+        state.viewMode = mode;
+        const isPos = mode === "positions";
+
+        el.chartToolbar.classList.toggle("hidden", isPos);
+        el.canvasStage.classList.toggle("hidden", isPos);
+        el.positionsToolbar.classList.toggle("hidden", !isPos);
+        el.positionsStage.classList.toggle("hidden", !isPos);
+
+        el.cardFloat.classList.toggle("view-active", isPos);
+        el.floatToggleBadge.textContent = isPos ? "📈 Xem đồ thị" : "📋 Xem lệnh";
+
+        if (isPos) {
+          renderPositionsTable();
+        } else {
+          requestAnimationFrame(() => { resizeCanvas(); drawChart(); });
+        }
+      }
+
+      function toggleFloatViewWithClickFeel() {
+        if (state.isSwitching) return;
+        state.isSwitching = true;
+        el.cardFloat.classList.add("is-pressing");
+
+        setTimeout(() => {
+          el.cardFloat.classList.remove("is-pressing");
+        }, 140);
+
+        setTimeout(() => {
+          const nextMode = state.viewMode === "chart" ? "positions" : "chart";
+          applyViewMode(nextMode);
+          state.isSwitching = false;
+        }, 250);
+      }
+
+      // ===== RENDER OPEN POSITIONS TABLE =====
+      function renderPositionsTable() {
+        const lv = state.live || {};
+        const list = Array.isArray(lv.positions) ? lv.positions : null;
+
+        if (!list) {
+          const openCount = isFinite(lv.open_trades) ? Number(lv.open_trades) : 0;
+          el.posTitle.textContent = "Lệnh đang mở • Open Positions (" + openCount + ")";
+          el.posTableBody.innerHTML =
+            '<tr><td colspan="14" class="pos-empty-cell">' +
+            'Chưa nhận được danh sách chi tiết từng lệnh từ MT5.<br>' +
+            'Anh hãy cập nhật đoạn mã xuất trường <strong>positions</strong> (gồm cả <strong>magic</strong>) trong file MQ5 trên Máy số 2 để bảng này tự động hiển thị.' +
+            '</td></tr>';
+          el.posSumCount.textContent = String(openCount);
+          el.posSumVol.textContent = (isFinite(lv.total_lots) ? Number(lv.total_lots) : 0).toFixed(2);
+          el.posSumComm.textContent = "$0.00";
+          el.posSumSwap.textContent = "$0.00";
+          const flt = isFinite(lv.floating) ? Number(lv.floating) : 0;
+          el.posSumProfit.textContent = fmtMoney(flt, true);
+          el.posSumProfit.className = flt >= 0 ? "val-pos" : "val-neg";
+          return;
+        }
+
+        el.posTitle.textContent = "Lệnh đang mở • Open Positions (" + list.length + ")";
+
+        if (!list.length) {
+          el.posTableBody.innerHTML =
+            '<tr><td colspan="14" class="pos-empty-cell">Hiện tại không có lệnh nào đang mở (0 lệnh).</td></tr>';
+          el.posSumCount.textContent = "0";
+          el.posSumVol.textContent = "0.00";
+          el.posSumComm.textContent = "$0.00";
+          el.posSumSwap.textContent = "$0.00";
+          el.posSumProfit.textContent = "+$0.00";
+          el.posSumProfit.className = "val-pos";
+          return;
+        }
+
+        let sumVol = 0, sumComm = 0, sumSwap = 0, sumProfit = 0;
+        const rowsHtml = [];
+
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i] || {};
+          const sym = escapeHtml(p.symbol || "--");
+          const ticket = escapeHtml(p.ticket != null ? p.ticket : "--");
+          const timeStr = escapeHtml(p.time || "--");
+          const rawType = String(p.type || "BUY").toUpperCase();
+          const isBuy = rawType.includes("BUY");
+          const typeClass = isBuy ? "buy" : "sell";
+          const typeLabel = isBuy ? "BUY" : "SELL";
+
+          const digits = isFinite(p.digits) ? Number(p.digits) : undefined;
+          const vol = Number(p.volume || 0);
+          const priceOpen = fmtPrice(p.price_open, digits);
+          const sl = Number(p.sl || 0) > 0 ? fmtPrice(p.sl, digits) : "0.00000";
+          const tp = Number(p.tp || 0) > 0 ? fmtPrice(p.tp, digits) : "0.00000";
+          const priceCur = fmtPrice(p.price_current, digits);
+          const comm = Number(p.commission || 0);
+          const swap = Number(p.swap || 0);
+          const profit = Number(p.profit || 0);
+          const magic = p.magic != null ? escapeHtml(p.magic) : "0";
+          const comment = escapeHtml(p.comment || "");
+
+          sumVol += vol;
+          sumComm += comm;
+          sumSwap += swap;
+          sumProfit += profit;
+
+          const pClass = profit >= 0 ? "val-pos" : "val-neg";
+          const cClass = comm < 0 ? "val-neg" : "";
+          const sClass = swap < 0 ? "val-neg" : (swap > 0 ? "val-pos" : "");
+
+          rowsHtml.push(
+            "<tr>" +
+              '<td class="col-left pos-symbol">' + sym + "</td>" +
+              '<td class="col-left pos-ticket">' + ticket + "</td>" +
+              '<td class="col-left pos-time">' + timeStr + "</td>" +
+              '<td class="col-center"><span class="type-badge ' + typeClass + '">' + typeLabel + "</span></td>" +
+              "<td>" + vol.toFixed(2) + "</td>" +
+              "<td>" + priceOpen + "</td>" +
+              "<td>" + sl + "</td>" +
+              "<td>" + tp + "</td>" +
+              "<td>" + priceCur + "</td>" +
+              '<td class="' + cClass + '">' + fmtMoney(comm, false) + "</td>" +
+              '<td class="' + sClass + '">' + fmtMoney(swap, false) + "</td>" +
+              '<td class="' + pClass + '" style="font-weight:700;">' + fmtMoney(profit, true) + "</td>" +
+              '<td class="col-center pos-magic">' + magic + "</td>" +
+              '<td class="col-left pos-comment">' + comment + "</td>" +
+            "</tr>"
+          );
+        }
+
+        el.posTableBody.innerHTML = rowsHtml.join("");
+        el.posSumCount.textContent = String(list.length);
+        el.posSumVol.textContent = sumVol.toFixed(2);
+        el.posSumComm.textContent = fmtMoney(sumComm, false);
+        el.posSumComm.className = sumComm < 0 ? "val-neg" : "";
+        el.posSumSwap.textContent = fmtMoney(sumSwap, false);
+        el.posSumSwap.className = sumSwap < 0 ? "val-neg" : (sumSwap > 0 ? "val-pos" : "");
+        const totalNetFloat = sumProfit + sumComm + sumSwap;
+        el.posSumProfit.textContent = fmtMoney(totalNetFloat, true);
+        el.posSumProfit.className = totalNetFloat >= 0 ? "val-pos" : "val-neg";
       }
 
       // ===== FETCH FROM GITHUB GIST API =====
@@ -1090,7 +1528,11 @@
           scheduleNextSync();
           applyTimeframe();
           updateKpiCards();
-          drawChart();
+          if (state.viewMode === "positions") {
+            renderPositionsTable();
+          } else {
+            drawChart();
+          }
 
           if (isInitialConnect) {
             localStorage.setItem(STORAGE_GIST_KEY, gistId);
@@ -1209,7 +1651,7 @@
         const netPct = initBal > 0 ? (net / initBal) * 100 : 0;
         const load = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
         const margin = isFinite(lv.margin) ? Number(lv.margin) : (eq * load / 100);
-        const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : 0;
+        const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : (Array.isArray(lv.positions) ? lv.positions.length : 0);
         const totalLots  = isFinite(lv.total_lots)  ? Number(lv.total_lots)  : 0;
 
         let peakEq = initBal;
@@ -1285,6 +1727,7 @@
       }
 
       function drawChart() {
+        if (state.viewMode !== "chart") return;
         const rect = el.canvasStage.getBoundingClientRect();
         const w = rect.width;
         const h = rect.height;
@@ -1554,7 +1997,7 @@
       function handlePointer(clientX) {
         const L = state.layout;
         const data = state.viewPoints;
-        if (!L || !data.length) return;
+        if (!L || !data.length || state.viewMode !== "chart") return;
 
         const rect = el.canvas.getBoundingClientRect();
         const x = clientX - rect.left;
@@ -1625,6 +2068,15 @@
       el.btnRefresh.addEventListener("click", () => {
         if (state.gistId) fetchGistData(state.gistId, false);
       });
+
+      el.cardFloat.addEventListener("click", toggleFloatViewWithClickFeel);
+      el.cardFloat.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFloatViewWithClickFeel();
+        }
+      });
+      el.btnBackToChart.addEventListener("click", () => applyViewMode("chart"));
 
       el.tfGroup.addEventListener("click", (e) => {
         const btn = e.target.closest(".tf-btn");
@@ -1712,7 +2164,7 @@
       });
 
       window.addEventListener("resize", () => {
-        if (!el.appWrap.classList.contains("hidden")) {
+        if (!el.appWrap.classList.contains("hidden") && state.viewMode === "chart") {
           resizeCanvas();
           drawChart();
         }
