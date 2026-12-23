@@ -2518,8 +2518,13 @@
         if (eq > peakEq) peakEq = eq;
         const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
 
+        const nowUtc = new Date();
+        const utcDay = nowUtc.getUTCDay();
+        const utcHour = nowUtc.getUTCHours();
+        const isMarketWeekend = (utcDay === 6) || (utcDay === 0 && utcHour < 21) || (utcDay === 5 && utcHour >= 22);
+
         const st = (lv.status || "LIVE").toUpperCase();
-        if (st === "WEEKEND") {
+        if (st === "WEEKEND" || isMarketWeekend) {
           el.statusPill.className = "status-pill weekend";
           el.statusText.textContent = "CUỐI TUẦN";
         } else {
