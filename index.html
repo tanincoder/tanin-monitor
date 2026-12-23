@@ -3643,7 +3643,7 @@
           const x = xAt(i);
           const y = yBotAt(data[i].load);
           const barH = Math.max(1, botTop + botH - y);
-          ctx.fillStyle = i === data.length - 1 ? "#00FF00" : "rgba(0, 255, 0, 0.76)";
+          ctx.fillStyle = i === data.length - 1 ? "#00FF00" : "rgba(0, 255, 0, 0.25)";
           ctx.fillRect(x - barW / 2, y, barW, barH);
         }
 
