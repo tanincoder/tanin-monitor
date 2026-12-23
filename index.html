@@ -3715,6 +3715,25 @@
         ctx.beginPath();
         ctx.arc(lastX, lastEqY, 3.8, 0, Math.PI * 2);
         ctx.fill();
+
+        // ===== CHẤM TRÒN CHỚP ĐỒNG BỘ TRÊN CỘT DEPOSIT LOAD CUỐI CÙNG =====
+        const loadColorHex = getLoadColor(lastPt.load).border;
+        ctx.beginPath();
+        ctx.arc(lastX, lastLoadY, ringRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = loadColorHex === "#FF5252"
+          ? "rgba(255, 82, 82, " + ringAlpha.toFixed(3) + ")"
+          : (loadColorHex === "#F59E0B"
+            ? "rgba(245, 158, 11, " + ringAlpha.toFixed(3) + ")"
+            : (loadColorHex === "#00BFFF"
+              ? "rgba(0, 191, 255, " + ringAlpha.toFixed(3) + ")"
+              : "rgba(0, 255, 0, " + ringAlpha.toFixed(3) + ")"));
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = loadColorHex;
+        ctx.beginPath();
+        ctx.arc(lastX, lastLoadY, 3.8, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
 
         // Crosshair on hover/touch
