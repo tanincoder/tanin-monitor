@@ -51,104 +51,6 @@
       z-index: 4000;
     }
 
-    /* ===== LOCK / CONNECT SCREEN ===== */
-    .lock-overlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #131D2E 0%, #0B0F17 70%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-
-    .lock-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-active);
-      border-radius: 14px;
-      padding: 26px 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-    }
-    .lock-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(0, 255, 0, 0.14));
-      border: 1px solid rgba(0, 191, 255, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .lock-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; color: #FFFFFF; }
-    .lock-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-    .lock-desc {
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-      margin-bottom: 18px;
-    }
-    .input-group { margin-bottom: 14px; }
-    .input-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-    .text-input {
-      width: 100%;
-      background: #0B0F17;
-      border: 1px solid var(--border-active);
-      border-radius: 8px;
-      padding: 11px 13px;
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .text-input:focus { border-color: var(--accent-balance); }
-    .lock-error {
-      font-size: 12px;
-      color: var(--accent-loss);
-      margin-bottom: 12px;
-      min-height: 18px;
-    }
-    .btn-connect {
-      width: 100%;
-      background: linear-gradient(90deg, #0099CC, #00BFFF);
-      color: #05111A;
-      border: none;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-    .btn-connect:hover { opacity: 0.92; }
-    .btn-connect:active { transform: scale(0.99); }
-    .lock-note {
-      margin-top: 14px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      text-align: center;
-    }
-
     /* ===== MAIN APP SHELL ===== */
     .app-wrap {
       max-width: 1680px;
@@ -172,6 +74,17 @@
       padding: 10px 14px;
     }
     .top-left { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(0, 255, 0, 0.14));
+      border: 1px solid rgba(0, 191, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .app-title {
       font-size: 15px;
       font-weight: 700;
@@ -205,23 +118,29 @@
       border: 1px solid rgba(0, 230, 118, 0.35);
       color: var(--accent-profit);
     }
-    .status-pill.weekend {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: var(--accent-warn);
-    }
-    .status-pill.error {
-      background: rgba(255, 82, 82, 0.12);
-      border-color: rgba(255, 82, 82, 0.35);
-      color: var(--accent-loss);
-    }
+    /* Nhịp chớp 2.6 giây mượt mà trên chấm LIVE */
     .pulse-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 8px currentColor;
+      position: relative;
+      animation: livePulse26 2.6s ease-in-out infinite;
     }
+    @keyframes livePulse26 {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 6px currentColor, 0 0 0 0 rgba(0, 230, 118, 0.55);
+      }
+      50% {
+        opacity: 0.65;
+        transform: scale(0.88);
+        box-shadow: 0 0 12px currentColor, 0 0 0 6px rgba(0, 230, 118, 0);
+      }
+    }
+
     .meta-chip {
       font-size: 11.5px;
       font-family: var(--font-mono);
@@ -252,7 +171,25 @@
       transition: background 0.15s, border-color 0.15s;
     }
     .icon-btn:hover { background: #233044; border-color: var(--accent-balance); }
-    .icon-btn:disabled { opacity: 0.55; cursor: wait; }
+    .bell-btn { position: relative; }
+    .bell-count-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-warn);
+      color: #0B0F17;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
 
     /* ===== KPI CARDS GRID: 6x1 (27") | 3x2 (19") | 2x3 (iPhone) ===== */
     .kpi-grid {
@@ -269,10 +206,7 @@
       overflow: hidden;
       transition: background 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease, opacity 0.2s ease;
     }
-    /* Hiệu ứng rê chuột mức 2 (êm mắt, rõ ràng, không gắt) */
-    .kpi-grid:hover .kpi-card:not(:hover) {
-      opacity: 0.85;
-    }
+    .kpi-grid:hover .kpi-card:not(:hover) { opacity: 0.86; }
     .kpi-card:hover {
       background: var(--bg-card-hover);
       transform: translateY(-2px);
@@ -284,20 +218,15 @@
     .kpi-card::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 0; right: 0; bottom: 0;
       height: 2.5px;
       background: var(--card-accent, var(--accent-balance));
       opacity: 0.9;
       transition: background 0.25s, height 0.18s ease;
     }
-    .kpi-card:hover::after {
-      height: 3px;
-      opacity: 1;
-    }
+    .kpi-card:hover::after { height: 3px; opacity: 1; }
 
-    /* Nút bấm cơ học cho thẻ Thả nổi (Floating P&L) */
+    /* Nút bấm cơ học cho 4 thẻ tương tác (Equity, Thả nổi, Lãi ròng, Max Drawdown) */
     .kpi-card.clickable-card {
       cursor: pointer;
       user-select: none;
@@ -309,7 +238,7 @@
     }
     .kpi-card.clickable-card.view-active {
       background: #172334;
-      border-color: color-mix(in srgb, var(--card-accent, #00E676) 70%, #ffffff 10%);
+      border-color: color-mix(in srgb, var(--card-accent, #00E676) 75%, #ffffff 10%);
       box-shadow:
         0 0 0 1px color-mix(in srgb, var(--card-accent, #00E676) 35%, transparent),
         0 8px 20px rgba(0, 0, 0, 0.42);
@@ -322,10 +251,10 @@
       margin-bottom: 6px;
     }
     .kpi-label-row .kpi-label { margin-bottom: 0; }
-    .float-toggle-badge {
+    .card-toggle-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       font-size: 9.5px;
       font-weight: 700;
       font-family: var(--font-mono);
@@ -338,7 +267,22 @@
       flex-shrink: 0;
       transition: background 0.18s, color 0.18s, border-color 0.18s;
     }
-    .kpi-card.view-active .float-toggle-badge {
+    .badge-tv {
+      background: rgba(0, 255, 0, 0.11);
+      border-color: rgba(0, 255, 0, 0.35);
+      color: var(--accent-equity);
+    }
+    .badge-ff {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: var(--accent-warn);
+    }
+    .badge-journal {
+      background: rgba(255, 82, 82, 0.12);
+      border-color: rgba(255, 82, 82, 0.4);
+      color: #FF8A8A;
+    }
+    .kpi-card.view-active .card-toggle-badge {
       background: rgba(0, 191, 255, 0.16);
       border-color: rgba(0, 191, 255, 0.45);
       color: var(--accent-balance);
@@ -379,7 +323,7 @@
     .val-lime { color: var(--accent-equity); }
     .val-zero { color: #FFFFFF; }
 
-    /* ===== DEPOSIT LOAD KIỂU 2 (LED + VIỀN ĐỘNG) ===== */
+    /* Deposit Load Card */
     .kpi-val-load-row {
       display: flex;
       align-items: baseline;
@@ -392,9 +336,6 @@
       font-weight: 500;
       font-family: var(--font-mono);
       color: var(--text-secondary);
-      letter-spacing: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .kpi-load-status {
       display: flex;
@@ -410,29 +351,8 @@
       background: currentColor;
       box-shadow: 0 0 7px currentColor;
     }
-    .kpi-card.load-alert-pulse {
-      border-color: rgba(255, 82, 82, 0.72);
-      animation: cardAlertPulse 1.8s ease-in-out infinite;
-    }
-    .kpi-card.load-alert-pulse .load-led {
-      animation: ledBlink 1s ease-in-out infinite;
-    }
-    @keyframes cardAlertPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.16), inset 0 0 10px rgba(255, 82, 82, 0.08);
-        border-color: rgba(255, 82, 82, 0.55);
-      }
-      50% {
-        box-shadow: 0 0 14px 1px rgba(255, 82, 82, 0.34), inset 0 0 14px rgba(255, 82, 82, 0.16);
-        border-color: rgba(255, 82, 82, 0.95);
-      }
-    }
-    @keyframes ledBlink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
 
-    /* ===== CHART & POSITIONS CONTAINER ===== */
+    /* ===== MAIN STAGE SHELL ===== */
     .chart-shell {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -455,7 +375,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 10px;
     }
     .chart-title {
       font-size: 12.5px;
@@ -489,6 +409,7 @@
       border-radius: var(--radius-sm);
       padding: 2px;
       gap: 2px;
+      flex-wrap: wrap;
     }
     .tf-btn {
       background: transparent;
@@ -509,23 +430,6 @@
       box-shadow: 0 0 10px rgba(0, 191, 255, 0.35);
     }
 
-    .canvas-stage {
-      position: relative;
-      width: 100%;
-      height: calc(100vh - 240px);
-      min-height: 410px;
-      max-height: 760px;
-      background: #080C12;
-      touch-action: pan-y;
-    }
-    canvas#quantCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
-    }
-
-    /* ===== OPEN POSITIONS VIEW (CHUẨN MT5 + TRADINGVIEW DARK) ===== */
     .btn-back-chart {
       display: inline-flex;
       align-items: center;
@@ -543,172 +447,22 @@
     .btn-back-chart:hover { background: rgba(0, 191, 255, 0.22); }
     .btn-back-chart:active { transform: scale(0.97); }
 
-    .pos-dot-buy { color: var(--accent-balance); font-weight: 700; }
-    .pos-dot-sell { color: var(--accent-loss); font-weight: 700; }
-
-    .positions-stage {
+    /* Shared Stage Height */
+    .stage-panel {
       position: relative;
       width: 100%;
-      height: calc(100vh - 240px);
-      min-height: 410px;
+      height: calc(100vh - 245px);
+      min-height: 430px;
       max-height: 760px;
       background: #080C12;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
     }
-    .pos-table-scroll {
-      flex: 1;
-      overflow: auto;
-      scrollbar-width: thin;
-      scrollbar-color: #2A3649 #080C12;
-    }
-    .pos-table-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
-    .pos-table-scroll::-webkit-scrollbar-track { background: #080C12; }
-    .pos-table-scroll::-webkit-scrollbar-thumb { background: #2A3649; border-radius: 4px; }
 
-    .pos-table {
+    canvas#quantCanvas {
+      display: block;
       width: 100%;
-      border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      white-space: nowrap;
+      height: 100%;
+      cursor: crosshair;
     }
-    .pos-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      background: #0E141F;
-      color: var(--text-secondary);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      padding: 10px 11px;
-      text-align: right;
-      border-bottom: 1px solid var(--border-active);
-    }
-    .pos-table thead th.col-left,
-    .pos-table tbody td.col-left { text-align: left; }
-    .pos-table thead th.col-center,
-    .pos-table tbody td.col-center { text-align: center; }
-
-    /* Nút Sort cho cột SYMBOL & TIME */
-    .pos-table thead th.sortable-th {
-      cursor: pointer;
-      user-select: none;
-      transition: color 0.15s, background 0.15s;
-    }
-    .pos-table thead th.sortable-th:hover {
-      color: #FFFFFF;
-      background: #151F2E;
-    }
-    .pos-table thead th.sortable-th.active-sort {
-      color: var(--accent-balance);
-    }
-    .sort-arrow {
-      display: inline-block;
-      margin-left: 5px;
-      font-size: 9.5px;
-      opacity: 0.45;
-      transition: opacity 0.15s, color 0.15s;
-    }
-    .pos-table thead th.sortable-th:hover .sort-arrow {
-      opacity: 0.85;
-    }
-    .pos-table thead th.sortable-th.active-sort .sort-arrow {
-      opacity: 1;
-      color: var(--accent-balance);
-    }
-
-    .pos-table tbody tr {
-      border-bottom: 1px solid rgba(31, 41, 55, 0.72);
-      transition: background 0.12s;
-    }
-    /* Màu đậm nhạt xen kẽ sắc nét chuẩn TradingView */
-    .pos-table tbody tr:nth-child(even) {
-      background: #111927;
-    }
-    .pos-table tbody tr:hover {
-      background: rgba(0, 191, 255, 0.13);
-    }
-    .pos-table tbody td {
-      padding: 9px 11px;
-      text-align: right;
-      color: var(--text-primary);
-    }
-    /* Ưu tiên tuyệt đối 3 màu tiền (Xanh BUY / Đỏ SELL / Trắng 0.00) trong bảng & dòng tổng kết */
-    .pos-table tbody td.val-blue,
-    .pos-sum-item strong.val-blue { color: var(--accent-balance); }
-    .pos-table tbody td.val-neg,
-    .pos-sum-item strong.val-neg  { color: var(--accent-loss); }
-    .pos-table tbody td.val-zero,
-    .pos-sum-item strong.val-zero { color: #FFFFFF; }
-
-    .pos-symbol {
-      font-weight: 700;
-      color: #FFFFFF;
-      letter-spacing: 0.3px;
-    }
-    .pos-ticket { color: var(--text-secondary); }
-    .pos-time { color: #CBD5E1; }
-    .pos-magic {
-      color: #93C5FD;
-      font-weight: 600;
-    }
-    .pos-comment {
-      color: var(--text-secondary);
-      font-size: 11.5px;
-    }
-    .type-badge {
-      display: inline-block;
-      min-width: 44px;
-      text-align: center;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-    .type-badge.buy {
-      background: rgba(0, 191, 255, 0.15);
-      border: 1px solid rgba(0, 191, 255, 0.42);
-      color: var(--accent-balance);
-    }
-    .type-badge.sell {
-      background: rgba(255, 82, 82, 0.15);
-      border: 1px solid rgba(255, 82, 82, 0.42);
-      color: var(--accent-loss);
-    }
-    .pos-empty-cell {
-      text-align: center !important;
-      padding: 46px 16px !important;
-      color: var(--text-secondary) !important;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      white-space: normal;
-      line-height: 1.6;
-    }
-    .pos-summary-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 10px 14px;
-      background: #0E141F;
-      border-top: 1px solid var(--border-active);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-    .pos-sum-group {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .pos-sum-item { color: var(--text-secondary); }
-    .pos-sum-item strong { color: #FFFFFF; margin-left: 5px; }
 
     /* Floating Tooltip */
     .chart-tooltip {
@@ -745,6 +499,572 @@
     .tt-lbl { color: #CBD5E1; }
     .tt-val { font-weight: 700; color: #FFFFFF; }
 
+    /* ===== TRADINGVIEW STAGE ===== */
+    .tv-symbol-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+    .tv-sym-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tv-sym-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.07); }
+    .tv-sym-btn.active {
+      background: var(--accent-equity);
+      color: #05111A;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.35);
+    }
+    .tv-edit-btn {
+      background: rgba(0, 191, 255, 0.1);
+      border: 1px solid rgba(0, 191, 255, 0.38);
+      color: var(--accent-balance);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tv-edit-btn:hover { background: rgba(0, 191, 255, 0.22); color: #FFFFFF; }
+    .fav-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .fav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0B0F17;
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #F1F5F9;
+    }
+    .fav-chip button {
+      background: transparent;
+      border: none;
+      color: var(--accent-loss);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .fav-chip button:hover { color: #FF8A8A; }
+    .fav-add-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .fav-input {
+      flex: 1;
+      background: #0B0F17;
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      padding: 7px 10px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .fav-input:focus { border-color: var(--accent-balance); }
+    #tvWidgetContainer { width: 100%; height: 100%; }
+
+    /* ===== SHARED TABLE STYLES (OPEN POSITIONS, FF, JOURNAL) ===== */
+    .positions-stage, .ff-stage, .journal-stage {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pos-dot-buy { color: var(--accent-balance); font-weight: 700; }
+    .pos-dot-sell { color: var(--accent-loss); font-weight: 700; }
+    .pos-table-scroll {
+      flex: 1;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #2A3649 #080C12;
+    }
+    .pos-table-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .pos-table-scroll::-webkit-scrollbar-track { background: #080C12; }
+    .pos-table-scroll::-webkit-scrollbar-thumb { background: #2A3649; border-radius: 4px; }
+
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pos-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0E141F;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 10px 11px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-active);
+    }
+    .pos-table thead th.col-left, .pos-table tbody td.col-left { text-align: left; }
+    .pos-table thead th.col-center, .pos-table tbody td.col-center { text-align: center; }
+
+    .pos-table thead th.sortable-th {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s, background 0.15s;
+    }
+    .pos-table thead th.sortable-th:hover { color: #FFFFFF; background: #151F2E; }
+    .pos-table thead th.sortable-th.active-sort { color: var(--accent-balance); }
+    .sort-arrow { display: inline-block; margin-left: 5px; font-size: 9.5px; opacity: 0.45; }
+    .pos-table thead th.sortable-th.active-sort .sort-arrow { opacity: 1; color: var(--accent-balance); }
+
+    .pos-table tbody tr {
+      border-bottom: 1px solid rgba(31, 41, 55, 0.72);
+      transition: background 0.12s;
+    }
+    .pos-table tbody tr:nth-child(even) { background: #111927; }
+    .pos-table tbody tr:hover { background: rgba(0, 191, 255, 0.13); }
+    .pos-table tbody td { padding: 9px 11px; text-align: right; color: var(--text-primary); }
+
+    .pos-table tbody td.val-blue, .pos-sum-item strong.val-blue { color: var(--accent-balance); }
+    .pos-table tbody td.val-neg, .pos-sum-item strong.val-neg  { color: var(--accent-loss); }
+    .pos-table tbody td.val-zero, .pos-sum-item strong.val-zero { color: #FFFFFF; }
+
+    .pos-symbol { font-weight: 700; color: #FFFFFF; letter-spacing: 0.3px; }
+    .pos-ticket { color: var(--text-secondary); }
+    .pos-time { color: #CBD5E1; }
+    .pos-magic { color: #93C5FD; font-weight: 600; }
+    .pos-comment { color: var(--text-secondary); font-size: 11.5px; }
+    .type-badge {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .type-badge.buy {
+      background: rgba(0, 191, 255, 0.15);
+      border: 1px solid rgba(0, 191, 255, 0.42);
+      color: var(--accent-balance);
+    }
+    .type-badge.sell {
+      background: rgba(255, 82, 82, 0.15);
+      border: 1px solid rgba(255, 82, 82, 0.42);
+      color: var(--accent-loss);
+    }
+    .pos-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #0E141F;
+      border-top: 1px solid var(--border-active);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .pos-sum-group { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .pos-sum-item { color: var(--text-secondary); }
+    .pos-sum-item strong { color: #FFFFFF; margin-left: 5px; }
+
+    /* ===== FOREX FACTORY CALENDAR VIEW ===== */
+    .ff-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .ff-filter-group {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .ff-filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .ff-filter-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.06); }
+    .ff-filter-btn.active {
+      background: rgba(255, 82, 82, 0.2);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 82, 82, 0.45);
+    }
+    .ff-time-btn.active {
+      background: rgba(0, 191, 255, 0.22);
+      color: #FFFFFF;
+      border: 1px solid rgba(0, 191, 255, 0.5);
+    }
+    .ff-currency-select {
+      background: var(--bg-base);
+      color: #FFFFFF;
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .ff-source-badge {
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 191, 255, 0.12);
+      border: 1px solid rgba(0, 191, 255, 0.35);
+      color: var(--accent-balance);
+    }
+    .ff-impact-red {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 82, 82, 0.18);
+      border: 1px solid rgba(255, 82, 82, 0.55);
+      color: #FF6B6B;
+    }
+    .ff-impact-holiday {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(241, 245, 249, 0.12);
+      border: 1px solid rgba(241, 245, 249, 0.38);
+      color: #F1F5F9;
+    }
+    .ff-ccy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #182232;
+      border: 1px solid #2A3649;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 11px;
+    }
+    .ff-row-past { opacity: 0.48; }
+    .ff-row-upcoming { background: rgba(255, 82, 82, 0.06) !important; }
+    .ff-row-upcoming td:first-child { border-left: 3px solid var(--accent-loss); }
+    .ff-event-title {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #F8FAFC;
+      white-space: normal;
+      min-width: 240px;
+    }
+
+    /* ===== TRADING JOURNAL VIEW (MAX DRAWDOWN TAB) ===== */
+    .journal-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .j-btn-primary {
+      background: rgba(0, 230, 118, 0.14);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: var(--accent-profit);
+    }
+    .j-btn-primary:hover { background: rgba(0, 230, 118, 0.25); border-color: var(--accent-profit); }
+    .j-btn-col {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent-warn);
+    }
+    .j-btn-col:hover { background: rgba(245, 158, 11, 0.25); border-color: var(--accent-warn); }
+
+    .journal-table td {
+      vertical-align: top;
+      text-align: left !important;
+      white-space: normal;
+      padding: 7px 8px;
+    }
+    .journal-table th { text-align: left !important; }
+    .j-input, .j-select, .j-textarea {
+      width: 100%;
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: #F1F5F9;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 5px 7px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .j-input.mono { font-family: var(--font-mono); font-size: 11.5px; }
+    .j-input:hover, .j-select:hover, .j-textarea:hover { border-color: rgba(148, 163, 184, 0.28); }
+    .j-input:focus, .j-select:focus, .j-textarea:focus {
+      background: #0B0F17;
+      border-color: var(--accent-balance);
+    }
+    .j-textarea { min-height: 44px; min-width: 210px; resize: vertical; line-height: 1.4; }
+    .j-select { cursor: pointer; background: #0B0F17; border-color: var(--border-subtle); }
+    .j-img-cell { display: flex; flex-direction: column; gap: 5px; min-width: 118px; }
+    .j-thumb-wrap {
+      position: relative;
+      display: inline-block;
+      width: 104px;
+      height: 58px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-active);
+      cursor: zoom-in;
+    }
+    .j-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .j-thumb-del {
+      position: absolute;
+      top: 2px; right: 2px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #FF6B6B;
+      border: none;
+      border-radius: 4px;
+      font-size: 10px;
+      padding: 1px 4px;
+      cursor: pointer;
+    }
+    .j-img-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .j-mini-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-active);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      font-size: 10.5px;
+      padding: 3px 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .j-mini-btn:hover { color: #FFFFFF; border-color: var(--accent-balance); }
+    .j-mini-btn.paste-armed {
+      background: rgba(0, 230, 118, 0.2);
+      border-color: var(--accent-profit);
+      color: var(--accent-profit);
+    }
+    .j-row-actions { display: flex; gap: 3px; align-items: center; }
+    .j-del-col-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent-loss);
+      font-size: 11px;
+      cursor: pointer;
+      margin-left: 4px;
+      opacity: 0.7;
+    }
+    .j-del-col-btn:hover { opacity: 1; }
+
+    /* ===== PRICE ALERT MODAL & TOAST ===== */
+    .alert-modal-box { max-width: 560px; max-height: 90vh; overflow-y: auto; }
+    .alert-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .alert-field { display: flex; flex-direction: column; gap: 4px; }
+    .alert-field label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+    .alert-input, .alert-select {
+      background: #0B0F17;
+      border: 1px solid var(--border-active);
+      border-radius: 6px;
+      padding: 7px 9px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .alert-input:focus, .alert-select:focus { border-color: var(--accent-warn); }
+    .alert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 12px 0;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .alert-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0B0F17;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .alert-item.alert-done { opacity: 0.62; border-color: rgba(148, 163, 184, 0.2); }
+    .alert-item-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .alert-item-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .alert-count-pill {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent-warn);
+    }
+    .alert-count-pill.done {
+      background: rgba(0, 230, 118, 0.14);
+      border-color: rgba(0, 230, 118, 0.4);
+      color: var(--accent-profit);
+    }
+    .alert-item-note { font-size: 11px; color: var(--text-secondary); }
+    .alert-item-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .tg-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(0, 191, 255, 0.06);
+      border: 1px solid rgba(0, 191, 255, 0.28);
+    }
+    .tg-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-balance);
+      margin-bottom: 6px;
+    }
+    .tg-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .tg-status {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--accent-warn);
+      margin-top: 7px;
+      min-height: 15px;
+    }
+
+    /* Alert Toast Popup */
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+    }
+    .alert-toast {
+      background: rgba(13, 19, 30, 0.97);
+      border: 1px solid var(--accent-warn);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 18px rgba(245, 158, 11, 0.28);
+      animation: toastSlideIn 0.22s ease-out;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .toast-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    .toast-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+    }
+    .toast-counter-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.65);
+      color: #FCD34D;
+      white-space: nowrap;
+    }
+    .toast-body {
+      font-size: 12px;
+      color: #E2E8F0;
+      line-height: 1.45;
+    }
+
+    /* Lightbox for Journal Images */
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 10px;
+      border: 1px solid var(--border-active);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+    }
+
     /* Footer */
     .footer-bar {
       display: flex;
@@ -757,11 +1077,7 @@
       color: var(--text-muted);
       padding: 2px 4px;
     }
-    .footer-right-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .footer-right-group { display: flex; align-items: center; gap: 10px; }
     .footer-refresh-btn {
       padding: 3px 9px;
       font-size: 11px;
@@ -776,7 +1092,7 @@
       background: var(--bg-elevated);
     }
 
-    /* Settings & Password Modals */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -789,7 +1105,7 @@
     }
     .modal-box {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--bg-card);
       border: 1px solid var(--border-active);
       border-radius: 12px;
@@ -825,34 +1141,12 @@
     }
     .modal-actions {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
       margin-top: 18px;
       padding-top: 12px;
       border-top: 1px solid var(--border-subtle);
     }
-    .btn-danger {
-      background: rgba(255, 82, 82, 0.14);
-      border: 1px solid rgba(255, 82, 82, 0.45);
-      color: var(--accent-loss);
-      padding: 7px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-danger:hover { background: rgba(255, 82, 82, 0.25); }
-    .pw-remember-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin: 10px 0 6px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .pw-remember-row input { accent-color: var(--accent-balance); width: 15px; height: 15px; cursor: pointer; }
 
     /* ===== RESPONSIVE BREAKPOINTS ===== */
     @media (max-width: 1279px) {
@@ -867,7 +1161,7 @@
       .status-pill { padding: 3px 7px; font-size: 10px; gap: 4px; flex-shrink: 0; }
       .meta-chip { padding: 3px 6px; font-size: 10px; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .icon-btn { padding: 3px 7px; font-size: 11.5px; flex-shrink: 0; }
-      .top-right .icon-btn { margin-left: auto; }
+      .top-right .bell-btn { margin-left: auto; }
       .app-title { font-size: 13.5px; }
       .app-sub { font-size: 10px; }
       .hide-mobile { display: none; }
@@ -875,7 +1169,7 @@
       .kpi-card { padding: 8px 10px 8px; border-radius: 8px; }
       .kpi-label { font-size: 9.5px; margin-bottom: 3px; }
       .kpi-label-row { margin-bottom: 3px; }
-      .float-toggle-badge { font-size: 8.5px; padding: 1px 4px; }
+      .card-toggle-badge { font-size: 8.5px; padding: 1px 4px; }
       .kpi-val { font-size: 15.5px; }
       .kpi-sub { font-size: 10px; margin-top: 3px; }
       .kpi-val-load-row { gap: 4px; }
@@ -884,57 +1178,23 @@
       .chart-toolbar { padding: 8px 10px; gap: 6px; }
       .chart-title { font-size: 11px; }
       .legend-group { font-size: 10.5px; gap: 10px; }
-      .tf-btn { padding: 4px 6px; font-size: 10.5px; }
-      .canvas-stage, .positions-stage { height: 375px; min-height: 350px; }
+      .tf-btn, .tv-sym-btn { padding: 4px 6px; font-size: 10.5px; }
+      .stage-panel { height: 420px; min-height: 360px; }
       .pos-table { font-size: 11px; }
       .pos-table thead th, .pos-table tbody td { padding: 7px 8px; }
       .pos-summary-bar { padding: 8px 10px; font-size: 11px; gap: 8px; }
       .pos-sum-group { gap: 10px; }
+      .alert-form-grid { grid-template-columns: 1fr; }
       .footer-bar { font-size: 10px; gap: 6px; }
-      .footer-right-group { gap: 6px; }
-      .footer-refresh-btn { padding: 2px 7px; font-size: 10px; }
     }
   </style>
 </head>
 <body>
   <div class="ios-safe-top"></div>
-
-  <!-- ===== MÀN HÌNH KHÓA KẾT NỐI ===== -->
-  <div id="lockOverlay" class="lock-overlay hidden">
-    <div class="lock-card">
-      <div class="lock-brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00BFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
-        </div>
-        <div>
-          <div class="lock-title">TANIN CODER MONITOR</div>
-          <div class="lock-sub">Kết nối riêng tư • Darwinex Zero Live</div>
-        </div>
-      </div>
-
-      <p class="lock-desc">
-        Dán <strong>Gist ID</strong> (hoặc nguyên đường link Secret Gist) của anh vào ô bên dưới.
-        Mã kết nối chỉ lưu cục bộ trên trình duyệt thiết bị này, không gửi đi đâu khác.
-      </p>
-
-      <div class="input-group">
-        <label class="input-label" for="inputGistId">Mã kết nối (Secret Gist ID hoặc Link)</label>
-        <input id="inputGistId" class="text-input" type="text" placeholder="Ví dụ: 3a06d45f26d4162975..." autocomplete="off" spellcheck="false" />
-      </div>
-
-      <div id="lockError" class="lock-error"></div>
-      <button id="btnConnect" class="btn-connect">KẾT NỐI &amp; MỞ ĐỒ THỊ</button>
-
-      <div class="lock-note">
-        Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, iPhone).
-      </div>
-    </div>
-  </div>
+  <div id="toastStack" class="toast-stack"></div>
 
   <!-- ===== GIAO DIỆN CHÍNH ===== -->
-  <div id="appWrap" class="app-wrap hidden">
+  <div id="appWrap" class="app-wrap">
     <header class="top-bar">
       <div class="top-left">
         <div class="brand-icon">
@@ -949,57 +1209,75 @@
       </div>
 
       <div class="top-right">
-        <div id="statusPill" class="status-pill">
+        <div id="statusPill" class="status-pill" title="Nhịp chớp 2.6 giây">
           <span class="pulse-dot"></span>
           <span id="statusText">LIVE</span>
         </div>
-        <div class="meta-chip" id="chipUpdated">--:--:--</div>
-        <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00 Vol)</div>
-        <div class="meta-chip countdown-chip" id="countdownBadge">Tự tải sau --:--</div>
-        <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
+        <div class="meta-chip" id="chipUpdated">12-23 03:30:02</div>
+        <div class="meta-chip hide-mobile" id="chipPositions">14 lệnh (100.89 Vol)</div>
+        <div class="meta-chip countdown-chip" id="countdownBadge">Tự tải sau 02:32</div>
+        <button id="btnAlerts" class="icon-btn bell-btn" title="Cảnh báo giá chạm mốc & Push về iPhone 8 Plus">
+          🔔<span id="bellCountBadge" class="bell-count-badge">1</span>
+        </button>
+        <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị">⚙</button>
       </div>
     </header>
 
-    <!-- 6 THẺ CHỈ SỐ KPI -->
+    <!-- 6 THẺ CHỈ SỐ KPI (4 NÚT BẤM TƯƠNG TÁC: EQUITY, THẢ NỔI, LÃI RÒNG, MAX DRAWDOWN) -->
     <section class="kpi-grid">
+      <!-- 1. Balance -->
       <div class="kpi-card" style="--card-accent: #00BFFF;">
         <div class="kpi-label">Balance (Vốn hiện tại)</div>
-        <div class="kpi-val val-blue" id="kpiBalance">$--</div>
-        <div class="kpi-sub" id="kpiBalanceSub">Vốn gốc: $--</div>
+        <div class="kpi-val val-blue" id="kpiBalance">$100,033.58</div>
+        <div class="kpi-sub" id="kpiBalanceSub">Vốn gốc: $100,000.00</div>
       </div>
 
-      <div class="kpi-card" style="--card-accent: #00FF00;">
-        <div class="kpi-label">Equity (Tài sản thực)</div>
-        <div class="kpi-val val-lime" id="kpiEquity">$--</div>
-        <div class="kpi-sub" id="kpiEquitySub">Đỉnh: $--</div>
+      <!-- 2. Equity -> Bấm mở TradingView -->
+      <div class="kpi-card clickable-card" id="cardEquity" style="--card-accent: #00FF00;" role="button" tabindex="0" title="Bấm để mở đồ thị giá thực TradingView">
+        <div class="kpi-label-row">
+          <div class="kpi-label">Equity (Tài sản thực)</div>
+          <span class="card-toggle-badge badge-tv" id="equityToggleBadge">📊 TradingView</span>
+        </div>
+        <div class="kpi-val val-lime" id="kpiEquity">$100,538.35</div>
+        <div class="kpi-sub" id="kpiEquitySub">Đỉnh Equity: $100,610.08</div>
       </div>
 
-      <div class="kpi-card clickable-card" id="cardFloat" style="--card-accent: #00E676;" role="button" tabindex="0" title="Bấm để xem danh sách lệnh đang mở / quay lại đồ thị">
+      <!-- 3. Floating P&L -> Bấm xem lệnh đang mở -->
+      <div class="kpi-card clickable-card" id="cardFloat" style="--card-accent: #00E676;" role="button" tabindex="0" title="Bấm để xem danh sách lệnh đang mở">
         <div class="kpi-label-row">
           <div class="kpi-label">Thả nổi (Floating P&amp;L)</div>
-          <span class="float-toggle-badge" id="floatToggleBadge">🔒 Xem lệnh</span>
+          <span class="card-toggle-badge" id="floatToggleBadge">📋 Xem lệnh</span>
         </div>
-        <div class="kpi-val" id="kpiFloat">$--</div>
-        <div class="kpi-sub" id="kpiFloatSub">0.00% • 0 lệnh mở</div>
+        <div class="kpi-val val-pos" id="kpiFloat">+$504.77</div>
+        <div class="kpi-sub" id="kpiFloatSub">+0.50% • 14 lệnh mở</div>
       </div>
 
-      <div class="kpi-card" id="cardNet" style="--card-accent: #00E676;">
-        <div class="kpi-label">Lãi ròng (Net Profit)</div>
-        <div class="kpi-val" id="kpiNet">$--</div>
-        <div class="kpi-sub" id="kpiNetSub">+0.00% từ vốn gốc</div>
+      <!-- 4. Lãi ròng -> Bấm xem lịch kinh tế Forex Factory -->
+      <div class="kpi-card clickable-card" id="cardNet" style="--card-accent: #00E676;" role="button" tabindex="0" title="Bấm để xem lịch kinh tế Forex Factory (Tin Đỏ & Nghỉ lễ)">
+        <div class="kpi-label-row">
+          <div class="kpi-label">Lãi ròng (Net Profit)</div>
+          <span class="card-toggle-badge badge-ff" id="netToggleBadge">📰 Tin FF</span>
+        </div>
+        <div class="kpi-val val-pos" id="kpiNet">+$33.58</div>
+        <div class="kpi-sub" id="kpiNetSub">+0.03% từ vốn gốc</div>
       </div>
 
-      <div class="kpi-card" style="--card-accent: #FF5252;">
-        <div class="kpi-label">Max Drawdown</div>
-        <div class="kpi-val val-neg" id="kpiDD">-0.00%</div>
-        <div class="kpi-sub" id="kpiDDSub">Equity Peak-to-Trough</div>
+      <!-- 5. Max Drawdown -> Bấm mở Nhật ký giao dịch -->
+      <div class="kpi-card clickable-card" id="cardDD" style="--card-accent: #FF5252;" role="button" tabindex="0" title="Bấm để mở Nhật ký giao dịch (Trading Journal)">
+        <div class="kpi-label-row">
+          <div class="kpi-label">Max Drawdown</div>
+          <span class="card-toggle-badge badge-journal" id="ddToggleBadge">📓 Nhật ký</span>
+        </div>
+        <div class="kpi-val val-neg" id="kpiDD">-0.12%</div>
+        <div class="kpi-sub" id="kpiDDSub">Mức an toàn cao</div>
       </div>
 
+      <!-- 6. Deposit Load -->
       <div class="kpi-card" id="cardLoad" style="--card-accent: #00FF00;">
         <div class="kpi-label">Deposit Load (Ký quỹ)</div>
         <div class="kpi-val-load-row">
-          <span class="kpi-val val-lime" id="kpiLoad">0.00%</span>
-          <span class="kpi-mg-inline" id="kpiLoadMg">(Margin $0)</span>
+          <span class="kpi-val val-lime" id="kpiLoad">3.86%</span>
+          <span class="kpi-mg-inline" id="kpiLoadMg">(Margin $3,881)</span>
         </div>
         <div class="kpi-sub kpi-load-status" id="kpiLoadSub" style="color: #00FF00;">
           <span class="load-led"></span>
@@ -1008,9 +1286,10 @@
       </div>
     </section>
 
-    <!-- KHUNG ĐỒ THỊ CHUẨN MT5 / BẢNG LỆNH ĐANG MỞ -->
+    <!-- KHUNG NỘI DUNG CHÍNH: 5 CHẾ ĐỘ (ĐỒ THỊ TK | TRADINGVIEW | XEM LỆNH | FOREX FACTORY | NHẬT KÝ) -->
     <section class="chart-shell">
-      <!-- Thanh tiêu đề 1: Đồ thị tài khoản -->
+
+      <!-- ===== TOOLBAR 1: ĐỒ THỊ TÀI KHOẢN ===== -->
       <div class="chart-toolbar" id="chartToolbar">
         <div class="chart-title-group">
           <div class="chart-title">Đồ thị tài khoản • Balance / Equity</div>
@@ -1034,20 +1313,90 @@
         </div>
       </div>
 
-      <!-- Thanh tiêu đề 2: Lệnh đang mở (ẩn mặc định) -->
+      <!-- ===== TOOLBAR 2: TRADINGVIEW LIVE CHART ===== -->
+      <div class="chart-toolbar hidden" id="tvToolbar">
+        <div class="chart-title-group">
+          <div class="chart-title">TradingView Live • Giá thị trường thực</div>
+          <div class="tv-symbol-pills" id="tvSymbolPills"></div>
+          <button id="btnEditFavSymbols" class="tv-edit-btn" title="Thêm hoặc xóa mã yêu thích">✎ Tùy chỉnh</button>
+        </div>
+        <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
+      </div>
+
+      <!-- ===== TOOLBAR 3: LỆNH ĐANG MỞ ===== -->
       <div class="chart-toolbar hidden" id="positionsToolbar">
         <div class="chart-title-group">
-          <div class="chart-title" id="posTitle">Lệnh đang mở • Open Positions (0)</div>
+          <div class="chart-title" id="posTitle">Lệnh đang mở • Open Positions (14)</div>
           <div class="legend-group">
             <span class="legend-item pos-dot-buy">● BUY</span>
             <span class="legend-item pos-dot-sell">● SELL</span>
           </div>
         </div>
-        <button id="btnBackToChart" class="btn-back-chart">◀ Quay lại Đồ thị</button>
+        <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
       </div>
 
-      <!-- Vùng 1: Đồ thị Canvas -->
-      <div class="canvas-stage" id="canvasStage">
+      <!-- ===== TOOLBAR 4: FOREX FACTORY ECONOMIC CALENDAR ===== -->
+      <div class="chart-toolbar hidden" id="ffToolbar">
+        <div class="chart-title-group">
+          <div class="chart-title">Lịch kinh tế Forex Factory • Tin Đỏ &amp; Nghỉ lễ</div>
+          <span class="ff-source-badge" id="ffSourceBadge">Đang tải...</span>
+        </div>
+        <div class="ff-controls">
+          <!-- 3 nút bấm nhanh + Dropdown thời gian đầy đủ (đồng bộ 2 chiều) -->
+          <div class="ff-filter-group" id="ffQuickTimeGroup">
+            <button class="ff-filter-btn ff-time-btn" data-range="today">Hôm nay</button>
+            <button class="ff-filter-btn ff-time-btn active" data-range="this_week">Tuần này</button>
+            <button class="ff-filter-btn ff-time-btn" data-range="next_week">Tuần sau</button>
+          </div>
+          <select id="ffRangeSelect" class="ff-currency-select" title="Chọn khoảng thời gian xem lịch">
+            <option value="yesterday">Hôm qua</option>
+            <option value="today">Hôm nay</option>
+            <option value="tomorrow">Ngày mai</option>
+            <option value="last_week">Tuần trước</option>
+            <option value="this_week" selected>Tuần này (T2–CN)</option>
+            <option value="next_week">Tuần sau (T2–CN)</option>
+            <option value="last_month">Tháng trước</option>
+            <option value="this_month">Tháng này</option>
+            <option value="next_month">Tháng sau</option>
+          </select>
+
+          <div class="ff-filter-group" id="ffImpactGroup">
+            <button class="ff-filter-btn active" data-impact="ALL">Đỏ + Nghỉ lễ</button>
+            <button class="ff-filter-btn" data-impact="High">🔴 Tin Đỏ</button>
+            <button class="ff-filter-btn" data-impact="Holiday">⚪ Nghỉ lễ</button>
+          </div>
+          <select id="ffCurrencySelect" class="ff-currency-select" title="Lọc theo đồng tiền">
+            <option value="ALL">Tiền tệ: ALL</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+            <option value="AUD">AUD</option>
+            <option value="CAD">CAD</option>
+            <option value="CHF">CHF</option>
+            <option value="NZD">NZD</option>
+          </select>
+          <button id="btnRefreshFF" class="icon-btn" title="Tải lại lịch kinh tế">↻</button>
+          <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
+        </div>
+      </div>
+
+      <!-- ===== TOOLBAR 5: NHẬT KÝ GIAO DỊCH (TRADING JOURNAL) ===== -->
+      <div class="chart-toolbar hidden" id="journalToolbar">
+        <div class="chart-title-group">
+          <div class="chart-title">Nhật ký giao dịch • Trading Journal</div>
+          <span class="ff-source-badge" id="journalSaveBadge" style="color:#00E676;border-color:rgba(0,230,118,0.4);">● Tự động lưu</span>
+        </div>
+        <div class="journal-controls">
+          <button id="btnJournalAddRow" class="icon-btn j-btn-primary" title="Thêm 1 dòng mới vào đầu bảng">+ Thêm dòng</button>
+          <button id="btnJournalAddCol" class="icon-btn j-btn-col" title="Chèn thêm cột tùy chỉnh mới">+ Chèn cột</button>
+          <button id="btnJournalExport" class="icon-btn" title="Xuất nhật ký ra file CSV">⬇ Xuất CSV</button>
+          <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
+        </div>
+      </div>
+
+      <!-- ===== VÙNG 1: ĐỒ THỊ CANVAS ===== -->
+      <div class="stage-panel" id="canvasStage">
         <canvas id="quantCanvas"></canvas>
         <div class="chart-tooltip" id="chartTooltip">
           <div class="tt-time" id="ttTime">--</div>
@@ -1058,8 +1407,13 @@
         </div>
       </div>
 
-      <!-- Vùng 2: Bảng Open Positions chuẩn MT5 + cột MAGIC + Sort SYMBOL/TIME -->
-      <div class="positions-stage hidden" id="positionsStage">
+      <!-- ===== VÙNG 2: TRADINGVIEW EMBEDDED ===== -->
+      <div class="stage-panel hidden" id="tvStage">
+        <div id="tvWidgetContainer"></div>
+      </div>
+
+      <!-- ===== VÙNG 3: BẢNG OPEN POSITIONS ===== -->
+      <div class="stage-panel positions-stage hidden" id="positionsStage">
         <div class="pos-table-scroll">
           <table class="pos-table">
             <thead>
@@ -1089,266 +1443,523 @@
         </div>
         <div class="pos-summary-bar">
           <div class="pos-sum-group">
-            <span class="pos-sum-item">Tổng lệnh:<strong id="posSumCount">0</strong></span>
-            <span class="pos-sum-item">Tổng Volume:<strong id="posSumVol">0.00</strong></span>
+            <span class="pos-sum-item">Tổng lệnh:<strong id="posSumCount">14</strong></span>
+            <span class="pos-sum-item">Tổng Volume:<strong id="posSumVol">100.89</strong></span>
           </div>
           <div class="pos-sum-group">
             <span class="pos-sum-item">Commission:<strong id="posSumComm">0.00</strong></span>
             <span class="pos-sum-item">Swap:<strong id="posSumSwap">0.00</strong></span>
-            <span class="pos-sum-item">Floating P&amp;L:<strong id="posSumProfit">0.00</strong></span>
+            <span class="pos-sum-item">Floating P&amp;L:<strong id="posSumProfit">+504.77</strong></span>
           </div>
         </div>
       </div>
+
+      <!-- ===== VÙNG 4: LỊCH KINH TẾ FOREX FACTORY ===== -->
+      <div class="stage-panel ff-stage hidden" id="ffStage">
+        <div class="pos-table-scroll">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th class="col-left">Thứ • Ngày/Tháng/Năm (GMT+7)</th>
+                <th class="col-center">Tiền tệ</th>
+                <th class="col-center">Mức độ</th>
+                <th class="col-left">Sự kiện kinh tế</th>
+                <th>Dự báo (Forecast)</th>
+                <th>Kỳ trước (Previous)</th>
+              </tr>
+            </thead>
+            <tbody id="ffTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pos-summary-bar">
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Khoảng thời gian:<strong id="ffRangeLabel" style="color:#00BFFF;">Tuần này (T2–CN)</strong></span>
+            <span class="pos-sum-item">Bộ lọc chuẩn:<strong style="color:#FF6B6B;">Chỉ Tin Đỏ (High) &amp; Nghỉ lễ</strong></span>
+          </div>
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Hiển thị:<strong id="ffCountBadge">0 sự kiện</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== VÙNG 5: NHẬT KÝ GIAO DỊCH (TRADING JOURNAL) ===== -->
+      <div class="stage-panel journal-stage hidden" id="journalStage">
+        <div class="pos-table-scroll">
+          <table class="pos-table journal-table">
+            <thead id="journalTableHead"></thead>
+            <tbody id="journalTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pos-summary-bar">
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Tổng nhật ký:<strong id="journalCountBadge">0 dòng</strong></span>
+            <span class="pos-sum-item" style="font-family:var(--font-sans);">Mẹo: Bấm <strong>📋 Dán ảnh</strong> ở dòng bất kỳ rồi nhấn <strong>Ctrl+V</strong> để dán ảnh chụp chart.</span>
+          </div>
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Lưu trữ:<strong style="color:#00E676;">LocalStorage (Tự lưu tức thì)</strong></span>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <footer class="footer-bar">
-      <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
+      <div id="footerLeft">TANIN CODER MONITOR • Darwinex Zero Live Dashboard</div>
       <div class="footer-right-group">
-        <div id="footerRight">0 điểm dữ liệu</div>
-        <button id="btnRefresh" class="icon-btn footer-refresh-btn" title="Tải dữ liệu mới nhất">↻ Tải lại</button>
+        <div id="footerRight">186 / 186 điểm dữ liệu</div>
+        <button id="btnRefresh" class="icon-btn footer-refresh-btn" title="Làm mới dữ liệu">↻ Tải lại</button>
       </div>
     </footer>
   </div>
 
-  <!-- ===== HỘP THOẠI MẬT KHẨU XEM LỆNH ===== -->
-  <div id="posPwModal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width: 380px;">
-      <div class="modal-head">
-        <h3>🔒 Xác thực Xem lệnh đang mở</h3>
-        <button id="btnClosePwModal" class="icon-btn">✕</button>
-      </div>
-      <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:14px; line-height:1.5;">
-        Danh sách lệnh đang mở được bảo vệ riêng tư. Nhập mật khẩu (6–50 ký tự) để mở khóa.
-      </p>
-      <div class="input-group" style="margin-bottom:8px;">
-        <input id="inputPosPw" class="text-input" type="password" minlength="6" maxlength="50" placeholder="Nhập mật khẩu..." autocomplete="off" />
-      </div>
-      <label class="pw-remember-row">
-        <input type="checkbox" id="chkRememberPw" checked />
-        <span>Ghi nhớ trên thiết bị này (không hỏi lại)</span>
-      </label>
-      <div id="posPwError" class="lock-error" style="margin-bottom:10px;"></div>
-      <button id="btnUnlockPos" class="btn-connect">MỞ KHÓA XEM LỆNH</button>
-    </div>
-  </div>
-
-  <!-- ===== HỘP THOẠI CÀI ĐẶT ===== -->
+  <!-- ===== HỘP THOẠI CÀI ĐẶT HIỂN THỊ (MẶC ĐỊNH THEO THÔNG SỐ CỦA ANH TIẾN) ===== -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>⚙ Cài đặt hiển thị &amp; kết nối</h3>
+        <h3>⚙ Cài đặt hiển thị đồ thị</h3>
         <button id="btnCloseModal" class="icon-btn">✕</button>
       </div>
 
       <div class="setting-row">
-        <span>Độ đậm vùng loang Balance (<strong id="lblAreaOp">48%</strong>)</span>
-        <input id="rngAreaOp" type="range" min="10" max="80" step="2" value="48" />
+        <span>Độ đậm vùng loang Balance (<strong id="lblAreaOp">40%</strong>)</span>
+        <input id="rngAreaOp" type="range" min="10" max="80" step="2" value="40" />
       </div>
 
       <div class="setting-row">
-        <span>Độ mờ lưới TradingView (<strong id="lblGridOp">7%</strong>)</span>
-        <input id="rngGridOp" type="range" min="0" max="20" step="1" value="7" />
+        <span>Độ mờ lưới TradingView (<strong id="lblGridOp">10%</strong>)</span>
+        <input id="rngGridOp" type="range" min="0" max="20" step="1" value="10" />
       </div>
 
       <div class="setting-row">
-        <span>Độ dày nét vẽ (<strong id="lblLineW">2.0px</strong>)</span>
-        <input id="rngLineW" type="range" min="1.0" max="3.0" step="0.2" value="2.0" />
+        <span>Độ dày nét vẽ (<strong id="lblLineW">1.8px</strong>)</span>
+        <input id="rngLineW" type="range" min="1.0" max="3.0" step="0.2" value="1.8" />
+      </div>
+
+      <div class="setting-row">
+        <span>Khoảng cách lề phải / Chart Shift (<strong id="lblRightShift">10 thanh</strong>)</span>
+        <input id="rngRightShift" type="range" min="0" max="30" step="1" value="10" />
       </div>
 
       <div class="setting-row">
         <span>Hiệu ứng phát sáng đường kẻ</span>
         <select id="selGlow">
           <option value="on">Bật (Nổi bật)</option>
-          <option value="off">Tắt (Sắc nét thuần)</option>
+          <option value="off" selected>Tắt (Sắc nét thuần)</option>
         </select>
       </div>
 
       <div class="setting-row">
-        <span>Tự động tải lại dữ liệu</span>
-        <select id="selRefresh">
-          <option value="300">Mỗi 5 phút (Khuyên dùng)</option>
-          <option value="120">Mỗi 2 phút</option>
-          <option value="600">Mỗi 10 phút</option>
-          <option value="0">Chỉ tải thủ công</option>
-        </select>
-      </div>
-
-      <div class="setting-row">
-        <span>Tải file CSV về máy</span>
+        <span>Tải file CSV mẫu về máy</span>
         <button id="btnExportCsv" class="icon-btn">⬇ Xuất history.csv</button>
       </div>
 
-      <div class="setting-row">
-        <span>Bảo mật mục Xem lệnh</span>
-        <button id="btnRelockPos" class="icon-btn">🔒 Khóa lại mục Xem lệnh</button>
-      </div>
-
-      <div class="modal-actions">
-        <button id="btnDisconnect" class="btn-danger">Đổi Gist ID / Khóa lại</button>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button id="btnResetSettings" class="icon-btn" style="color:var(--text-secondary);">↺ Mặc định chuẩn</button>
         <button id="btnSaveSettings" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Lưu &amp; Đóng</button>
       </div>
     </div>
   </div>
 
+  <!-- ===== HỘP THOẠI TÙY CHỈNH MÃ YÊU THÍCH TRADINGVIEW ===== -->
+  <div id="favModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>✎ Tùy chỉnh mã yêu thích TradingView</h3>
+        <button id="btnCloseFavModal" class="icon-btn">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);line-height:1.45;margin-bottom:10px;">
+        Nhập mã TradingView (ví dụ: <strong>OANDA:GBPAUD</strong>, <strong>BINANCE:BTCUSDT</strong>, <strong>TVC:US30</strong>, <strong>NASDAQ:NVDA</strong> hoặc chỉ cần gõ <strong>BTCUSD</strong>).
+      </p>
+      <div class="fav-add-row">
+        <input id="inputNewSymbol" class="fav-input" type="text" placeholder="Ví dụ: OANDA:GBPAUD hoặc BTCUSD" autocomplete="off" />
+        <button id="btnAddSymbol" class="icon-btn" style="border-color:#00FF00;color:#00FF00;">+ Thêm</button>
+      </div>
+      <div id="favChipList" class="fav-chip-list"></div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button id="btnResetFavSymbols" class="icon-btn" style="color:var(--text-secondary);">↺ Mặc định</button>
+        <button id="btnDoneFavModal" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HỘP THOẠI CẢNH BÁO GIÁ (PRICE ALERTS & IPHONE 8 PLUS PUSH) ===== -->
+  <div id="alertsModal" class="modal-backdrop hidden">
+    <div class="modal-box alert-modal-box">
+      <div class="modal-head">
+        <h3>🔔 Cảnh báo giá (Price Alerts &amp; iPhone Push)</h3>
+        <button id="btnCloseAlertsModal" class="icon-btn">✕</button>
+      </div>
+
+      <div class="alert-form-grid">
+        <div class="alert-field">
+          <label for="inpAlertSymbol">Mã tài sản (Symbol)</label>
+          <input id="inpAlertSymbol" class="alert-input" type="text" value="XAUUSD" placeholder="VD: XAUUSD" />
+        </div>
+        <div class="alert-field">
+          <label for="selAlertCond">Điều kiện chạm mốc</label>
+          <select id="selAlertCond" class="alert-select">
+            <option value="gte">≥ Tăng vượt lên</option>
+            <option value="lte">≤ Giảm xuống dưới</option>
+          </select>
+        </div>
+        <div class="alert-field">
+          <label for="inpAlertPrice">Mức giá mục tiêu</label>
+          <input id="inpAlertPrice" class="alert-input" type="number" step="any" placeholder="VD: 3300" />
+        </div>
+        <div class="alert-field">
+          <label for="selAlertSound">Âm thanh cảnh báo</label>
+          <select id="selAlertSound" class="alert-select">
+            <option value="beep3">Còi cảnh báo (Beep x3)</option>
+            <option value="dingdong">Chuông ngân (Ding-Dong)</option>
+            <option value="radar">Tín hiệu Radar</option>
+          </select>
+        </div>
+        <div class="alert-field">
+          <label for="inpAlertMaxCount">Số lần cảnh báo (VD: 5)</label>
+          <input id="inpAlertMaxCount" class="alert-input" type="number" min="1" max="99" step="1" value="5" />
+        </div>
+        <div class="alert-field">
+          <label for="inpAlertNote">Ghi chú cảnh báo</label>
+          <input id="inpAlertNote" class="alert-input" type="text" placeholder="VD: Vàng chạm mốc cản lớn 3300" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="btnTestSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
+        <button id="btnAddAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-warn);color:var(--accent-warn);background:rgba(245,158,11,0.12);">+ Thêm cảnh báo</button>
+      </div>
+
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:0.5px;color:var(--text-secondary);text-transform:uppercase;">
+        Danh sách cảnh báo đang theo dõi
+      </div>
+      <div id="alertList" class="alert-list"></div>
+
+      <div class="tg-box">
+        <div class="tg-box-head">
+          <span>📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot)</span>
+        </div>
+        <p class="tg-desc">
+          Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token &amp; Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.
+        </p>
+        <div class="alert-form-grid" style="margin-bottom:8px;">
+          <div class="alert-field">
+            <label for="inpTgToken">Telegram Bot Token</label>
+            <input id="inpTgToken" class="alert-input" type="text" placeholder="123456:ABC-DEF..." />
+          </div>
+          <div class="alert-field">
+            <label for="inpTgChatId">Telegram Chat ID</label>
+            <input id="inpTgChatId" class="alert-input" type="text" placeholder="VD: 987654321" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnSaveTg" class="icon-btn j-btn-primary">💾 Lưu cấu hình</button>
+          <button id="btnTestTg" class="icon-btn" style="border-color:var(--accent-balance);color:var(--accent-balance);">🚀 Test gửi Telegram</button>
+        </div>
+        <div id="tgStatus" class="tg-status"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnDoneAlertsModal" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LIGHTBOX PHÓNG TO ẢNH NHẬT KÝ ===== -->
+  <div id="imgLightbox" class="modal-backdrop hidden">
+    <img id="imgLightboxTarget" class="lightbox-img" src="" alt="Chart preview" />
+  </div>
+
+  <input id="journalFileInput" type="file" accept="image/*" class="hidden" />
+
   <script>
     (function () {
       "use strict";
 
-      const STORAGE_GIST_KEY   = "tanin_quant_gist_id_v1";
-      const STORAGE_PREFS_KEY  = "tanin_quant_prefs_v11";
-      const STORAGE_POS_UNLOCK = "tanin_pos_unlocked_v2";
+      const STORAGE_TV_FAVS  = "tanin_tv_favorites_v1";
+      const STORAGE_PREFS    = "tanin_chart_prefs_v2";
+      const STORAGE_JOURNAL  = "tanin_trading_journal_v1";
+      const STORAGE_ALERTS   = "tanin_price_alerts_v2";
+      const STORAGE_TG       = "tanin_telegram_cfg_v1";
 
-      // ===== MẬT KHẨU XEM LỆNH (TỰ ĐỘNG NHẬN DIỆN) =====
-      // Anh chỉ cần sửa trực tiếp mật khẩu (6-50 ký tự) trong dấu ngoặc kép bên dưới.
-      // Hỗ trợ cả mật khẩu thường lẫn mã băm SHA-256 (64 ký tự) tự động.
-      const POS_PASSWORD = "3b55d19250cd49b085ed314ad467cae565e3f68849dc839ee386599fdb65fcf8";
+      const DEFAULT_TV_FAVS = [
+        { label: "XAUUSD", symbol: "OANDA:XAUUSD" },
+        { label: "XAGUSD", symbol: "OANDA:XAGUSD" },
+        { label: "EURUSD", symbol: "OANDA:EURUSD" },
+        { label: "GBPUSD", symbol: "OANDA:GBPUSD" },
+        { label: "USDJPY", symbol: "OANDA:USDJPY" },
+        { label: "EURJPY", symbol: "OANDA:EURJPY" },
+        { label: "SPX500", symbol: "OANDA:SPX500USD" },
+        { label: "NAS100", symbol: "OANDA:NAS100USD" },
+        { label: "DE40",   symbol: "OANDA:DE30EUR" }
+      ];
+
+      // Mặc định chính xác theo ảnh cài đặt của anh Tiến
+      const DEFAULT_PREFS = {
+        areaOpacity: 40,
+        gridOpacity: 10,
+        lineWidth: 1.8,
+        rightShiftBars: 10,
+        glow: false
+      };
 
       const COLORS = {
-        balance: "#00BFFF", // DeepSkyBlue
-        equity:  "#00FF00", // Lime
-        text:    "#FFFFFF"  // Pure White for chart axes & labels
+        balance: "#00BFFF",
+        equity:  "#00FF00",
+        text:    "#FFFFFF"
       };
 
-      let prefs = {
-        areaOpacity: 48,
-        gridOpacity: 7,
-        lineWidth: 2.0,
-        glow: true,
-        autoRefreshSec: 300
-      };
+      const prefs = Object.assign({}, DEFAULT_PREFS);
 
-      let state = {
-        gistId: "",
-        rawCsv: "",
+      const state = {
         allPoints: [],
         viewPoints: [],
-        live: null,
+        positions: [],
+        ffEvents: [],
+        ffRangeFilter: "this_week",
+        ffImpactFilter: "ALL",
+        ffCurrencyFilter: "ALL",
+        ffLoaded: false,
+        tvFavorites: DEFAULT_TV_FAVS.slice(),
+        tvSymbol: "OANDA:XAUUSD",
+        tvInitialized: false,
         timeframe: "ALL",
-        viewMode: "chart",   // "chart" | "positions"
-        posUnlocked: false,
-        posSortCol: "time",  // "time" | "symbol"
-        posSortDir: "asc",   // "asc" (Cũ->Mới / A->Z) | "desc" (Mới->Cũ / Z->A)
+        viewMode: "chart",   // "chart" | "tradingview" | "positions" | "forexfactory" | "journal"
+        posSortCol: "time",
+        posSortDir: "asc",
         isSwitching: false,
         hoverIdx: -1,
-        tickTimer: null,
-        lastSyncMs: 0,
-        nextSyncMs: 0,
-        isFetching: false,
-        layout: null
+        layout: null,
+        countdownSec: 152,
+        pulseStartMs: performance.now(),
+        journal: { customCols: [], rows: [] },
+        pasteTargetRowId: null,
+        uploadTargetRowId: null,
+        alerts: [],
+        tgConfig: { token: "", chatId: "" }
       };
 
-      // DOM refs
+      // DOM References
       const el = {
-        lockOverlay:  document.getElementById("lockOverlay"),
-        appWrap:      document.getElementById("appWrap"),
-        inputGistId:  document.getElementById("inputGistId"),
-        lockError:    document.getElementById("lockError"),
-        btnConnect:   document.getElementById("btnConnect"),
-        subHeader:    document.getElementById("subHeader"),
-        statusPill:   document.getElementById("statusPill"),
-        statusText:   document.getElementById("statusText"),
-        chipUpdated:  document.getElementById("chipUpdated"),
-        chipPositions:document.getElementById("chipPositions"),
-        btnRefresh:   document.getElementById("btnRefresh"),
-        btnSettings:  document.getElementById("btnSettings"),
-        kpiBalance:   document.getElementById("kpiBalance"),
-        kpiBalanceSub:document.getElementById("kpiBalanceSub"),
-        kpiEquity:    document.getElementById("kpiEquity"),
-        kpiEquitySub: document.getElementById("kpiEquitySub"),
-        cardFloat:    document.getElementById("cardFloat"),
-        floatToggleBadge: document.getElementById("floatToggleBadge"),
-        kpiFloat:     document.getElementById("kpiFloat"),
-        kpiFloatSub:  document.getElementById("kpiFloatSub"),
-        cardNet:      document.getElementById("cardNet"),
-        kpiNet:       document.getElementById("kpiNet"),
-        kpiNetSub:    document.getElementById("kpiNetSub"),
-        kpiDD:        document.getElementById("kpiDD"),
-        kpiDDSub:     document.getElementById("kpiDDSub"),
-        cardLoad:     document.getElementById("cardLoad"),
-        kpiLoad:      document.getElementById("kpiLoad"),
-        kpiLoadMg:    document.getElementById("kpiLoadMg"),
-        kpiLoadSub:   document.getElementById("kpiLoadSub"),
-        kpiLoadStatusText: document.getElementById("kpiLoadStatusText"),
-        chartToolbar: document.getElementById("chartToolbar"),
+        toastStack:     document.getElementById("toastStack"),
+        countdownBadge: document.getElementById("countdownBadge"),
+        btnRefresh:     document.getElementById("btnRefresh"),
+        btnAlerts:      document.getElementById("btnAlerts"),
+        bellCountBadge: document.getElementById("bellCountBadge"),
+        btnSettings:    document.getElementById("btnSettings"),
+
+        cardEquity:        document.getElementById("cardEquity"),
+        equityToggleBadge: document.getElementById("equityToggleBadge"),
+        cardFloat:         document.getElementById("cardFloat"),
+        floatToggleBadge:  document.getElementById("floatToggleBadge"),
+        cardNet:           document.getElementById("cardNet"),
+        netToggleBadge:    document.getElementById("netToggleBadge"),
+        cardDD:            document.getElementById("cardDD"),
+        ddToggleBadge:     document.getElementById("ddToggleBadge"),
+
+        chartToolbar:     document.getElementById("chartToolbar"),
+        tvToolbar:        document.getElementById("tvToolbar"),
         positionsToolbar: document.getElementById("positionsToolbar"),
-        posTitle:     document.getElementById("posTitle"),
-        btnBackToChart: document.getElementById("btnBackToChart"),
+        ffToolbar:        document.getElementById("ffToolbar"),
+        journalToolbar:   document.getElementById("journalToolbar"),
+
+        canvasStage:    document.getElementById("canvasStage"),
+        tvStage:        document.getElementById("tvStage"),
+        positionsStage: document.getElementById("positionsStage"),
+        ffStage:        document.getElementById("ffStage"),
+        journalStage:   document.getElementById("journalStage"),
+
+        tfGroup:            document.getElementById("tfGroup"),
+        tvSymbolPills:      document.getElementById("tvSymbolPills"),
+        btnEditFavSymbols:  document.getElementById("btnEditFavSymbols"),
+        favModal:           document.getElementById("favModal"),
+        btnCloseFavModal:   document.getElementById("btnCloseFavModal"),
+        btnDoneFavModal:    document.getElementById("btnDoneFavModal"),
+        inputNewSymbol:     document.getElementById("inputNewSymbol"),
+        btnAddSymbol:       document.getElementById("btnAddSymbol"),
+        favChipList:        document.getElementById("favChipList"),
+        btnResetFavSymbols: document.getElementById("btnResetFavSymbols"),
+
+        canvas:  document.getElementById("quantCanvas"),
+        tooltip: document.getElementById("chartTooltip"),
+        ttTime:  document.getElementById("ttTime"),
+        ttBal:   document.getElementById("ttBal"),
+        ttEq:    document.getElementById("ttEq"),
+        ttFlt:   document.getElementById("ttFlt"),
+        ttLoad:  document.getElementById("ttLoad"),
+
         thSortSymbol: document.getElementById("thSortSymbol"),
         arrowSymbol:  document.getElementById("arrowSymbol"),
         thSortTime:   document.getElementById("thSortTime"),
         arrowTime:    document.getElementById("arrowTime"),
-        tfGroup:      document.getElementById("tfGroup"),
-        canvasStage:  document.getElementById("canvasStage"),
-        positionsStage: document.getElementById("positionsStage"),
         posTableBody: document.getElementById("posTableBody"),
         posSumCount:  document.getElementById("posSumCount"),
         posSumVol:    document.getElementById("posSumVol"),
         posSumComm:   document.getElementById("posSumComm"),
         posSumSwap:   document.getElementById("posSumSwap"),
         posSumProfit: document.getElementById("posSumProfit"),
-        canvas:       document.getElementById("quantCanvas"),
-        tooltip:      document.getElementById("chartTooltip"),
-        ttTime:       document.getElementById("ttTime"),
-        ttBal:        document.getElementById("ttBal"),
-        ttEq:         document.getElementById("ttEq"),
-        ttFlt:        document.getElementById("ttFlt"),
-        ttLoad:       document.getElementById("ttLoad"),
-        footerLeft:   document.getElementById("footerLeft"),
-        countdownBadge:document.getElementById("countdownBadge"),
-        footerRight:  document.getElementById("footerRight"),
-        posPwModal:   document.getElementById("posPwModal"),
-        btnClosePwModal: document.getElementById("btnClosePwModal"),
-        inputPosPw:   document.getElementById("inputPosPw"),
-        chkRememberPw:document.getElementById("chkRememberPw"),
-        posPwError:   document.getElementById("posPwError"),
-        btnUnlockPos: document.getElementById("btnUnlockPos"),
-        settingsModal:document.getElementById("settingsModal"),
-        btnCloseModal:document.getElementById("btnCloseModal"),
-        rngAreaOp:    document.getElementById("rngAreaOp"),
-        lblAreaOp:    document.getElementById("lblAreaOp"),
-        rngGridOp:    document.getElementById("rngGridOp"),
-        lblGridOp:    document.getElementById("lblGridOp"),
-        rngLineW:     document.getElementById("rngLineW"),
-        lblLineW:     document.getElementById("lblLineW"),
-        selGlow:      document.getElementById("selGlow"),
-        selRefresh:   document.getElementById("selRefresh"),
-        btnExportCsv: document.getElementById("btnExportCsv"),
-        btnRelockPos: document.getElementById("btnRelockPos"),
-        btnDisconnect:document.getElementById("btnDisconnect"),
-        btnSaveSettings:document.getElementById("btnSaveSettings")
+
+        ffSourceBadge:    document.getElementById("ffSourceBadge"),
+        ffQuickTimeGroup: document.getElementById("ffQuickTimeGroup"),
+        ffRangeSelect:    document.getElementById("ffRangeSelect"),
+        ffRangeLabel:     document.getElementById("ffRangeLabel"),
+        ffImpactGroup:    document.getElementById("ffImpactGroup"),
+        ffCurrencySelect: document.getElementById("ffCurrencySelect"),
+        btnRefreshFF:     document.getElementById("btnRefreshFF"),
+        ffTableBody:      document.getElementById("ffTableBody"),
+        ffCountBadge:     document.getElementById("ffCountBadge"),
+
+        btnJournalAddRow:  document.getElementById("btnJournalAddRow"),
+        btnJournalAddCol:  document.getElementById("btnJournalAddCol"),
+        btnJournalExport:  document.getElementById("btnJournalExport"),
+        journalTableHead:  document.getElementById("journalTableHead"),
+        journalTableBody:  document.getElementById("journalTableBody"),
+        journalCountBadge: document.getElementById("journalCountBadge"),
+        journalSaveBadge:  document.getElementById("journalSaveBadge"),
+        journalFileInput:  document.getElementById("journalFileInput"),
+        imgLightbox:       document.getElementById("imgLightbox"),
+        imgLightboxTarget: document.getElementById("imgLightboxTarget"),
+
+        alertsModal:         document.getElementById("alertsModal"),
+        btnCloseAlertsModal: document.getElementById("btnCloseAlertsModal"),
+        btnDoneAlertsModal:  document.getElementById("btnDoneAlertsModal"),
+        inpAlertSymbol:      document.getElementById("inpAlertSymbol"),
+        selAlertCond:        document.getElementById("selAlertCond"),
+        inpAlertPrice:       document.getElementById("inpAlertPrice"),
+        selAlertSound:       document.getElementById("selAlertSound"),
+        inpAlertMaxCount:    document.getElementById("inpAlertMaxCount"),
+        inpAlertNote:        document.getElementById("inpAlertNote"),
+        btnTestSound:        document.getElementById("btnTestSound"),
+        btnAddAlert:         document.getElementById("btnAddAlert"),
+        alertList:           document.getElementById("alertList"),
+        inpTgToken:          document.getElementById("inpTgToken"),
+        inpTgChatId:         document.getElementById("inpTgChatId"),
+        btnSaveTg:           document.getElementById("btnSaveTg"),
+        btnTestTg:           document.getElementById("btnTestTg"),
+        tgStatus:            document.getElementById("tgStatus"),
+
+        footerRight:      document.getElementById("footerRight"),
+        settingsModal:    document.getElementById("settingsModal"),
+        btnCloseModal:    document.getElementById("btnCloseModal"),
+        btnResetSettings: document.getElementById("btnResetSettings"),
+        rngAreaOp:        document.getElementById("rngAreaOp"),
+        lblAreaOp:        document.getElementById("lblAreaOp"),
+        rngGridOp:        document.getElementById("rngGridOp"),
+        lblGridOp:        document.getElementById("lblGridOp"),
+        rngLineW:         document.getElementById("rngLineW"),
+        lblLineW:         document.getElementById("lblLineW"),
+        rngRightShift:    document.getElementById("rngRightShift"),
+        lblRightShift:    document.getElementById("lblRightShift"),
+        selGlow:          document.getElementById("selGlow"),
+        btnExportCsv:     document.getElementById("btnExportCsv"),
+        btnSaveSettings:  document.getElementById("btnSaveSettings")
       };
 
       const ctx = el.canvas.getContext("2d");
 
-      // ===== UTILITIES =====
-      async function sha256Hex(str) {
-        const buf = new TextEncoder().encode(str);
-        const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-        return Array.from(new Uint8Array(hashBuf))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
+      // ===== 0. PERSIST CHART PREFERENCES (DEFAULT: 40%, 10%, 1.8px, 10 bars, glow OFF) =====
+      function syncPrefsUI() {
+        el.rngAreaOp.value = String(prefs.areaOpacity);
+        el.lblAreaOp.textContent = prefs.areaOpacity + "%";
+        el.rngGridOp.value = String(prefs.gridOpacity);
+        el.lblGridOp.textContent = prefs.gridOpacity + "%";
+        el.rngLineW.value = String(prefs.lineWidth);
+        el.lblLineW.textContent = Number(prefs.lineWidth).toFixed(1) + "px";
+        el.rngRightShift.value = String(prefs.rightShiftBars);
+        el.lblRightShift.textContent = prefs.rightShiftBars + " thanh";
+        el.selGlow.value = prefs.glow ? "on" : "off";
       }
 
-      async function getPasswordToken() {
-        const isSha256 = /^[a-f0-9]{64}$/i.test(POS_PASSWORD);
-        return isSha256 ? POS_PASSWORD.toLowerCase() : await sha256Hex(POS_PASSWORD);
+      function loadPrefs() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_PREFS) || "null");
+          if (saved && typeof saved === "object") {
+            if (isFinite(saved.areaOpacity)) prefs.areaOpacity = Number(saved.areaOpacity);
+            if (isFinite(saved.gridOpacity)) prefs.gridOpacity = Number(saved.gridOpacity);
+            if (isFinite(saved.lineWidth))   prefs.lineWidth   = Number(saved.lineWidth);
+            if (isFinite(saved.rightShiftBars)) prefs.rightShiftBars = Number(saved.rightShiftBars);
+            if (typeof saved.glow === "boolean") prefs.glow = saved.glow;
+          }
+        } catch (e) {}
+        syncPrefsUI();
       }
 
-      function extractGistId(raw) {
-        const s = (raw || "").trim();
-        if (!s) return "";
-        const urlMatch = s.match(/([a-fA-F0-9]{20,64})(?:\/?#.*)?$/);
-        if (urlMatch) return urlMatch[1];
-        return s.replace(/[^a-fA-F0-9]/g, "");
+      function savePrefs() {
+        try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs)); } catch (e) {}
       }
 
-      function parseMT5Time(str) {
-        if (!str) return null;
-        const clean = str.trim().replace(/\./g, "-");
-        const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-        if (!m) return null;
-        return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+      // ===== 1. GENERATE REALISTIC DEMO DATA MATCHING SCREENSHOT =====
+      function buildDemoHistory() {
+        const pts = [];
+        const start = new Date(2026, 11, 18, 0, 0, 0).getTime();
+        const totalPts = 186;
+        const stepMs = 30 * 60 * 1000;
+
+        let bal = 100000.00;
+        let eq  = 100220.00;
+
+        for (let i = 0; i < totalPts; i++) {
+          const ts = start + i * stepMs;
+          const d = new Date(ts);
+          const pad = (n) => (n < 10 ? "0" + n : "" + n);
+          const rawTime = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+
+          if (i < 20) bal = 100000.00;
+          else if (i < 28) bal = 99965.00;
+          else if (i < 42) bal = 99850.00;
+          else if (i < 82) bal = 99918.00;
+          else if (i < 94) bal = 99968.00;
+          else if (i < 152) bal = 99945.00;
+          else if (i < 164) bal = 100062.00;
+          else bal = 100033.58;
+
+          const prog = i / (totalPts - 1);
+          const wave = Math.sin(i * 0.28) * 26 + Math.cos(i * 0.13) * 18 + Math.sin(i * 0.65) * 10;
+          if (prog < 0.35) {
+            eq = 100235 + wave * 0.8;
+          } else if (prog < 0.78) {
+            const sub = (prog - 0.35) / 0.43;
+            eq = 100240 + sub * 360 + wave;
+          } else {
+            const sub = (prog - 0.78) / 0.22;
+            eq = 100600 - sub * 62 + wave * 0.55;
+          }
+
+          let load = 3.2 + Math.sin(i * 0.11) * 1.3 + Math.cos(i * 0.23) * 0.5;
+          if (i < 24) load = 4.6 + Math.sin(i * 0.2) * 0.6;
+          load = Math.max(1.8, Math.min(5.6, load));
+
+          if (i === totalPts - 1) {
+            bal = 100033.58;
+            eq = 100538.35;
+            load = 3.86;
+          }
+
+          pts.push({ rawTime, date: d, ts, balance: Number(bal.toFixed(2)), equity: Number(eq.toFixed(2)), load: Number(load.toFixed(2)) });
+        }
+        return pts;
       }
+
+      function buildDemoPositions() {
+        return [
+          { symbol: "XAUUSD", ticket: 88241012, time: "2026.12.18 09:15", type: "BUY",  volume: 1.50, price_open: 2638.40, sl: 2610.00, tp: 2690.00, price_current: 2651.20, commission: -7.50, swap: -12.40, profit: 192.00, magic: 202601, comment: "Tanin_Gold_H1" },
+          { symbol: "EURUSD", ticket: 88241188, time: "2026.12.18 14:30", type: "BUY",  volume: 10.00, price_open: 1.04820, sl: 1.04200, tp: 1.05800, price_current: 1.04915, commission: -35.00, swap: -14.20, profit: 95.00, magic: 202602, comment: "Grid_EU_M30" },
+          { symbol: "GBPUSD", ticket: 88241405, time: "2026.12.19 08:00", type: "SELL", volume: 8.50, price_open: 1.26450, sl: 1.27100, tp: 1.25500, price_current: 1.26340, commission: -29.75, swap: 8.10, profit: 93.50, magic: 202603, comment: "Swing_GU" },
+          { symbol: "USDJPY", ticket: 88241621, time: "2026.12.19 15:45", type: "BUY",  volume: 9.20, price_open: 154.120, sl: 153.200, tp: 155.800, price_current: 154.290, commission: -32.20, swap: 15.60, profit: 101.40, magic: 202604, comment: "Carry_UJ" },
+          { symbol: "EURJPY", ticket: 88242009, time: "2026.12.20 03:10", type: "BUY",  volume: 7.40, price_open: 161.650, sl: 160.800, tp: 163.000, price_current: 161.810, commission: -25.90, swap: 6.40, profit: 76.80, magic: 202604, comment: "Cross_EJ" },
+          { symbol: "AUDUSD", ticket: 88242214, time: "2026.12.20 11:20", type: "SELL", volume: 12.00, price_open: 0.63120, sl: 0.63600, tp: 0.62400, price_current: 0.63185, commission: -42.00, swap: -4.80, profit: -78.00, magic: 202605, comment: "MeanRev_AU" },
+          { symbol: "USDCAD", ticket: 88242590, time: "2026.12.21 09:05", type: "BUY",  volume: 8.00, price_open: 1.43150, sl: 1.42500, tp: 1.44200, price_current: 1.43260, commission: -28.00, swap: 5.20, profit: 61.45, magic: 202606, comment: "Trend_UC" },
+          { symbol: "USDCHF", ticket: 88242831, time: "2026.12.21 16:00", type: "SELL", volume: 6.80, price_open: 0.89640, sl: 0.90100, tp: 0.88900, price_current: 0.89580, commission: -23.80, swap: -8.90, profit: 45.50, magic: 202606, comment: "Hedge_UCHF" },
+          { symbol: "XAUUSD", ticket: 88243110, time: "2026.12.22 02:30", type: "BUY",  volume: 1.20, price_open: 2644.10, sl: 2620.00, tp: 2685.00, price_current: 2651.20, commission: -6.00, swap: -4.20, profit: 85.20, magic: 202601, comment: "Tanin_Gold_Add" },
+          { symbol: "NZDUSD", ticket: 88243442, time: "2026.12.22 08:40", type: "SELL", volume: 9.50, price_open: 0.56810, sl: 0.57300, tp: 0.56100, price_current: 0.56850, commission: -33.25, swap: -2.10, profit: -38.00, magic: 202605, comment: "MeanRev_NU" },
+          { symbol: "EURGBP", ticket: 88243715, time: "2026.12.22 14:15", type: "BUY",  volume: 7.00, price_open: 0.82910, sl: 0.82500, tp: 0.83500, price_current: 0.82945, commission: -24.50, swap: -3.40, profit: 30.90, magic: 202607, comment: "Range_EG" },
+          { symbol: "GBPJPY", ticket: 88244022, time: "2026.12.22 19:00", type: "BUY",  volume: 5.20, price_open: 194.850, sl: 193.500, tp: 196.800, price_current: 195.110, commission: -18.20, swap: 7.80, profit: 87.60, magic: 202604, comment: "Momentum_GJ" },
+          { symbol: "EURUSD", ticket: 88244290, time: "2026.12.23 01:10", type: "SELL", volume: 8.59, price_open: 1.04900, sl: 1.05350, tp: 1.04300, price_current: 1.04915, commission: -30.07, swap: 0.00, profit: -12.88, magic: 202602, comment: "Scalp_EU_M15" },
+          { symbol: "XAGUSD", ticket: 88244501, time: "2026.12.23 02:45", type: "BUY",  volume: 6.00, price_open: 29.820, sl: 29.300, tp: 30.600, price_current: 29.960, commission: -21.00, swap: 0.00, profit: 42.00, magic: 202601, comment: "Silver_Sync" }
+        ];
+      }
+
+      // ===== 2. UTILITIES =====
+      function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
       function fmtMoney(v, showSign) {
         if (!isFinite(v)) return "$--";
@@ -1358,302 +1969,843 @@
         return (v < 0 ? "-$" : "$") + formatted;
       }
 
-      // Định dạng riêng cho cột tiền trong bảng Open Positions (bỏ $, dương +, âm -, 0 không dấu)
       function fmtPosMoney(v) {
         const num = Number(v);
         if (!isFinite(num)) return "0.00";
         const rounded = Math.abs(num) < 0.005 ? 0 : num;
-        const formatted = Math.abs(rounded).toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
+        const formatted = Math.abs(rounded).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         if (rounded > 0) return "+" + formatted;
         if (rounded < 0) return "-" + formatted;
         return "0.00";
       }
 
-      // 3 màu cho cột tiền: Dương -> Xanh BUY (#00BFFF), Âm -> Đỏ SELL (#FF5252), 0 -> Trắng (#FFFFFF)
       function posMoneyClass(v) {
         const num = Number(v);
         if (!isFinite(num) || Math.abs(num) < 0.005) return "val-zero";
         return num > 0 ? "val-blue" : "val-neg";
       }
 
-      function fmtMoneyInt(v) {
-        if (!isFinite(v)) return "$0";
-        return "$" + Math.round(Math.abs(v)).toLocaleString("en-US");
-      }
-
       function fmtMoneyAxis(v) {
         if (!isFinite(v)) return "";
-        if (Math.abs(v) >= 1000) return "$" + Math.round(v).toLocaleString("en-US");
-        return "$" + v.toFixed(0);
+        return "$" + Math.round(v).toLocaleString("en-US");
       }
 
-      function fmtPrice(v, digits) {
+      function fmtPrice(v) {
         const num = Number(v);
         if (!isFinite(num) || num === 0) return "0.00000";
-        if (isFinite(digits) && digits >= 0 && digits <= 8) return num.toFixed(digits);
         if (Math.abs(num) >= 1000) return num.toFixed(2);
         if (Math.abs(num) >= 20) return num.toFixed(3);
         return num.toFixed(5);
       }
 
+      function fmtDateAxis(d, shortSpan) {
+        if (shortSpan) {
+          return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+        }
+        return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
+      }
+
+      function fmtNowJournalVN() {
+        const d = new Date();
+        const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+        return days[d.getDay()] + ", " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
       function escapeHtml(str) {
         return String(str == null ? "" : str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
-      function fmtDateAxis(d, shortSpan) {
-        const pad = (n) => (n < 10 ? "0" + n : "" + n);
-        if (shortSpan) {
-          return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      function computeNiceScale(rawMin, rawMax, targetTicks) {
+        let range = rawMax - rawMin;
+        if (range <= 0) range = 100;
+        const roughStep = range / Math.max(2, targetTicks);
+        const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+        const norm = roughStep / mag;
+
+        let niceNorm;
+        if (norm <= 1.0) niceNorm = 1;
+        else if (norm <= 2.0) niceNorm = 2;
+        else if (norm <= 2.5) niceNorm = 2.5;
+        else if (norm <= 5.0) niceNorm = 5;
+        else niceNorm = 10;
+
+        const step = niceNorm * mag;
+        const niceMin = Math.floor(rawMin / step) * step;
+        const niceMax = Math.ceil(rawMax / step) * step;
+
+        const ticks = [];
+        for (let v = niceMin; v <= niceMax + step * 0.001; v += step) {
+          ticks.push(Math.round(v * 1000) / 1000);
         }
-        return d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
+        return { min: niceMin, max: niceMax, step, ticks };
       }
 
-      function loadPrefs() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY) || "null");
-          if (saved) prefs = Object.assign(prefs, saved);
-        } catch (e) {}
-        el.rngAreaOp.value = prefs.areaOpacity;
-        el.lblAreaOp.textContent = prefs.areaOpacity + "%";
-        el.rngGridOp.value = prefs.gridOpacity;
-        el.lblGridOp.textContent = prefs.gridOpacity + "%";
-        el.rngLineW.value = prefs.lineWidth;
-        el.lblLineW.textContent = Number(prefs.lineWidth).toFixed(1) + "px";
-        el.selGlow.value = prefs.glow ? "on" : "off";
-        el.selRefresh.value = String(prefs.autoRefreshSec);
-      }
+      // ===== 3. SWITCH VIEW CONTROLLER (MUTUALLY EXCLUSIVE 5 VIEWS) =====
+      function updateCardBadges() {
+        const mode = state.viewMode;
+        el.cardEquity.classList.toggle("view-active", mode === "tradingview");
+        el.cardFloat.classList.toggle("view-active",  mode === "positions");
+        el.cardNet.classList.toggle("view-active",    mode === "forexfactory");
+        el.cardDD.classList.toggle("view-active",     mode === "journal");
 
-      function savePrefs() {
-        try { localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
-      }
-
-      function parseCsv(csvText) {
-        const rows = (csvText || "").split(/\r?\n/);
-        const pts = [];
-        for (let i = 0; i < rows.length; i++) {
-          const line = rows[i].trim();
-          if (!line || line.toLowerCase().startsWith("timestamp")) continue;
-          const cols = line.split(",");
-          if (cols.length < 4) continue;
-          const d = parseMT5Time(cols[0]);
-          const bal = parseFloat(cols[1]);
-          const eq  = parseFloat(cols[2]);
-          const ld  = parseFloat(cols[3]);
-          if (!d || isNaN(bal) || isNaN(eq)) continue;
-          pts.push({
-            rawTime: cols[0].trim(),
-            date: d,
-            ts: d.getTime(),
-            balance: bal,
-            equity: eq,
-            load: isNaN(ld) ? 0 : ld
-          });
-        }
-        pts.sort((a, b) => a.ts - b.ts);
-        return pts;
-      }
-
-      // ===== SWITCH VIEW (CHART <-> OPEN POSITIONS) =====
-      function updateFloatBadge() {
-        if (state.viewMode === "positions") {
-          el.floatToggleBadge.textContent = "📈 Xem đồ thị";
-        } else {
-          el.floatToggleBadge.textContent = state.posUnlocked ? "📋 Xem lệnh" : "🔒 Xem lệnh";
-        }
+        el.equityToggleBadge.textContent = mode === "tradingview"  ? "📈 Đồ thị TK" : "📊 TradingView";
+        el.floatToggleBadge.textContent  = mode === "positions"    ? "📈 Đồ thị TK" : "📋 Xem lệnh";
+        el.netToggleBadge.textContent    = mode === "forexfactory" ? "📈 Đồ thị TK" : "📰 Tin FF";
+        el.ddToggleBadge.textContent     = mode === "journal"      ? "📈 Đồ thị TK" : "📓 Nhật ký";
       }
 
       function applyViewMode(mode) {
         state.viewMode = mode;
-        const isPos = mode === "positions";
 
-        el.chartToolbar.classList.toggle("hidden", isPos);
-        el.canvasStage.classList.toggle("hidden", isPos);
-        el.positionsToolbar.classList.toggle("hidden", !isPos);
-        el.positionsStage.classList.toggle("hidden", !isPos);
+        el.chartToolbar.classList.toggle("hidden", mode !== "chart");
+        el.canvasStage.classList.toggle("hidden", mode !== "chart");
 
-        el.cardFloat.classList.toggle("view-active", isPos);
-        updateFloatBadge();
+        el.tvToolbar.classList.toggle("hidden", mode !== "tradingview");
+        el.tvStage.classList.toggle("hidden", mode !== "tradingview");
 
-        if (isPos) {
-          renderPositionsTable();
-        } else {
+        el.positionsToolbar.classList.toggle("hidden", mode !== "positions");
+        el.positionsStage.classList.toggle("hidden", mode !== "positions");
+
+        el.ffToolbar.classList.toggle("hidden", mode !== "forexfactory");
+        el.ffStage.classList.toggle("hidden", mode !== "forexfactory");
+
+        el.journalToolbar.classList.toggle("hidden", mode !== "journal");
+        el.journalStage.classList.toggle("hidden", mode !== "journal");
+
+        updateCardBadges();
+
+        if (mode === "chart") {
           requestAnimationFrame(() => { resizeCanvas(); drawChart(); });
+        } else if (mode === "tradingview") {
+          if (!state.tvInitialized) initOrUpdateTradingView(state.tvSymbol);
+        } else if (mode === "positions") {
+          renderPositionsTable();
+        } else if (mode === "forexfactory") {
+          if (!state.ffLoaded) loadForexFactoryCalendar();
+          else renderForexFactoryTable();
+        } else if (mode === "journal") {
+          renderJournalTable();
         }
       }
 
-      function openPasswordPrompt() {
-        el.posPwError.textContent = "";
-        el.inputPosPw.value = "";
-        el.posPwModal.classList.remove("hidden");
-        setTimeout(() => el.inputPosPw.focus(), 60);
-      }
-
-      function toggleFloatViewWithClickFeel() {
+      function toggleCardView(cardEl, targetMode) {
         if (state.isSwitching) return;
         state.isSwitching = true;
-        el.cardFloat.classList.add("is-pressing");
+        cardEl.classList.add("is-pressing");
 
-        setTimeout(() => {
-          el.cardFloat.classList.remove("is-pressing");
-        }, 140);
-
+        setTimeout(() => cardEl.classList.remove("is-pressing"), 130);
         setTimeout(() => {
           state.isSwitching = false;
-          if (state.viewMode === "positions") {
-            applyViewMode("chart");
-          } else {
-            if (state.posUnlocked) {
-              applyViewMode("positions");
-            } else {
-              openPasswordPrompt();
-            }
-          }
-        }, 250);
+          applyViewMode(state.viewMode === targetMode ? "chart" : targetMode);
+        }, 210);
       }
 
-      // ===== SORT CONTROLS FOR OPEN POSITIONS =====
+      // ===== 4. TRADINGVIEW WIDGET EMBED =====
+      function loadTvFavorites() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_TV_FAVS) || "null");
+          if (Array.isArray(saved) && saved.length > 0) state.tvFavorites = saved;
+        } catch (e) {}
+        renderTvSymbolPills();
+      }
+
+      function saveTvFavorites() {
+        try { localStorage.setItem(STORAGE_TV_FAVS, JSON.stringify(state.tvFavorites)); } catch (e) {}
+      }
+
+      function renderTvSymbolPills() {
+        el.tvSymbolPills.innerHTML = state.tvFavorites.map((item) => {
+          const active = item.symbol === state.tvSymbol ? " active" : "";
+          return '<button class="tv-sym-btn' + active + '" data-symbol="' + escapeHtml(item.symbol) + '">' + escapeHtml(item.label) + "</button>";
+        }).join("");
+      }
+
+      function renderFavModalChips() {
+        el.favChipList.innerHTML = state.tvFavorites.map((item, idx) => (
+          '<span class="fav-chip">' +
+            '<span>' + escapeHtml(item.label) + '</span>' +
+            '<button type="button" data-idx="' + idx + '" title="Xóa mã này">✕</button>' +
+          '</span>'
+        )).join("");
+      }
+
+      function initOrUpdateTradingView(symbol) {
+        state.tvSymbol = symbol;
+        renderTvSymbolPills();
+        const container = document.getElementById("tvWidgetContainer");
+        container.innerHTML = "";
+
+        const widgetHost = document.createElement("div");
+        widgetHost.className = "tradingview-widget-container";
+        widgetHost.style.width = "100%";
+        widgetHost.style.height = "100%";
+
+        const chartDiv = document.createElement("div");
+        chartDiv.className = "tradingview-widget-container__widget";
+        chartDiv.style.width = "100%";
+        chartDiv.style.height = "100%";
+        widgetHost.appendChild(chartDiv);
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+        script.async = true;
+        script.textContent = JSON.stringify({
+          autosize: true,
+          symbol: symbol,
+          interval: "30",
+          timezone: "Asia/Ho_Chi_Minh",
+          theme: "dark",
+          style: "1",
+          locale: "vi_VN",
+          backgroundColor: "#080C12",
+          gridColor: "rgba(255, 255, 255, 0.05)",
+          allow_symbol_change: true,
+          hide_top_toolbar: false,
+          hide_side_toolbar: false,
+          withdateranges: true,
+          save_image: false,
+          calendar: false,
+          support_host: "https://www.tradingview.com"
+        });
+
+        widgetHost.appendChild(script);
+        container.appendChild(widgetHost);
+        state.tvInitialized = true;
+      }
+
+      // ===== 5. FOREX FACTORY ECONOMIC CALENDAR (4-DIGIT YEAR + COMBINED QUICK & DROPDOWN TIME FILTER) =====
+      const CURATED_FF_EVENTS = [
+        // Tháng trước (11/2026)
+        { date: "2026-11-06T20:30:00+07:00", country: "USD", impact: "High",    title: "Non-Farm Employment Change (NFP)", forecast: "185K", previous: "192K" },
+        { date: "2026-11-12T20:30:00+07:00", country: "USD", impact: "High",    title: "CPI m/m & Core CPI", forecast: "0.2%", previous: "0.3%" },
+        { date: "2026-11-26T00:00:00+07:00", country: "USD", impact: "Holiday", title: "Bank Holiday (Thanksgiving Day)", forecast: "", previous: "" },
+        // Tuần trước (14/12 - 20/12/2026)
+        { date: "2026-12-16T20:30:00+07:00", country: "USD", impact: "High",    title: "Core Retail Sales m/m", forecast: "0.4%", previous: "0.1%" },
+        { date: "2026-12-17T02:00:00+07:00", country: "USD", impact: "High",    title: "FOMC Rate Decision & Statement", forecast: "4.25%", previous: "4.50%" },
+        { date: "2026-12-17T19:00:00+07:00", country: "GBP", impact: "High",    title: "BOE Official Bank Rate", forecast: "4.50%", previous: "4.75%" },
+        { date: "2026-12-18T10:00:00+07:00", country: "JPY", impact: "High",    title: "BOJ Policy Rate & Outlook", forecast: "0.50%", previous: "0.25%" },
+        // Tuần này (21/12 - 27/12/2026)
+        { date: "2026-12-21T16:30:00+07:00", country: "GBP", impact: "High",    title: "Final GDP q/q", forecast: "0.1%", previous: "0.1%" },
+        { date: "2026-12-22T20:30:00+07:00", country: "USD", impact: "High",    title: "Final GDP q/q", forecast: "2.8%", previous: "2.8%" },
+        { date: "2026-12-23T19:30:00+07:00", country: "USD", impact: "High",    title: "Core Durable Goods Orders m/m", forecast: "0.3%", previous: "0.1%" },
+        { date: "2026-12-23T20:30:00+07:00", country: "CAD", impact: "High",    title: "GDP m/m", forecast: "0.2%", previous: "0.1%" },
+        { date: "2026-12-23T22:00:00+07:00", country: "USD", impact: "High",    title: "CB Consumer Confidence", forecast: "113.0", previous: "111.7" },
+        { date: "2026-12-24T00:00:00+07:00", country: "EUR", impact: "Holiday", title: "German Bank Holiday (Christmas Eve)", forecast: "", previous: "" },
+        { date: "2026-12-24T00:00:00+07:00", country: "CHF", impact: "Holiday", title: "Swiss Bank Holiday", forecast: "", previous: "" },
+        { date: "2026-12-24T20:30:00+07:00", country: "USD", impact: "High",    title: "Unemployment Claims", forecast: "223K", previous: "220K" },
+        { date: "2026-12-25T00:00:00+07:00", country: "USD", impact: "Holiday", title: "Bank Holiday (Christmas Day)", forecast: "", previous: "" },
+        { date: "2026-12-25T00:00:00+07:00", country: "EUR", impact: "Holiday", title: "Bank Holiday (Christmas Day)", forecast: "", previous: "" },
+        { date: "2026-12-25T00:00:00+07:00", country: "GBP", impact: "Holiday", title: "Bank Holiday (Christmas Day)", forecast: "", previous: "" },
+        { date: "2026-12-25T00:00:00+07:00", country: "AUD", impact: "Holiday", title: "Bank Holiday (Christmas Day)", forecast: "", previous: "" },
+        { date: "2026-12-26T00:00:00+07:00", country: "GBP", impact: "Holiday", title: "Bank Holiday (Boxing Day)", forecast: "", previous: "" },
+        { date: "2026-12-26T00:00:00+07:00", country: "CAD", impact: "Holiday", title: "Bank Holiday (Boxing Day)", forecast: "", previous: "" },
+        // Tuần sau (28/12/2026 - 03/01/2027)
+        { date: "2026-12-30T22:00:00+07:00", country: "USD", impact: "High",    title: "Pending Home Sales m/m", forecast: "0.8%", previous: "2.0%" },
+        { date: "2026-12-31T00:00:00+07:00", country: "JPY", impact: "Holiday", title: "Bank Holiday (New Year's Eve)", forecast: "", previous: "" },
+        { date: "2026-12-31T00:00:00+07:00", country: "EUR", impact: "Holiday", title: "German Bank Holiday", forecast: "", previous: "" },
+        { date: "2027-01-01T00:00:00+07:00", country: "USD", impact: "Holiday", title: "Bank Holiday (New Year's Day)", forecast: "", previous: "" },
+        { date: "2027-01-01T00:00:00+07:00", country: "EUR", impact: "Holiday", title: "Bank Holiday (New Year's Day)", forecast: "", previous: "" },
+        { date: "2027-01-01T00:00:00+07:00", country: "GBP", impact: "Holiday", title: "Bank Holiday (New Year's Day)", forecast: "", previous: "" },
+        // Tháng sau (01/2027)
+        { date: "2027-01-04T22:00:00+07:00", country: "USD", impact: "High",    title: "ISM Manufacturing PMI", forecast: "48.8", previous: "48.4" },
+        { date: "2027-01-08T20:30:00+07:00", country: "USD", impact: "High",    title: "Non-Farm Employment Change (NFP)", forecast: "190K", previous: "227K" },
+        { date: "2027-01-13T20:30:00+07:00", country: "USD", impact: "High",    title: "CPI y/y & Core CPI m/m", forecast: "2.7%", previous: "2.7%" }
+      ];
+
+      function getFFDateBounds(rangeKey) {
+        const now = new Date();
+        const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+        const endOfDay   = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+        const getMonday  = (d) => {
+          const day = d.getDay();
+          const diff = (day === 0 ? -6 : 1 - day);
+          return new Date(d.getFullYear(), d.getMonth(), d.getDate() + diff, 0, 0, 0, 0);
+        };
+
+        const todayStart = startOfDay(now);
+        const monThis = getMonday(now);
+
+        if (rangeKey === "yesterday") {
+          const d = new Date(todayStart); d.setDate(d.getDate() - 1);
+          return { start: startOfDay(d), end: endOfDay(d), label: "Hôm qua (" + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + ")" };
+        }
+        if (rangeKey === "today") {
+          return { start: todayStart, end: endOfDay(now), label: "Hôm nay (" + pad2(now.getDate()) + "/" + pad2(now.getMonth() + 1) + "/" + now.getFullYear() + ")" };
+        }
+        if (rangeKey === "tomorrow") {
+          const d = new Date(todayStart); d.setDate(d.getDate() + 1);
+          return { start: startOfDay(d), end: endOfDay(d), label: "Ngày mai (" + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + ")" };
+        }
+        if (rangeKey === "last_week") {
+          const s = new Date(monThis); s.setDate(s.getDate() - 7);
+          const e = new Date(s); e.setDate(e.getDate() + 6);
+          return { start: startOfDay(s), end: endOfDay(e), label: "Tuần trước (T2–CN)" };
+        }
+        if (rangeKey === "next_week") {
+          const s = new Date(monThis); s.setDate(s.getDate() + 7);
+          const e = new Date(s); e.setDate(e.getDate() + 6);
+          return { start: startOfDay(s), end: endOfDay(e), label: "Tuần sau (T2–CN)" };
+        }
+        if (rangeKey === "last_month") {
+          const s = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+          const e = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+          return { start: s, end: e, label: "Tháng trước (" + pad2(s.getMonth() + 1) + "/" + s.getFullYear() + ")" };
+        }
+        if (rangeKey === "this_month") {
+          const s = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+          const e = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+          return { start: s, end: e, label: "Tháng này (" + pad2(s.getMonth() + 1) + "/" + s.getFullYear() + ")" };
+        }
+        if (rangeKey === "next_month") {
+          const s = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+          const e = new Date(now.getFullYear(), now.getMonth() + 2, 0, 23, 59, 59, 999);
+          return { start: s, end: e, label: "Tháng sau (" + pad2(s.getMonth() + 1) + "/" + s.getFullYear() + ")" };
+        }
+        // Default: this_week (T2 - CN)
+        const sunThis = new Date(monThis); sunThis.setDate(sunThis.getDate() + 6);
+        return { start: monThis, end: endOfDay(sunThis), label: "Tuần này (T2–CN)" };
+      }
+
+      async function fetchJsonWithProxy(targetUrl) {
+        const endpoints = [
+          targetUrl,
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl),
+          "https://corsproxy.io/?" + encodeURIComponent(targetUrl)
+        ];
+        for (let i = 0; i < endpoints.length; i++) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 5000);
+            const resp = await fetch(endpoints[i], { signal: ctrl.signal, cache: "no-store" });
+            clearTimeout(tid);
+            if (resp.ok) {
+              const json = await resp.json();
+              if (Array.isArray(json) && json.length > 0) return json;
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      async function loadForexFactoryCalendar() {
+        el.ffSourceBadge.textContent = "Đang tải Forex Factory...";
+        el.ffTableBody.innerHTML =
+          '<tr><td colspan="6" style="text-align:center;padding:38px;color:#94A3B8;font-family:var(--font-sans);">Đang kết nối dữ liệu Forex Factory...</td></tr>';
+
+        const [thisWeek, nextWeek] = await Promise.all([
+          fetchJsonWithProxy("https://nfs.faireconomy.media/ff_calendar_thisweek.json"),
+          fetchJsonWithProxy("https://nfs.faireconomy.media/ff_calendar_nextweek.json")
+        ]);
+
+        const liveCombined = [];
+        if (thisWeek) liveCombined.push(...thisWeek);
+        if (nextWeek) liveCombined.push(...nextWeek);
+
+        if (liveCombined.length > 0) {
+          const liveFiltered = liveCombined.filter((ev) => {
+            const imp = String(ev.impact || "").toLowerCase();
+            return imp === "high" || imp === "holiday";
+          });
+          // Gộp thêm dữ liệu lịch sử/tháng mẫu nếu ngoài phạm vi API 2 tuần của FF
+          const existingKeys = new Set(liveFiltered.map((e) => (e.date || "") + "|" + (e.country || "") + "|" + (e.title || "")));
+          CURATED_FF_EVENTS.forEach((ev) => {
+            const k = ev.date + "|" + ev.country + "|" + ev.title;
+            if (!existingKeys.has(k)) liveFiltered.push(ev);
+          });
+          liveFiltered.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+          state.ffEvents = liveFiltered;
+          el.ffSourceBadge.textContent = "● Live Forex Factory API";
+          el.ffSourceBadge.style.color = "#00E676";
+          el.ffSourceBadge.style.borderColor = "rgba(0, 230, 118, 0.45)";
+        } else {
+          state.ffEvents = CURATED_FF_EVENTS.slice();
+          el.ffSourceBadge.textContent = "● Lịch chuẩn (GMT+7)";
+          el.ffSourceBadge.style.color = "#00BFFF";
+        }
+        state.ffLoaded = true;
+        renderForexFactoryTable();
+      }
+
+      // Định dạng chuẩn 4 số năm: T4 23/12/2026 • 19:30 hoặc T5 24/12/2026 • Cả ngày
+      function fmtFFDateVN(isoStr, isHoliday) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr || "--");
+        const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+        const datePart = days[d.getDay()] + " " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
+        if (isHoliday) return datePart + " • Cả ngày";
+        return datePart + " • " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function syncFFRangeUI(rangeKey) {
+        state.ffRangeFilter = rangeKey;
+        el.ffRangeSelect.value = rangeKey;
+        el.ffQuickTimeGroup.querySelectorAll(".ff-time-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.range === rangeKey);
+        });
+        renderForexFactoryTable();
+      }
+
+      function renderForexFactoryTable() {
+        const nowMs = Date.now();
+        const bounds = getFFDateBounds(state.ffRangeFilter);
+        el.ffRangeLabel.textContent = bounds.label;
+
+        const filtered = state.ffEvents.filter((ev) => {
+          const imp = String(ev.impact || "");
+          const ccy = String(ev.country || "").toUpperCase();
+          if (state.ffImpactFilter !== "ALL" && imp.toLowerCase() !== state.ffImpactFilter.toLowerCase()) return false;
+          if (state.ffCurrencyFilter !== "ALL" && ccy !== state.ffCurrencyFilter) return false;
+          const evMs = new Date(ev.date).getTime();
+          if (isFinite(evMs)) {
+            if (evMs < bounds.start.getTime() || evMs > bounds.end.getTime()) return false;
+          }
+          return true;
+        });
+
+        el.ffCountBadge.textContent = filtered.length + " sự kiện";
+
+        if (!filtered.length) {
+          el.ffTableBody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center;padding:40px;color:#94A3B8;font-family:var(--font-sans);">Không có sự kiện Tin Đỏ hoặc Nghỉ lễ nào trong khoảng <strong>' + escapeHtml(bounds.label) + '</strong>.</td></tr>';
+          return;
+        }
+
+        const rows = filtered.map((ev) => {
+          const imp = String(ev.impact || "").toLowerCase();
+          const isHoliday = imp === "holiday";
+          const evMs = new Date(ev.date).getTime();
+          const isPast = isFinite(evMs) && !isHoliday && evMs < nowMs;
+          const isUpcoming = isFinite(evMs) && !isPast && (evMs - nowMs) < 36 * 3600 * 1000;
+
+          const rowClass = isPast ? "ff-row-past" : (isUpcoming ? "ff-row-upcoming" : "");
+          const impactBadge = isHoliday
+            ? '<span class="ff-impact-holiday">⚪ NGHỈ LỄ</span>'
+            : '<span class="ff-impact-red">🔴 TIN ĐỎ</span>';
+
+          return (
+            '<tr class="' + rowClass + '">' +
+              '<td class="col-left pos-time">' + escapeHtml(fmtFFDateVN(ev.date, isHoliday)) + '</td>' +
+              '<td class="col-center"><span class="ff-ccy-badge">' + escapeHtml((ev.country || "--").toUpperCase()) + '</span></td>' +
+              '<td class="col-center">' + impactBadge + '</td>' +
+              '<td class="col-left ff-event-title">' + escapeHtml(ev.title || "--") + '</td>' +
+              '<td style="color:#00BFFF;font-weight:700;">' + escapeHtml(ev.forecast || "--") + '</td>' +
+              '<td style="color:#CBD5E1;">' + escapeHtml(ev.previous || "--") + '</td>' +
+            '</tr>'
+          );
+        });
+
+        el.ffTableBody.innerHTML = rows.join("");
+      }
+
+      // ===== 6. TRADING JOURNAL (TAB MAX DRAWDOWN) =====
+      function buildDefaultJournal() {
+        return {
+          customCols: [],
+          rows: [
+            {
+              id: "j_" + Date.now() + "_1",
+              time: "T4, 23/12/2026 09:15",
+              symbol: "XAUUSD • S10",
+              side: "BUY",
+              result: "+$192.00 (+1.9R)",
+              discipline: "Tuân thủ 100%",
+              note: "EA vào lệnh đúng nhịp pullback M30. Giữ kỷ luật không can thiệp tay, đợi chốt theo hệ thống.",
+              image: "",
+              custom: {}
+            },
+            {
+              id: "j_" + Date.now() + "_2",
+              time: "T3, 22/12/2026 20:30",
+              symbol: "EURUSD • S04",
+              side: "NOTE",
+              result: "0.00",
+              discipline: "Bình tĩnh",
+              note: "Kiểm tra lịch Tin Đỏ USD tối thứ Tư và lịch Bank Holiday lễ Giáng Sinh 24-25/12 để theo dõi giãn spread.",
+              image: "",
+              custom: {}
+            }
+          ]
+        };
+      }
+
+      function loadJournal() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_JOURNAL) || "null");
+          if (saved && Array.isArray(saved.rows)) {
+            state.journal = {
+              customCols: Array.isArray(saved.customCols) ? saved.customCols : [],
+              rows: saved.rows
+            };
+            return;
+          }
+        } catch (e) {}
+        state.journal = buildDefaultJournal();
+      }
+
+      function saveJournal() {
+        try {
+          localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(state.journal));
+          el.journalSaveBadge.textContent = "● Đã lưu lúc " + pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
+        } catch (e) {
+          el.journalSaveBadge.textContent = "⚠ Bộ nhớ ảnh đầy";
+        }
+      }
+
+      function createBlankJournalRow() {
+        return {
+          id: "j_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+          time: fmtNowJournalVN(),
+          symbol: "",
+          side: "BUY",
+          result: "",
+          discipline: "Tuân thủ 100%",
+          note: "",
+          image: "",
+          custom: {}
+        };
+      }
+
+      function renderJournalTable() {
+        const customCols = state.journal.customCols;
+        const headHtml =
+          "<tr>" +
+            '<th style="width:165px;">Thời gian (Thứ, DD/MM/YYYY)</th>' +
+            '<th style="width:125px;">Mã / Slot</th>' +
+            '<th style="width:92px;">Loại</th>' +
+            '<th style="width:125px;">Kết quả (P&amp;L/R)</th>' +
+            '<th style="width:135px;">Kỷ luật / Tâm lý</th>' +
+            '<th>Ghi chú &amp; Bài học</th>' +
+            '<th style="width:130px;">Ảnh minh họa</th>' +
+            customCols.map((col) => (
+              '<th style="min-width:120px;">' + escapeHtml(col.name) +
+              '<button class="j-del-col-btn" data-del-col="' + escapeHtml(col.id) + '" title="Xóa cột này">✕</button></th>'
+            )).join("") +
+            '<th style="width:96px;">Thao tác</th>' +
+          "</tr>";
+        el.journalTableHead.innerHTML = headHtml;
+
+        const rows = state.journal.rows;
+        el.journalCountBadge.textContent = rows.length + " dòng";
+
+        if (!rows.length) {
+          const totalCols = 8 + customCols.length;
+          el.journalTableBody.innerHTML =
+            '<tr><td colspan="' + totalCols + '" style="text-align:center !important;padding:38px;color:#94A3B8;font-family:var(--font-sans);">Chưa có ghi chép nào. Bấm <strong>+ Thêm dòng</strong> để ghi nhật ký giao dịch ngay.</td></tr>';
+          return;
+        }
+
+        const bodyHtml = rows.map((row, idx) => {
+          const isPasteArmed = state.pasteTargetRowId === row.id;
+          const imgBlock = row.image
+            ? '<div class="j-thumb-wrap" data-zoom-img="' + escapeHtml(row.id) + '">' +
+                '<img src="' + row.image + '" alt="chart" />' +
+                '<button class="j-thumb-del" data-del-img="' + escapeHtml(row.id) + '" title="Xóa ảnh">✕</button>' +
+              '</div>'
+            : "";
+
+          const customCells = customCols.map((col) => {
+            const val = (row.custom && row.custom[col.id]) || "";
+            return '<td><input class="j-input" data-row="' + escapeHtml(row.id) + '" data-custom-col="' + escapeHtml(col.id) + '" value="' + escapeHtml(val) + '" placeholder="..." /></td>';
+          }).join("");
+
+          return (
+            '<tr data-row-id="' + escapeHtml(row.id) + '">' +
+              '<td><input class="j-input mono" data-row="' + escapeHtml(row.id) + '" data-field="time" value="' + escapeHtml(row.time) + '" /></td>' +
+              '<td><input class="j-input mono" data-row="' + escapeHtml(row.id) + '" data-field="symbol" value="' + escapeHtml(row.symbol) + '" placeholder="XAUUSD • S10" /></td>' +
+              '<td>' +
+                '<select class="j-select" data-row="' + escapeHtml(row.id) + '" data-field="side">' +
+                  '<option value="BUY"' + (row.side === "BUY" ? " selected" : "") + '>BUY</option>' +
+                  '<option value="SELL"' + (row.side === "SELL" ? " selected" : "") + '>SELL</option>' +
+                  '<option value="NOTE"' + (row.side === "NOTE" ? " selected" : "") + '>NOTE</option>' +
+                '</select>' +
+              '</td>' +
+              '<td><input class="j-input mono" data-row="' + escapeHtml(row.id) + '" data-field="result" value="' + escapeHtml(row.result) + '" placeholder="+$100 (+1R)" /></td>' +
+              '<td>' +
+                '<select class="j-select" data-row="' + escapeHtml(row.id) + '" data-field="discipline">' +
+                  '<option value="Tuân thủ 100%"' + (row.discipline === "Tuân thủ 100%" ? " selected" : "") + '>Tuân thủ 100%</option>' +
+                  '<option value="Bình tĩnh"' + (row.discipline === "Bình tĩnh" ? " selected" : "") + '>Bình tĩnh</option>' +
+                  '<option value="Cần rút kinh nghiệm"' + (row.discipline === "Cần rút kinh nghiệm" ? " selected" : "") + '>Cần rút KN</option>' +
+                  '<option value="FOMO / Vi phạm"' + (row.discipline === "FOMO / Vi phạm" ? " selected" : "") + '>FOMO / Vi phạm</option>' +
+                '</select>' +
+              '</td>' +
+              '<td><textarea class="j-textarea" data-row="' + escapeHtml(row.id) + '" data-field="note" placeholder="Lý do vào lệnh, bài học...">' + escapeHtml(row.note) + '</textarea></td>' +
+              '<td>' +
+                '<div class="j-img-cell">' +
+                  imgBlock +
+                  '<div class="j-img-actions">' +
+                    '<button type="button" class="j-mini-btn' + (isPasteArmed ? " paste-armed" : "") + '" data-arm-paste="' + escapeHtml(row.id) + '" title="Bấm rồi nhấn Ctrl+V để dán ảnh">' + (isPasteArmed ? "Ctrl+V..." : "📋 Dán ảnh") + '</button>' +
+                    '<button type="button" class="j-mini-btn" data-upload-img="' + escapeHtml(row.id) + '" title="Chọn file ảnh từ máy">📁</button>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              customCells +
+              '<td>' +
+                '<div class="j-row-actions">' +
+                  '<button type="button" class="j-mini-btn" data-ins-above="' + idx + '" title="Chèn dòng phía trên">↑+</button>' +
+                  '<button type="button" class="j-mini-btn" data-ins-below="' + idx + '" title="Chèn dòng phía dưới">↓+</button>' +
+                  '<button type="button" class="j-mini-btn" style="color:#FF6B6B;" data-del-row="' + escapeHtml(row.id) + '" title="Xóa dòng này">✕</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        });
+
+        el.journalTableBody.innerHTML = bodyHtml.join("");
+      }
+
+      function compressAndSetJournalImage(rowId, fileOrBlob) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxW = 900;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL("image/jpeg", 0.78);
+            const row = state.journal.rows.find((r) => r.id === rowId);
+            if (row) {
+              row.image = dataUrl;
+              state.pasteTargetRowId = null;
+              saveJournal();
+              renderJournalTable();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(fileOrBlob);
+      }
+
+      // ===== 7. PRICE ALERTS + WEB AUDIO + TRIGGER COUNTER (1/5, 2/5...) + TELEGRAM PUSH =====
+      function loadAlertsAndTg() {
+        try {
+          const savedAlerts = JSON.parse(localStorage.getItem(STORAGE_ALERTS) || "null");
+          if (Array.isArray(savedAlerts) && savedAlerts.length > 0) {
+            state.alerts = savedAlerts.map((a) => ({
+              id: a.id || ("al_" + Date.now() + Math.random()),
+              symbol: a.symbol || "XAUUSD",
+              cond: a.cond === "lte" ? "lte" : "gte",
+              price: Number(a.price) || 3300,
+              sound: a.sound || "beep3",
+              note: a.note || "",
+              active: a.active !== false,
+              maxTriggers: Math.max(1, parseInt(a.maxTriggers, 10) || 5),
+              triggerCount: Math.max(0, parseInt(a.triggerCount, 10) || 0)
+            }));
+          } else {
+            state.alerts = [
+              { id: "al_default_1", symbol: "XAUUSD", cond: "gte", price: 3300, sound: "beep3", note: "Mốc cản tâm lý Vàng 3,300", active: true, maxTriggers: 5, triggerCount: 0 }
+            ];
+          }
+        } catch (e) {
+          state.alerts = [
+            { id: "al_default_1", symbol: "XAUUSD", cond: "gte", price: 3300, sound: "beep3", note: "Mốc cản tâm lý Vàng 3,300", active: true, maxTriggers: 5, triggerCount: 0 }
+          ];
+        }
+
+        try {
+          const savedTg = JSON.parse(localStorage.getItem(STORAGE_TG) || "null");
+          if (savedTg && typeof savedTg === "object") {
+            state.tgConfig = { token: savedTg.token || "", chatId: savedTg.chatId || "" };
+          }
+        } catch (e) {}
+
+        el.inpTgToken.value = state.tgConfig.token;
+        el.inpTgChatId.value = state.tgConfig.chatId;
+        updateBellBadge();
+      }
+
+      function saveAlerts() {
+        try { localStorage.setItem(STORAGE_ALERTS, JSON.stringify(state.alerts)); } catch (e) {}
+        updateBellBadge();
+      }
+
+      function updateBellBadge() {
+        const activeCount = state.alerts.filter((a) => a.active).length;
+        el.bellCountBadge.textContent = String(activeCount);
+        el.bellCountBadge.classList.toggle("hidden", activeCount === 0);
+      }
+
+      function playAlertSound(type) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ac = new AudioCtx();
+          const now = ac.currentTime;
+
+          const playTone = (freq, startOffset, dur, wave, gainVal) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = wave || "sine";
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(0.001, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(gainVal || 0.25, now + startOffset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + dur + 0.02);
+          };
+
+          if (type === "dingdong") {
+            playTone(880, 0.0, 0.35, "sine", 0.28);
+            playTone(659.25, 0.28, 0.48, "sine", 0.28);
+          } else if (type === "radar") {
+            playTone(1200, 0.0, 0.14, "triangle", 0.26);
+            playTone(1600, 0.16, 0.14, "triangle", 0.26);
+            playTone(1200, 0.34, 0.22, "triangle", 0.26);
+          } else {
+            // beep3
+            playTone(1046.5, 0.0, 0.15, "square", 0.16);
+            playTone(1046.5, 0.22, 0.15, "square", 0.16);
+            playTone(1318.5, 0.44, 0.22, "square", 0.18);
+          }
+        } catch (e) {}
+      }
+
+      function showAlertToast(title, bodyText, counterText) {
+        const toast = document.createElement("div");
+        toast.className = "alert-toast";
+        toast.innerHTML =
+          '<div class="toast-head">' +
+            '<span class="toast-title">' + escapeHtml(title) + '</span>' +
+            (counterText ? '<span class="toast-counter-badge">' + escapeHtml(counterText) + '</span>' : '') +
+          '</div>' +
+          '<div class="toast-body">' + escapeHtml(bodyText) + '</div>';
+        el.toastStack.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.25s";
+          setTimeout(() => toast.remove(), 260);
+        }, 6000);
+      }
+
+      async function sendTelegramPush(messageText) {
+        const token = (state.tgConfig.token || "").trim();
+        const chatId = (state.tgConfig.chatId || "").trim();
+        if (!token || !chatId) return { ok: false, reason: "missing" };
+        try {
+          const url = "https://api.telegram.org/bot" + encodeURIComponent(token) + "/sendMessage";
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chatId, text: messageText })
+          });
+          return { ok: resp.ok };
+        } catch (e) {
+          return { ok: false, reason: "network" };
+        }
+      }
+
+      function triggerAlertItem(alertObj) {
+        const maxT = Math.max(1, alertObj.maxTriggers || 5);
+        // Nếu đã chạm trần tối đa (VD: 5/5) khi bấm Test thì quay vòng lại 1/5 để test tiếp dễ dàng
+        if (alertObj.triggerCount >= maxT) {
+          alertObj.triggerCount = 1;
+        } else {
+          alertObj.triggerCount += 1;
+        }
+        if (alertObj.triggerCount >= maxT) {
+          alertObj.active = false;
+        }
+        saveAlerts();
+        renderAlertList();
+
+        const condText = alertObj.cond === "lte" ? "≤" : "≥";
+        const counterLabel = "Đã báo " + alertObj.triggerCount + "/" + maxT;
+        const bodyMsg = alertObj.symbol + " đã chạm mốc " + condText + " " + alertObj.price.toLocaleString("en-US") +
+          (alertObj.note ? (" — " + alertObj.note) : "");
+
+        playAlertSound(alertObj.sound);
+        showAlertToast("🔔 CẢNH BÁO GIÁ CHẠM MỐC!", bodyMsg, counterLabel);
+
+        if (state.tgConfig.token && state.tgConfig.chatId) {
+          sendTelegramPush("🔔 TANIN CODER MONITOR\n" + bodyMsg + "\n[" + counterLabel + "]");
+        }
+      }
+
+      function renderAlertList() {
+        if (!state.alerts.length) {
+          el.alertList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Chưa có cảnh báo giá nào.</div>';
+          return;
+        }
+        el.alertList.innerHTML = state.alerts.map((a) => {
+          const condSym = a.cond === "lte" ? "≤" : "≥";
+          const maxT = Math.max(1, a.maxTriggers || 5);
+          const curT = Math.max(0, a.triggerCount || 0);
+          const isDone = curT >= maxT;
+          return (
+            '<div class="alert-item' + (isDone ? " alert-done" : "") + '">' +
+              '<div class="alert-item-main">' +
+                '<div class="alert-item-title">' +
+                  '<span>' + escapeHtml(a.symbol) + ' <span style="color:var(--accent-warn);">' + condSym + ' ' + a.price.toLocaleString("en-US") + '</span></span>' +
+                  '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
+                '</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + '</div>' +
+              '</div>' +
+              '<div class="alert-item-actions">' +
+                '<button class="j-mini-btn" data-toggle-alert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
+                '<button class="j-mini-btn" data-test-alert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử cảnh báo và tăng bộ đếm">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-reset-alert="' + escapeHtml(a.id) + '" title="Đặt lại số lần báo về 0/' + maxT + '">↺</button>' +
+                '<button class="j-mini-btn" data-del-alert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa cảnh báo">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      // ===== 8. OPEN POSITIONS TABLE =====
       function updateSortIndicators() {
         const isSym = state.posSortCol === "symbol";
         const isTime = state.posSortCol === "time";
-
         el.thSortSymbol.classList.toggle("active-sort", isSym);
         el.thSortTime.classList.toggle("active-sort", isTime);
-
         el.arrowSymbol.textContent = isSym ? (state.posSortDir === "asc" ? "▲" : "▼") : "⇅";
         el.arrowTime.textContent   = isTime ? (state.posSortDir === "asc" ? "▲" : "▼") : "⇅";
       }
 
-      function handleSortClick(col) {
-        if (state.posSortCol === col) {
-          state.posSortDir = state.posSortDir === "asc" ? "desc" : "asc";
-        } else {
-          state.posSortCol = col;
-          state.posSortDir = "asc";
-        }
-        updateSortIndicators();
-        renderPositionsTable();
-      }
-
-      // ===== RENDER OPEN POSITIONS TABLE =====
       function renderPositionsTable() {
         updateSortIndicators();
-        const lv = state.live || {};
-        const list = Array.isArray(lv.positions) ? lv.positions : null;
-
-        if (!list) {
-          const openCount = isFinite(lv.open_trades) ? Number(lv.open_trades) : 0;
-          el.posTitle.textContent = "Lệnh đang mở • Open Positions (" + openCount + ")";
-          el.posTableBody.innerHTML =
-            '<tr><td colspan="14" class="pos-empty-cell">' +
-            'Chưa nhận được danh sách chi tiết từng lệnh từ MT5.<br>' +
-            'Anh hãy cập nhật đoạn mã xuất trường <strong>positions</strong> (gồm cả <strong>magic</strong>) trong file MQ5 trên Máy số 2 để bảng này tự động hiển thị.' +
-            '</td></tr>';
-          el.posSumCount.textContent = String(openCount);
-          el.posSumVol.textContent = (isFinite(lv.total_lots) ? Number(lv.total_lots) : 0).toFixed(2);
-          el.posSumComm.textContent = "0.00";
-          el.posSumComm.className = "val-zero";
-          el.posSumSwap.textContent = "0.00";
-          el.posSumSwap.className = "val-zero";
-          const flt = isFinite(lv.floating) ? Number(lv.floating) : 0;
-          el.posSumProfit.textContent = fmtPosMoney(flt);
-          el.posSumProfit.className = posMoneyClass(flt);
-          return;
-        }
-
-        el.posTitle.textContent = "Lệnh đang mở • Open Positions (" + list.length + ")";
-
-        if (!list.length) {
-          el.posTableBody.innerHTML =
-            '<tr><td colspan="14" class="pos-empty-cell">Hiện tại không có lệnh nào đang mở (0 lệnh).</td></tr>';
-          el.posSumCount.textContent = "0";
-          el.posSumVol.textContent = "0.00";
-          el.posSumComm.textContent = "0.00";
-          el.posSumComm.className = "val-zero";
-          el.posSumSwap.textContent = "0.00";
-          el.posSumSwap.className = "val-zero";
-          el.posSumProfit.textContent = "0.00";
-          el.posSumProfit.className = "val-zero";
-          return;
-        }
-
-        // Sắp xếp danh sách theo SYMBOL hoặc TIME
-        const sorted = list.slice().sort((a, b) => {
+        const sorted = state.positions.slice().sort((a, b) => {
           const dir = state.posSortDir === "asc" ? 1 : -1;
           if (state.posSortCol === "symbol") {
-            const sA = String((a && a.symbol) || "").toUpperCase();
-            const sB = String((b && b.symbol) || "").toUpperCase();
-            const cmp = sA.localeCompare(sB);
-            if (cmp !== 0) return cmp * dir;
-            return String((a && a.time) || "").localeCompare(String((b && b.time) || ""));
-          } else {
-            const tA = String((a && a.time) || "");
-            const tB = String((b && b.time) || "");
-            const cmp = tA.localeCompare(tB);
-            if (cmp !== 0) return cmp * dir;
-            return (Number((a && a.ticket) || 0) - Number((b && b.ticket) || 0)) * dir;
+            const cmp = a.symbol.localeCompare(b.symbol);
+            return cmp !== 0 ? cmp * dir : a.time.localeCompare(b.time);
           }
+          const cmp = a.time.localeCompare(b.time);
+          return cmp !== 0 ? cmp * dir : (a.ticket - b.ticket) * dir;
         });
 
         let sumVol = 0, sumComm = 0, sumSwap = 0, sumProfit = 0;
-        const rowsHtml = [];
-
-        for (let i = 0; i < sorted.length; i++) {
-          const p = sorted[i] || {};
-          const sym = escapeHtml(p.symbol || "--");
-          const ticket = escapeHtml(p.ticket != null ? p.ticket : "--");
-          const timeStr = escapeHtml(p.time || "--");
-          const rawType = String(p.type || "BUY").toUpperCase();
-          const isBuy = rawType.includes("BUY");
-          const typeClass = isBuy ? "buy" : "sell";
-          const typeLabel = isBuy ? "BUY" : "SELL";
-
-          const digits = isFinite(p.digits) ? Number(p.digits) : undefined;
-          const vol = Number(p.volume || 0);
-          const priceOpen = fmtPrice(p.price_open, digits);
-          const sl = Number(p.sl || 0) > 0 ? fmtPrice(p.sl, digits) : "0.00000";
-          const tp = Number(p.tp || 0) > 0 ? fmtPrice(p.tp, digits) : "0.00000";
-          const priceCur = fmtPrice(p.price_current, digits);
-          const comm = Number(p.commission || 0);
-          const swap = Number(p.swap || 0);
-          const profit = Number(p.profit || 0);
-          const magic = p.magic != null ? escapeHtml(p.magic) : "0";
-          const comment = escapeHtml(p.comment || "");
-
-          sumVol += vol;
-          sumComm += comm;
-          sumSwap += swap;
-          sumProfit += profit;
-
-          const cClass = posMoneyClass(comm);
-          const sClass = posMoneyClass(swap);
-          const pClass = posMoneyClass(profit);
-
-          rowsHtml.push(
+        const rowsHtml = sorted.map((p) => {
+          const isBuy = p.type === "BUY";
+          sumVol += p.volume;
+          sumComm += p.commission;
+          sumSwap += p.swap;
+          sumProfit += p.profit;
+          return (
             "<tr>" +
-              '<td class="col-left pos-symbol">' + sym + "</td>" +
-              '<td class="col-left pos-ticket">' + ticket + "</td>" +
-              '<td class="col-left pos-time">' + timeStr + "</td>" +
-              '<td class="col-center"><span class="type-badge ' + typeClass + '">' + typeLabel + "</span></td>" +
-              "<td>" + vol.toFixed(2) + "</td>" +
-              "<td>" + priceOpen + "</td>" +
-              "<td>" + sl + "</td>" +
-              "<td>" + tp + "</td>" +
-              "<td>" + priceCur + "</td>" +
-              '<td class="' + cClass + '">' + fmtPosMoney(comm) + "</td>" +
-              '<td class="' + sClass + '">' + fmtPosMoney(swap) + "</td>" +
-              '<td class="' + pClass + '" style="font-weight:700;">' + fmtPosMoney(profit) + "</td>" +
-              '<td class="col-center pos-magic">' + magic + "</td>" +
-              '<td class="col-left pos-comment">' + comment + "</td>" +
+              '<td class="col-left pos-symbol">' + escapeHtml(p.symbol) + "</td>" +
+              '<td class="col-left pos-ticket">' + p.ticket + "</td>" +
+              '<td class="col-left pos-time">' + escapeHtml(p.time) + "</td>" +
+              '<td class="col-center"><span class="type-badge ' + (isBuy ? "buy" : "sell") + '">' + p.type + "</span></td>" +
+              "<td>" + p.volume.toFixed(2) + "</td>" +
+              "<td>" + fmtPrice(p.price_open) + "</td>" +
+              "<td>" + fmtPrice(p.sl) + "</td>" +
+              "<td>" + fmtPrice(p.tp) + "</td>" +
+              "<td>" + fmtPrice(p.price_current) + "</td>" +
+              '<td class="' + posMoneyClass(p.commission) + '">' + fmtPosMoney(p.commission) + "</td>" +
+              '<td class="' + posMoneyClass(p.swap) + '">' + fmtPosMoney(p.swap) + "</td>" +
+              '<td class="' + posMoneyClass(p.profit) + '" style="font-weight:700;">' + fmtPosMoney(p.profit) + "</td>" +
+              '<td class="col-center pos-magic">' + p.magic + "</td>" +
+              '<td class="col-left pos-comment">' + escapeHtml(p.comment) + "</td>" +
             "</tr>"
           );
-        }
+        });
 
         el.posTableBody.innerHTML = rowsHtml.join("");
         el.posSumCount.textContent = String(sorted.length);
@@ -1662,253 +2814,12 @@
         el.posSumComm.className = posMoneyClass(sumComm);
         el.posSumSwap.textContent = fmtPosMoney(sumSwap);
         el.posSumSwap.className = posMoneyClass(sumSwap);
-        const totalNetFloat = sumProfit + sumComm + sumSwap;
-        el.posSumProfit.textContent = fmtPosMoney(totalNetFloat);
-        el.posSumProfit.className = posMoneyClass(totalNetFloat);
+        const netFloat = sumProfit + sumComm + sumSwap;
+        el.posSumProfit.textContent = fmtPosMoney(netFloat);
+        el.posSumProfit.className = posMoneyClass(netFloat);
       }
 
-      // ===== FETCH FROM GITHUB GIST API =====
-      async function fetchGistData(gistId, isInitialConnect) {
-        if (state.isFetching) return false;
-        state.isFetching = true;
-        el.btnRefresh.disabled = true;
-        el.countdownBadge.textContent = "Đang đồng bộ...";
-
-        try {
-          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId) + "?t=" + Date.now(), {
-            headers: { "Accept": "application/vnd.github+json" },
-            cache: "no-store"
-          });
-
-          if (!resp.ok) {
-            if (resp.status === 404) throw new Error("Không tìm thấy Secret Gist (404). Kiểm tra lại mã Gist ID.");
-            if (resp.status === 403) throw new Error("Vượt giới hạn tạm thời của GitHub (60 lượt/giờ). Vui lòng đợi ít phút.");
-            throw new Error("Lỗi kết nối GitHub HTTP " + resp.status);
-          }
-
-          const gist = await resp.json();
-          const files = gist.files || {};
-          if (!files["history.csv"] && !files["live.json"]) {
-            throw new Error("Gist này không chứa file history.csv hoặc live.json.");
-          }
-
-          let csvContent = "";
-          if (files["history.csv"]) {
-            if (files["history.csv"].truncated && files["history.csv"].raw_url) {
-              const rRaw = await fetch(files["history.csv"].raw_url, { cache: "no-store" });
-              csvContent = await rRaw.text();
-            } else {
-              csvContent = files["history.csv"].content || "";
-            }
-          }
-
-          let liveObj = null;
-          if (files["live.json"] && files["live.json"].content) {
-            try { liveObj = JSON.parse(files["live.json"].content); } catch (e) {}
-          }
-
-          state.rawCsv = csvContent;
-          state.live = liveObj;
-          const pts = parseCsv(csvContent);
-
-          if (liveObj && isFinite(liveObj.balance) && isFinite(liveObj.equity)) {
-            const liveDate = parseMT5Time(liveObj.updated);
-            if (liveDate) {
-              const lastPt = pts.length ? pts[pts.length - 1] : null;
-              if (!lastPt || liveDate.getTime() > lastPt.ts) {
-                pts.push({
-                  rawTime: liveObj.updated.slice(0, 16),
-                  date: liveDate,
-                  ts: liveDate.getTime(),
-                  balance: Number(liveObj.balance),
-                  equity: Number(liveObj.equity),
-                  load: Number(liveObj.deposit_load || 0)
-                });
-              }
-            }
-          }
-
-          state.allPoints = pts;
-          state.lastSyncMs = Date.now();
-          scheduleNextSync();
-          applyTimeframe();
-          updateKpiCards();
-          if (state.viewMode === "positions") {
-            renderPositionsTable();
-          } else {
-            drawChart();
-          }
-
-          if (isInitialConnect) {
-            localStorage.setItem(STORAGE_GIST_KEY, gistId);
-            state.gistId = gistId;
-            el.lockOverlay.classList.add("hidden");
-            el.appWrap.classList.remove("hidden");
-            requestAnimationFrame(() => { resizeCanvas(); drawChart(); });
-            startCountdownLoop();
-          }
-
-          const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-          el.footerLeft.textContent = "GitHub Secret Gist • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + " • Sync lúc " + nowStr;
-          return true;
-        } catch (err) {
-          scheduleNextSync();
-          if (isInitialConnect) {
-            el.lockError.textContent = err.message || "Không thể kết nối tới GitHub.";
-          } else {
-            el.statusPill.className = "status-pill error";
-            el.statusText.textContent = "LỖI SYNC";
-            el.footerLeft.textContent = err.message || "Lỗi kết nối GitHub";
-          }
-          return false;
-        } finally {
-          state.isFetching = false;
-          el.btnRefresh.disabled = false;
-          updateCountdownLabel();
-        }
-      }
-
-      // ===== SMART AUTO-REFRESH & COUNTDOWN =====
-      function scheduleNextSync() {
-        if (prefs.autoRefreshSec > 0) {
-          state.nextSyncMs = Date.now() + prefs.autoRefreshSec * 1000;
-        } else {
-          state.nextSyncMs = 0;
-        }
-      }
-
-      function updateCountdownLabel() {
-        if (state.isFetching) {
-          el.countdownBadge.textContent = "Đang đồng bộ...";
-          return;
-        }
-        if (prefs.autoRefreshSec <= 0 || !state.nextSyncMs) {
-          el.countdownBadge.textContent = "Tải thủ công";
-          return;
-        }
-        const remSec = Math.max(0, Math.ceil((state.nextSyncMs - Date.now()) / 1000));
-        const mm = Math.floor(remSec / 60);
-        const ss = remSec % 60;
-        el.countdownBadge.textContent = "Tự tải sau " + (mm < 10 ? "0" + mm : mm) + ":" + (ss < 10 ? "0" + ss : ss);
-      }
-
-      function startCountdownLoop() {
-        if (state.tickTimer) clearInterval(state.tickTimer);
-        scheduleNextSync();
-        updateCountdownLabel();
-        state.tickTimer = setInterval(() => {
-          if (!state.gistId) return;
-          updateCountdownLabel();
-          if (prefs.autoRefreshSec > 0 && state.nextSyncMs > 0 && Date.now() >= state.nextSyncMs && !document.hidden) {
-            fetchGistData(state.gistId, false);
-          }
-        }, 1000);
-      }
-
-      function triggerWakeSync() {
-        if (!state.gistId || document.hidden || state.isFetching) return;
-        const elapsedSec = (Date.now() - state.lastSyncMs) / 1000;
-        if (elapsedSec >= 30) {
-          fetchGistData(state.gistId, false);
-        }
-      }
-
-      // ===== UPDATE DEPOSIT LOAD CARD (KIỂU 2: LED + VIỀN ĐỘNG) =====
-      function updateDepositLoadCard(load, margin) {
-        let color = "#00FF00";
-        let statusText = "0–5%: Rất an toàn";
-        let isAlert = false;
-
-        if (load > 20) {
-          color = "#FF5252";
-          statusText = ">20%: Báo động";
-          isAlert = true;
-        } else if (load > 10) {
-          color = "#F59E0B";
-          statusText = "10–20%: Chú ý theo dõi";
-        } else if (load > 5) {
-          color = "#00BFFF";
-          statusText = "5–10%: An toàn";
-        }
-
-        el.kpiLoad.textContent = load.toFixed(2) + "%";
-        el.kpiLoad.style.color = color;
-        el.kpiLoadMg.textContent = "(Margin " + fmtMoneyInt(margin) + ")";
-        el.kpiLoadSub.style.color = color;
-        el.kpiLoadStatusText.textContent = statusText;
-        el.cardLoad.style.setProperty("--card-accent", color);
-        el.cardLoad.classList.toggle("load-alert-pulse", isAlert);
-      }
-
-      // ===== UPDATE KPI =====
-      function updateKpiCards() {
-        const pts = state.allPoints;
-        const last = pts.length ? pts[pts.length - 1] : null;
-        const lv = state.live || {};
-
-        const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance)
-                        : (pts.length ? pts[0].balance : 100000);
-        const bal  = isFinite(lv.balance) ? Number(lv.balance) : (last ? last.balance : initBal);
-        const eq   = isFinite(lv.equity)  ? Number(lv.equity)  : (last ? last.equity : bal);
-        const flt  = isFinite(lv.floating) ? Number(lv.floating) : (eq - bal);
-        const fltPct = bal > 0 ? (flt / bal) * 100 : 0;
-        const net  = isFinite(lv.net_profit) ? Number(lv.net_profit) : (bal - initBal);
-        const netPct = initBal > 0 ? (net / initBal) * 100 : 0;
-        const load = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
-        const margin = isFinite(lv.margin) ? Number(lv.margin) : (eq * load / 100);
-        const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : (Array.isArray(lv.positions) ? lv.positions.length : 0);
-        const totalLots  = isFinite(lv.total_lots)  ? Number(lv.total_lots)  : 0;
-
-        let peakEq = initBal;
-        let calcDD = 0;
-        for (let i = 0; i < pts.length; i++) {
-          if (pts[i].equity > peakEq) peakEq = pts[i].equity;
-          if (peakEq > 0) {
-            const dd = ((peakEq - pts[i].equity) / peakEq) * 100;
-            if (dd > calcDD) calcDD = dd;
-          }
-        }
-        if (eq > peakEq) peakEq = eq;
-        const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
-
-        const st = (lv.status || "LIVE").toUpperCase();
-        if (st === "WEEKEND") {
-          el.statusPill.className = "status-pill weekend";
-          el.statusText.textContent = "CUỐI TUẦN";
-        } else {
-          el.statusPill.className = "status-pill";
-          el.statusText.textContent = st;
-        }
-
-        const intervalStr = lv.interval || "M30";
-        el.subHeader.textContent = "DARWINEX ZERO • MT5 LIVE • " + intervalStr;
-        el.chipUpdated.textContent = lv.updated ? lv.updated.slice(5) : (last ? last.rawTime.slice(5) : "--");
-        el.chipPositions.textContent = openTrades + " lệnh (" + totalLots.toFixed(2) + " Vol)";
-
-        el.kpiBalance.textContent = fmtMoney(bal, false);
-        el.kpiBalanceSub.textContent = "Vốn gốc: " + fmtMoney(initBal, false);
-
-        el.kpiEquity.textContent = fmtMoney(eq, false);
-        el.kpiEquitySub.textContent = "Đỉnh Equity: " + fmtMoney(peakEq, false);
-
-        const fltPos = flt >= 0;
-        el.kpiFloat.textContent = fmtMoney(flt, true);
-        el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
-        el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
-        el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở";
-
-        const netPos = net >= 0;
-        el.kpiNet.textContent = fmtMoney(net, true);
-        el.kpiNet.className = "kpi-val " + (netPos ? "val-pos" : "val-neg");
-        el.cardNet.style.setProperty("--card-accent", netPos ? "#00E676" : "#FF5252");
-        el.kpiNetSub.textContent = (netPct >= 0 ? "+" : "") + netPct.toFixed(2) + "% từ vốn gốc";
-
-        el.kpiDD.textContent = "-" + maxDD.toFixed(2) + "%";
-        el.kpiDDSub.textContent = maxDD < 3 ? "Mức an toàn cao" : (maxDD < 6 ? "Trong vùng kiểm soát" : "Cần theo dõi rủi ro");
-
-        updateDepositLoadCard(load, margin);
-      }
-
+      // ===== 9. ACCOUNT CHART CANVAS WITH ROUND TICKS, 2.6S PULSE & MT5 RIGHT PRICE LABELS =====
       function applyTimeframe() {
         const all = state.allPoints;
         if (!all.length || state.timeframe === "ALL") {
@@ -1920,7 +2831,7 @@
           const filtered = all.filter((p) => p.ts >= cutoff);
           state.viewPoints = filtered.length >= 2 ? filtered : all.slice();
         }
-        el.footerRight.textContent = state.viewPoints.length.toLocaleString("en-US") + " / " + state.allPoints.length.toLocaleString("en-US") + " điểm dữ liệu";
+        el.footerRight.textContent = state.viewPoints.length + " / " + state.allPoints.length + " điểm dữ liệu";
       }
 
       function resizeCanvas() {
@@ -1931,7 +2842,62 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function drawChart() {
+      function drawMT5RightPriceTag(xAxisLeft, yCenter, text, borderColor, textColor, isMobile) {
+        ctx.save();
+        ctx.font = (isMobile ? "700 10px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
+        const padX = isMobile ? 5 : 6;
+        const tagH = isMobile ? 16 : 17;
+        const arrowW = 4.5;
+        const radius = 3;
+        const textW = ctx.measureText(text).width;
+        const boxW = Math.ceil(textW + padX * 2);
+
+        const x0 = Math.round(xAxisLeft) + 1.5;
+        const yTop = Math.round(yCenter - tagH / 2) + 0.5;
+        const yBot = yTop + tagH;
+        const yMid = yTop + tagH / 2;
+        const xRight = x0 + arrowW + boxW;
+
+        function traceTagPath() {
+          ctx.beginPath();
+          ctx.moveTo(x0, yMid);
+          ctx.lineTo(x0 + arrowW, yTop);
+          ctx.lineTo(xRight - radius, yTop);
+          ctx.quadraticCurveTo(xRight, yTop, xRight, yTop + radius);
+          ctx.lineTo(xRight, yBot - radius);
+          ctx.quadraticCurveTo(xRight, yBot, xRight - radius, yBot);
+          ctx.lineTo(x0 + arrowW, yBot);
+          ctx.closePath();
+        }
+
+        traceTagPath();
+        ctx.strokeStyle = "#080C12";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#080C12";
+        ctx.fill();
+
+        traceTagPath();
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x0 + arrowW + padX, yMid + 0.5);
+        ctx.restore();
+      }
+
+      function getLoadColor(load) {
+        if (load > 20) return { border: "#FF5252", text: "#FFFFFF" };
+        if (load > 10) return { border: "#F59E0B", text: "#FFFFFF" };
+        if (load > 5)  return { border: "#00BFFF", text: "#FFFFFF" };
+        return { border: "#00FF00", text: "#FFFFFF" };
+      }
+
+      function drawChart(nowMs) {
         if (state.viewMode !== "chart") return;
         const rect = el.canvasStage.getBoundingClientRect();
         const w = rect.width;
@@ -1943,17 +2909,11 @@
         ctx.fillRect(0, 0, w, h);
 
         const data = state.viewPoints;
-        if (!data.length) {
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
-          ctx.textAlign = "center";
-          ctx.fillText("Chưa có dữ liệu lịch sử trong history.csv", w / 2, h / 2);
-          return;
-        }
+        if (!data.length) return;
 
         const isMobile = w < 600;
         const padLeft  = isMobile ? 10 : 16;
-        const padRight = isMobile ? 64 : 84;
+        const padRight = isMobile ? 68 : 88;
         const padTop   = 18;
         const padBot   = 28;
         const gapMid   = 26;
@@ -1964,52 +2924,52 @@
         const botH = totalPlotH - topH;
         const botTop = padTop + topH + gapMid;
 
-        let minY = Infinity, maxY = -Infinity, maxBal = -Infinity, maxLoad = 0;
+        let rawMinY = Infinity, rawMaxY = -Infinity, maxBal = -Infinity, maxLoad = 0;
         for (let i = 0; i < data.length; i++) {
           const p = data[i];
-          if (p.balance < minY) minY = p.balance;
-          if (p.equity < minY)  minY = p.equity;
-          if (p.balance > maxY) maxY = p.balance;
-          if (p.equity > maxY)  maxY = p.equity;
-          if (p.balance > maxBal) maxBal = p.balance;
-          if (p.load > maxLoad) maxLoad = p.load;
+          if (p.balance < rawMinY) rawMinY = p.balance;
+          if (p.equity < rawMinY)  rawMinY = p.equity;
+          if (p.balance > rawMaxY) rawMaxY = p.balance;
+          if (p.equity > rawMaxY)  rawMaxY = p.equity;
+          if (p.balance > maxBal)  maxBal = p.balance;
+          if (p.load > maxLoad)    maxLoad = p.load;
         }
 
-        let spanY = maxY - minY;
-        const minVisibleSpan = Math.max(300, maxY * 0.004);
-        if (spanY < minVisibleSpan) {
-          const mid = (maxY + minY) / 2;
-          minY = mid - minVisibleSpan / 2;
-          maxY = mid + minVisibleSpan / 2;
-        } else {
-          minY -= spanY * 0.10;
-          maxY += spanY * 0.08;
-        }
+        const padSpan = Math.max(80, (rawMaxY - rawMinY) * 0.08);
+        const topScale = computeNiceScale(rawMinY - padSpan, rawMaxY + padSpan, isMobile ? 4 : 5);
+        const minY = topScale.min;
+        const maxY = topScale.max;
 
-        const loadAxisMax = Math.max(25, Math.ceil((maxLoad * 1.15) / 5) * 5);
+        const loadMaxRaw = Math.max(15, Math.ceil((maxLoad * 1.4) / 5) * 5);
+        const loadStep = loadMaxRaw <= 15 ? 5 : (loadMaxRaw <= 30 ? 10 : 20);
+        const loadAxisMax = Math.ceil(loadMaxRaw / loadStep) * loadStep;
+        const loadTicks = [];
+        for (let v = 0; v <= loadAxisMax; v += loadStep) loadTicks.push(v);
 
-        const xAt = (i) => {
-          if (data.length === 1) return padLeft + plotW * 0.5;
-          return padLeft + (i / (data.length - 1)) * plotW;
-        };
+        const shiftBars = Math.max(0, Math.min(30, Number(prefs.rightShiftBars) || 0));
+        const totalSlots = Math.max(1, data.length - 1) + shiftBars;
+        const xAt = (i) => data.length === 1 && shiftBars === 0
+          ? padLeft + plotW * 0.5
+          : padLeft + (i / totalSlots) * plotW;
         const yTopAt = (val) => padTop + (1 - (val - minY) / (maxY - minY)) * topH;
         const yBotAt = (val) => botTop + (1 - Math.min(val, loadAxisMax) / loadAxisMax) * botH;
 
-        state.layout = { w, h, padLeft, padRight, padTop, topH, botTop, botH, plotW, minY, maxY, loadAxisMax, xAt, yTopAt, yBotAt };
+        const barSlot = plotW / (data.length + shiftBars);
+        const barW = Math.max(1.5, Math.min(14, barSlot * 0.72));
 
-        // Subtle TradingView Grid
+        state.layout = { w, h, padLeft, padRight, padTop, topH, botTop, botH, plotW, minY, maxY, loadAxisMax, totalSlots, barSlot, xAt, yTopAt, yBotAt };
+
         const gridAlpha = Math.max(0, Math.min(0.25, prefs.gridOpacity / 100));
         ctx.strokeStyle = "rgba(255, 255, 255, " + gridAlpha.toFixed(3) + ")";
         ctx.lineWidth = 1;
-
-        const hStepsTop = isMobile ? 5 : 6;
-        ctx.font = (isMobile ? "600 10px " : "600 11px ") + 'ui-monospace, Consolas, monospace';
+        ctx.font = (isMobile ? "600 10px " : "600 11px ") + "ui-monospace, Consolas, monospace";
         ctx.textBaseline = "middle";
 
-        for (let i = 0; i <= hStepsTop; i++) {
-          const ratio = i / hStepsTop;
-          const y = Math.round(padTop + ratio * topH) + 0.5;
-          const val = maxY - ratio * (maxY - minY);
+        for (let i = 0; i < topScale.ticks.length; i++) {
+          const val = topScale.ticks[i];
+          const y = Math.round(yTopAt(val)) + 0.5;
+          if (y < padTop - 2 || y > padTop + topH + 2) continue;
+
           ctx.beginPath();
           ctx.moveTo(padLeft, y);
           ctx.lineTo(padLeft + plotW, y);
@@ -2017,14 +2977,12 @@
 
           ctx.fillStyle = COLORS.text;
           ctx.textAlign = "left";
-          ctx.fillText(fmtMoneyAxis(val), padLeft + plotW + 7, y);
+          ctx.fillText(fmtMoneyAxis(val), padLeft + plotW + 8, y);
         }
 
-        const hStepsBot = 2;
-        for (let i = 0; i <= hStepsBot; i++) {
-          const ratio = i / hStepsBot;
-          const y = Math.round(botTop + ratio * botH) + 0.5;
-          const val = loadAxisMax * (1 - ratio);
+        for (let i = 0; i < loadTicks.length; i++) {
+          const val = loadTicks[i];
+          const y = Math.round(yBotAt(val)) + 0.5;
           ctx.beginPath();
           ctx.moveTo(padLeft, y);
           ctx.lineTo(padLeft + plotW, y);
@@ -2032,10 +2990,9 @@
 
           ctx.fillStyle = COLORS.text;
           ctx.textAlign = "left";
-          ctx.fillText(val.toFixed(1) + "%", padLeft + plotW + 7, y);
+          ctx.fillText(val.toFixed(0) + "%", padLeft + plotW + 8, y);
         }
 
-        // Vertical grid lines & X-axis dates
         const vSteps = isMobile ? 2 : 6;
         const shortSpan = (data[data.length - 1].ts - data[0].ts) < 2 * 86400000;
         ctx.textBaseline = "top";
@@ -2063,7 +3020,6 @@
           ctx.fillText(fmtDateAxis(data[idx].date, shortSpan), x, botTop + botH + 7);
         }
 
-        // Frame borders & DEPOSIT LOAD label
         ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
         ctx.lineWidth = 1;
         ctx.strokeRect(padLeft + 0.5, padTop + 0.5, plotW, topH);
@@ -2075,64 +3031,40 @@
         ctx.textBaseline = "middle";
         ctx.fillText("DEPOSIT LOAD (%)", padLeft, padTop + topH + gapMid * 0.54);
 
-        // ===== DRAW DEPOSIT LOAD BARS (LIME #00FF00) =====
-        const barSlot = data.length > 1 ? plotW / data.length : Math.min(24, plotW * 0.15);
-        const barW = Math.max(1.5, Math.min(14, barSlot * 0.72));
         for (let i = 0; i < data.length; i++) {
           const x = xAt(i);
           const y = yBotAt(data[i].load);
           const barH = Math.max(1, botTop + botH - y);
-          ctx.fillStyle = "rgba(0, 255, 0, 0.78)";
+          ctx.fillStyle = i === data.length - 1 ? "#00FF00" : "rgba(0, 255, 0, 0.76)";
           ctx.fillRect(x - barW / 2, y, barW, barH);
         }
 
-        // ===== 1. BALANCE OMBRE AREA (DEEPSKYBLUE #00BFFF LOANG MỜ XUỐNG ĐÁY) =====
+        // Balance Ombre Area
         ctx.save();
         const peakBalY = Math.max(padTop, Math.min(padTop + topH - 12, yTopAt(maxBal)));
         const topAlpha = Math.max(0.08, Math.min(0.85, prefs.areaOpacity / 100));
-        const midAlpha = topAlpha * 0.42;
-        const botAlpha = 0.02;
-
         const ombreGrad = ctx.createLinearGradient(0, peakBalY, 0, padTop + topH);
         ombreGrad.addColorStop(0.00, "rgba(0, 191, 255, " + topAlpha.toFixed(3) + ")");
-        ombreGrad.addColorStop(0.45, "rgba(0, 191, 255, " + midAlpha.toFixed(3) + ")");
-        ombreGrad.addColorStop(1.00, "rgba(0, 191, 255, " + botAlpha.toFixed(3) + ")");
+        ombreGrad.addColorStop(0.45, "rgba(0, 191, 255, " + (topAlpha * 0.42).toFixed(3) + ")");
+        ombreGrad.addColorStop(1.00, "rgba(0, 191, 255, 0.02)");
 
         ctx.beginPath();
-        if (data.length === 1) {
-          const y0 = yTopAt(data[0].balance);
-          ctx.moveTo(padLeft, y0);
-          ctx.lineTo(padLeft + plotW, y0);
-          ctx.lineTo(padLeft + plotW, padTop + topH);
-          ctx.lineTo(padLeft, padTop + topH);
-        } else {
-          ctx.moveTo(xAt(0), yTopAt(data[0].balance));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
-          ctx.lineTo(xAt(data.length - 1), padTop + topH);
-          ctx.lineTo(xAt(0), padTop + topH);
-        }
+        ctx.moveTo(xAt(0), yTopAt(data[0].balance));
+        for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
+        ctx.lineTo(xAt(data.length - 1), padTop + topH);
+        ctx.lineTo(xAt(0), padTop + topH);
         ctx.closePath();
         ctx.fillStyle = ombreGrad;
         ctx.fill();
 
-        // Đường viền đỉnh Balance
         ctx.beginPath();
-        if (data.length === 1) {
-          const y0 = yTopAt(data[0].balance);
-          ctx.moveTo(padLeft, y0);
-          ctx.lineTo(padLeft + plotW, y0);
-        } else {
-          ctx.moveTo(xAt(0), yTopAt(data[0].balance));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
-        }
+        ctx.moveTo(xAt(0), yTopAt(data[0].balance));
+        for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].balance));
         ctx.strokeStyle = COLORS.balance;
         ctx.lineWidth = Number(prefs.lineWidth);
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
-        if (prefs.glow) {
-          ctx.shadowColor = COLORS.balance;
-          ctx.shadowBlur = 9;
-        }
+        if (prefs.glow) { ctx.shadowColor = COLORS.balance; ctx.shadowBlur = 9; }
         ctx.stroke();
 
         ctx.shadowBlur = 0;
@@ -2142,35 +3074,42 @@
         ctx.fill();
         ctx.restore();
 
-        // ===== 2. EQUITY PURE LINE (LIME #00FF00) =====
+        // Equity Pure Line
+        const lastPt = data[data.length - 1];
+        const lastX = xAt(data.length - 1);
+        const lastEqY = yTopAt(lastPt.equity);
+        const lastLoadY = yBotAt(lastPt.load);
+
         ctx.save();
         ctx.beginPath();
-        if (data.length === 1) {
-          const y0 = yTopAt(data[0].equity);
-          ctx.moveTo(padLeft, y0);
-          ctx.lineTo(padLeft + plotW, y0);
-        } else {
-          ctx.moveTo(xAt(0), yTopAt(data[0].equity));
-          for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].equity));
-        }
+        ctx.moveTo(xAt(0), yTopAt(data[0].equity));
+        for (let i = 1; i < data.length; i++) ctx.lineTo(xAt(i), yTopAt(data[i].equity));
         ctx.strokeStyle = COLORS.equity;
         ctx.lineWidth = Number(prefs.lineWidth);
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
-        if (prefs.glow) {
-          ctx.shadowColor = COLORS.equity;
-          ctx.shadowBlur = 7;
-        }
+        if (prefs.glow) { ctx.shadowColor = COLORS.equity; ctx.shadowBlur = 7; }
         ctx.stroke();
 
+        const t = ((nowMs || performance.now()) - state.pulseStartMs) % 2600;
+        const phase = t / 2600;
+        const ringRadius = 3.5 + phase * 11;
+        const ringAlpha = Math.max(0, (1 - phase) * 0.72);
+
         ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(lastX, lastEqY, ringRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(0, 255, 0, " + ringAlpha.toFixed(3) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
         ctx.fillStyle = COLORS.equity;
         ctx.beginPath();
-        ctx.arc(xAt(data.length - 1), yTopAt(data[data.length - 1].equity), 3.4, 0, Math.PI * 2);
+        ctx.arc(lastX, lastEqY, 3.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // ===== CROSSHAIR ON HOVER / TOUCH =====
+        // Crosshair on hover/touch
         if (state.hoverIdx >= 0 && state.hoverIdx < data.length) {
           const p = data[state.hoverIdx];
           const hx = Math.round(xAt(state.hoverIdx)) + 0.5;
@@ -2182,12 +3121,9 @@
           ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(hx, padTop);
-          ctx.lineTo(hx, padTop + topH);
-          ctx.moveTo(hx, botTop);
-          ctx.lineTo(hx, botTop + botH);
-          ctx.moveTo(padLeft, hyEq);
-          ctx.lineTo(padLeft + plotW, hyEq);
+          ctx.moveTo(hx, padTop); ctx.lineTo(hx, padTop + topH);
+          ctx.moveTo(hx, botTop); ctx.lineTo(hx, botTop + botH);
+          ctx.moveTo(padLeft, hyEq); ctx.lineTo(padLeft + plotW, hyEq);
           ctx.stroke();
           ctx.restore();
 
@@ -2196,9 +3132,33 @@
           ctx.fillStyle = COLORS.equity;
           ctx.beginPath(); ctx.arc(hx, hyEq, 4.5, 0, Math.PI * 2); ctx.fill();
         }
+
+        // MT5 Right Price Labels
+        if (shiftBars > 0) {
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(lastX, Math.round(lastEqY) + 0.5);
+          ctx.lineTo(padLeft + plotW, Math.round(lastEqY) + 0.5);
+          ctx.moveTo(lastX + barW / 2, Math.round(lastLoadY) + 0.5);
+          ctx.lineTo(padLeft + plotW, Math.round(lastLoadY) + 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawMT5RightPriceTag(padLeft + plotW, lastEqY, fmtMoneyAxis(lastPt.equity), "#00FF00", "#FFFFFF", isMobile);
+        const loadStyle = getLoadColor(lastPt.load);
+        drawMT5RightPriceTag(padLeft + plotW, lastLoadY, lastPt.load.toFixed(2) + "%", loadStyle.border, loadStyle.text, isMobile);
       }
 
-      // ===== POINTER / TOUCH INTERACTION =====
+      function animateLoop(nowMs) {
+        if (state.viewMode === "chart") drawChart(nowMs);
+        requestAnimationFrame(animateLoop);
+      }
+
+      // ===== 10. POINTER / TOUCH INTERACTION =====
       function handlePointer(clientX) {
         const L = state.layout;
         const data = state.viewPoints;
@@ -2206,7 +3166,8 @@
 
         const rect = el.canvas.getBoundingClientRect();
         const x = clientX - rect.left;
-        if (x < L.padLeft || x > L.padLeft + L.plotW) {
+        const maxDataX = L.xAt(data.length - 1) + L.barSlot;
+        if (x < L.padLeft || x > L.padLeft + L.plotW || x > maxDataX) {
           hideHover();
           return;
         }
@@ -2214,14 +3175,10 @@
         let idx = 0;
         if (data.length > 1) {
           const ratio = (x - L.padLeft) / L.plotW;
-          idx = Math.max(0, Math.min(data.length - 1, Math.round(ratio * (data.length - 1))));
+          idx = Math.max(0, Math.min(data.length - 1, Math.round(ratio * L.totalSlots)));
         }
 
-        if (idx !== state.hoverIdx) {
-          state.hoverIdx = idx;
-          drawChart();
-        }
-
+        state.hoverIdx = idx;
         const p = data[idx];
         const flt = p.equity - p.balance;
         el.ttTime.textContent = p.rawTime;
@@ -2246,95 +3203,407 @@
         if (state.hoverIdx !== -1) {
           state.hoverIdx = -1;
           el.tooltip.classList.remove("visible");
-          drawChart();
         }
       }
 
-      // ===== EVENT BINDINGS =====
-      el.btnConnect.addEventListener("click", () => {
-        el.lockError.textContent = "";
-        const id = extractGistId(el.inputGistId.value);
-        if (id.length < 15) {
-          el.lockError.textContent = "Mã Gist ID không hợp lệ. Hãy dán đúng chuỗi ID hoặc nguyên link Gist.";
-          return;
-        }
-        el.btnConnect.textContent = "ĐANG KẾT NỐI...";
-        el.btnConnect.disabled = true;
-        fetchGistData(id, true).finally(() => {
-          el.btnConnect.textContent = "KẾT NỐI & MỞ ĐỒ THỊ";
-          el.btnConnect.disabled = false;
+      // ===== 11. EVENT BINDINGS =====
+      el.cardEquity.addEventListener("click", () => toggleCardView(el.cardEquity, "tradingview"));
+      el.cardFloat.addEventListener("click",  () => toggleCardView(el.cardFloat,  "positions"));
+      el.cardNet.addEventListener("click",    () => toggleCardView(el.cardNet,    "forexfactory"));
+      el.cardDD.addEventListener("click",     () => toggleCardView(el.cardDD,     "journal"));
+
+      [
+        [el.cardEquity, "tradingview"],
+        [el.cardFloat,  "positions"],
+        [el.cardNet,    "forexfactory"],
+        [el.cardDD,     "journal"]
+      ].forEach(([card, mode]) => {
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleCardView(card, mode);
+          }
         });
       });
 
-      el.inputGistId.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") el.btnConnect.click();
+      document.querySelectorAll(".js-back-chart").forEach((btn) => {
+        btn.addEventListener("click", () => applyViewMode("chart"));
       });
 
-      el.btnRefresh.addEventListener("click", () => {
-        if (state.gistId) fetchGistData(state.gistId, false);
+      // TradingView Symbol Pills & Favorite Editor
+      el.tvSymbolPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tv-sym-btn");
+        if (!btn) return;
+        initOrUpdateTradingView(btn.dataset.symbol);
       });
 
-      el.cardFloat.addEventListener("click", toggleFloatViewWithClickFeel);
-      el.cardFloat.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggleFloatViewWithClickFeel();
+      el.btnEditFavSymbols.addEventListener("click", () => {
+        renderFavModalChips();
+        el.inputNewSymbol.value = "";
+        el.favModal.classList.remove("hidden");
+        setTimeout(() => el.inputNewSymbol.focus(), 50);
+      });
+
+      function closeFavModal() { el.favModal.classList.add("hidden"); }
+      el.btnCloseFavModal.addEventListener("click", closeFavModal);
+      el.btnDoneFavModal.addEventListener("click", closeFavModal);
+      el.favModal.addEventListener("click", (e) => { if (e.target === el.favModal) closeFavModal(); });
+
+      function addNewFavoriteSymbol() {
+        const raw = (el.inputNewSymbol.value || "").trim().toUpperCase();
+        if (!raw) return;
+        const label = raw.includes(":") ? raw.split(":")[1] : raw;
+        const exists = state.tvFavorites.some((f) => f.symbol === raw || f.label === label);
+        if (!exists) {
+          state.tvFavorites.push({ label: label, symbol: raw });
+          saveTvFavorites();
+          renderTvSymbolPills();
+          renderFavModalChips();
         }
-      });
-      el.btnBackToChart.addEventListener("click", () => applyViewMode("chart"));
+        el.inputNewSymbol.value = "";
+        el.inputNewSymbol.focus();
+      }
 
-      // Password Modal Events (Tự động hỗ trợ cả mật khẩu thường lẫn mã SHA-256)
-      el.btnClosePwModal.addEventListener("click", () => el.posPwModal.classList.add("hidden"));
-      el.posPwModal.addEventListener("click", (e) => {
-        if (e.target === el.posPwModal) el.posPwModal.classList.add("hidden");
+      el.btnAddSymbol.addEventListener("click", addNewFavoriteSymbol);
+      el.inputNewSymbol.addEventListener("keydown", (e) => { if (e.key === "Enter") addNewFavoriteSymbol(); });
+
+      el.favChipList.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-idx]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        if (state.tvFavorites.length <= 1) return;
+        state.tvFavorites.splice(idx, 1);
+        saveTvFavorites();
+        renderTvSymbolPills();
+        renderFavModalChips();
       });
-      el.btnUnlockPos.addEventListener("click", async () => {
-        const pw = el.inputPosPw.value || "";
-        if (pw.length < 6 || pw.length > 50) {
-          el.posPwError.textContent = "Mật khẩu phải từ 6 đến 50 ký tự.";
+
+      el.btnResetFavSymbols.addEventListener("click", () => {
+        state.tvFavorites = DEFAULT_TV_FAVS.slice();
+        saveTvFavorites();
+        renderTvSymbolPills();
+        renderFavModalChips();
+      });
+
+      // Forex Factory Filters (Quick Time + Dropdown + Impact + Currency)
+      el.ffQuickTimeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".ff-time-btn");
+        if (!btn) return;
+        syncFFRangeUI(btn.dataset.range);
+      });
+
+      el.ffRangeSelect.addEventListener("change", () => {
+        syncFFRangeUI(el.ffRangeSelect.value);
+      });
+
+      el.ffImpactGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".ff-filter-btn");
+        if (!btn) return;
+        el.ffImpactGroup.querySelectorAll(".ff-filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.ffImpactFilter = btn.dataset.impact;
+        renderForexFactoryTable();
+      });
+
+      el.ffCurrencySelect.addEventListener("change", () => {
+        state.ffCurrencyFilter = el.ffCurrencySelect.value;
+        renderForexFactoryTable();
+      });
+
+      el.btnRefreshFF.addEventListener("click", () => loadForexFactoryCalendar());
+
+      // Journal Events
+      el.btnJournalAddRow.addEventListener("click", () => {
+        state.journal.rows.unshift(createBlankJournalRow());
+        saveJournal();
+        renderJournalTable();
+      });
+
+      el.btnJournalAddCol.addEventListener("click", () => {
+        const name = window.prompt("Nhập tên cột mới muốn chèn (VD: Khung giờ, Spread, Chiến lược):");
+        if (!name || !name.trim()) return;
+        state.journal.customCols.push({ id: "col_" + Date.now(), name: name.trim() });
+        saveJournal();
+        renderJournalTable();
+      });
+
+      el.journalTableHead.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-del-col]");
+        if (!btn) return;
+        const colId = btn.dataset.delCol;
+        if (!window.confirm("Xóa cột tùy chỉnh này khỏi nhật ký?")) return;
+        state.journal.customCols = state.journal.customCols.filter((c) => c.id !== colId);
+        state.journal.rows.forEach((r) => { if (r.custom) delete r.custom[colId]; });
+        saveJournal();
+        renderJournalTable();
+      });
+
+      el.journalTableBody.addEventListener("input", (e) => {
+        const target = e.target;
+        const rowId = target.dataset.row;
+        if (!rowId) return;
+        const row = state.journal.rows.find((r) => r.id === rowId);
+        if (!row) return;
+        if (target.dataset.customCol) {
+          row.custom = row.custom || {};
+          row.custom[target.dataset.customCol] = target.value;
+        } else if (target.dataset.field) {
+          row[target.dataset.field] = target.value;
+        }
+        saveJournal();
+      });
+
+      el.journalTableBody.addEventListener("change", (e) => {
+        const target = e.target;
+        const rowId = target.dataset.row;
+        if (!rowId || !target.dataset.field) return;
+        const row = state.journal.rows.find((r) => r.id === rowId);
+        if (!row) return;
+        row[target.dataset.field] = target.value;
+        saveJournal();
+      });
+
+      el.journalTableBody.addEventListener("click", (e) => {
+        const delImg = e.target.closest("[data-del-img]");
+        if (delImg) {
+          e.stopPropagation();
+          const row = state.journal.rows.find((r) => r.id === delImg.dataset.delImg);
+          if (row) { row.image = ""; saveJournal(); renderJournalTable(); }
           return;
         }
-        const expectedToken = await getPasswordToken();
-        const inputToken = await sha256Hex(pw);
-        if (inputToken === expectedToken) {
-          state.posUnlocked = true;
-          if (el.chkRememberPw.checked) {
-            try { localStorage.setItem(STORAGE_POS_UNLOCK, expectedToken); } catch (e) {}
+
+        const zoomImg = e.target.closest("[data-zoom-img]");
+        if (zoomImg) {
+          const row = state.journal.rows.find((r) => r.id === zoomImg.dataset.zoomImg);
+          if (row && row.image) {
+            el.imgLightboxTarget.src = row.image;
+            el.imgLightbox.classList.remove("hidden");
           }
-          el.posPwModal.classList.add("hidden");
-          applyViewMode("positions");
-        } else {
-          el.posPwError.textContent = "Mật khẩu không đúng. Vui lòng thử lại.";
-          el.inputPosPw.select();
+          return;
+        }
+
+        const armBtn = e.target.closest("[data-arm-paste]");
+        if (armBtn) {
+          const id = armBtn.dataset.armPaste;
+          state.pasteTargetRowId = (state.pasteTargetRowId === id) ? null : id;
+          renderJournalTable();
+          return;
+        }
+
+        const upBtn = e.target.closest("[data-upload-img]");
+        if (upBtn) {
+          state.uploadTargetRowId = upBtn.dataset.uploadImg;
+          el.journalFileInput.value = "";
+          el.journalFileInput.click();
+          return;
+        }
+
+        const insAbove = e.target.closest("[data-ins-above]");
+        if (insAbove) {
+          const idx = Number(insAbove.dataset.insAbove);
+          state.journal.rows.splice(idx, 0, createBlankJournalRow());
+          saveJournal();
+          renderJournalTable();
+          return;
+        }
+
+        const insBelow = e.target.closest("[data-ins-below]");
+        if (insBelow) {
+          const idx = Number(insBelow.dataset.insBelow);
+          state.journal.rows.splice(idx + 1, 0, createBlankJournalRow());
+          saveJournal();
+          renderJournalTable();
+          return;
+        }
+
+        const delRow = e.target.closest("[data-del-row]");
+        if (delRow) {
+          const rowId = delRow.dataset.delRow;
+          state.journal.rows = state.journal.rows.filter((r) => r.id !== rowId);
+          saveJournal();
+          renderJournalTable();
         }
       });
-      el.inputPosPw.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") el.btnUnlockPos.click();
+
+      el.journalFileInput.addEventListener("change", () => {
+        const file = el.journalFileInput.files && el.journalFileInput.files[0];
+        if (file && state.uploadTargetRowId) {
+          compressAndSetJournalImage(state.uploadTargetRowId, file);
+        }
       });
 
-      el.btnRelockPos.addEventListener("click", () => {
-        state.posUnlocked = false;
-        try { localStorage.removeItem(STORAGE_POS_UNLOCK); } catch (e) {}
-        el.settingsModal.classList.add("hidden");
-        if (state.viewMode === "positions") applyViewMode("chart");
-        else updateFloatBadge();
+      document.addEventListener("paste", (e) => {
+        if (state.viewMode !== "journal" || !state.pasteTargetRowId) return;
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.indexOf("image") !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              e.preventDefault();
+              compressAndSetJournalImage(state.pasteTargetRowId, blob);
+              break;
+            }
+          }
+        }
       });
 
-      el.thSortSymbol.addEventListener("click", () => handleSortClick("symbol"));
-      el.thSortTime.addEventListener("click", () => handleSortClick("time"));
+      el.imgLightbox.addEventListener("click", () => el.imgLightbox.classList.add("hidden"));
 
+      el.btnJournalExport.addEventListener("click", () => {
+        const csvEsc = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+        const headers = ["Thời gian", "Mã / Slot", "Loại", "Kết quả", "Kỷ luật / Tâm lý", "Ghi chú & Bài học"]
+          .concat(state.journal.customCols.map((c) => c.name));
+        const lines = [headers.map(csvEsc).join(",")];
+        state.journal.rows.forEach((r) => {
+          const cols = [r.time, r.symbol, r.side, r.result, r.discipline, r.note]
+            .concat(state.journal.customCols.map((c) => (r.custom && r.custom[c.id]) || ""));
+          lines.push(cols.map(csvEsc).join(","));
+        });
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "TaninCoder_TradingJournal.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Price Alerts Modal Events
+      el.btnAlerts.addEventListener("click", () => {
+        renderAlertList();
+        el.tgStatus.textContent = "";
+        el.alertsModal.classList.remove("hidden");
+      });
+      function closeAlertsModal() { el.alertsModal.classList.add("hidden"); }
+      el.btnCloseAlertsModal.addEventListener("click", closeAlertsModal);
+      el.btnDoneAlertsModal.addEventListener("click", closeAlertsModal);
+      el.alertsModal.addEventListener("click", (e) => { if (e.target === el.alertsModal) closeAlertsModal(); });
+
+      el.btnTestSound.addEventListener("click", () => {
+        playAlertSound(el.selAlertSound.value);
+      });
+
+      el.btnAddAlert.addEventListener("click", () => {
+        const symbol = (el.inpAlertSymbol.value || "").trim().toUpperCase();
+        const price = Number(el.inpAlertPrice.value);
+        const maxTriggers = Math.max(1, Math.min(99, parseInt(el.inpAlertMaxCount.value, 10) || 5));
+        if (!symbol || !isFinite(price) || price <= 0) {
+          showAlertToast("⚠ Thiếu thông tin", "Vui lòng nhập Mã tài sản và Mức giá mục tiêu hợp lệ.", "");
+          return;
+        }
+        state.alerts.unshift({
+          id: "al_" + Date.now(),
+          symbol: symbol,
+          cond: el.selAlertCond.value === "lte" ? "lte" : "gte",
+          price: price,
+          sound: el.selAlertSound.value,
+          note: (el.inpAlertNote.value || "").trim(),
+          active: true,
+          maxTriggers: maxTriggers,
+          triggerCount: 0
+        });
+        el.inpAlertPrice.value = "";
+        el.inpAlertNote.value = "";
+        saveAlerts();
+        renderAlertList();
+      });
+
+      el.alertList.addEventListener("click", (e) => {
+        const togBtn = e.target.closest("[data-toggle-alert]");
+        if (togBtn) {
+          const item = state.alerts.find((a) => a.id === togBtn.dataset.toggleAlert);
+          if (item) {
+            item.active = !item.active;
+            if (item.active && item.triggerCount >= item.maxTriggers) item.triggerCount = 0;
+            saveAlerts();
+            renderAlertList();
+          }
+          return;
+        }
+
+        const testBtn = e.target.closest("[data-test-alert]");
+        if (testBtn) {
+          const item = state.alerts.find((a) => a.id === testBtn.dataset.testAlert);
+          if (item) triggerAlertItem(item);
+          return;
+        }
+
+        const resetBtn = e.target.closest("[data-reset-alert]");
+        if (resetBtn) {
+          const item = state.alerts.find((a) => a.id === resetBtn.dataset.resetAlert);
+          if (item) {
+            item.triggerCount = 0;
+            item.active = true;
+            saveAlerts();
+            renderAlertList();
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest("[data-del-alert]");
+        if (delBtn) {
+          state.alerts = state.alerts.filter((a) => a.id !== delBtn.dataset.delAlert);
+          saveAlerts();
+          renderAlertList();
+        }
+      });
+
+      el.btnSaveTg.addEventListener("click", () => {
+        state.tgConfig = {
+          token: (el.inpTgToken.value || "").trim(),
+          chatId: (el.inpTgChatId.value || "").trim()
+        };
+        try { localStorage.setItem(STORAGE_TG, JSON.stringify(state.tgConfig)); } catch (e) {}
+        el.tgStatus.style.color = "#00E676";
+        el.tgStatus.textContent = "✓ Đã lưu cấu hình Telegram Bot.";
+      });
+
+      el.btnTestTg.addEventListener("click", async () => {
+        state.tgConfig = {
+          token: (el.inpTgToken.value || "").trim(),
+          chatId: (el.inpTgChatId.value || "").trim()
+        };
+        if (!state.tgConfig.token || !state.tgConfig.chatId) {
+          el.tgStatus.style.color = "#F59E0B";
+          el.tgStatus.textContent = "Vui lòng nhập đủ Bot Token & Chat ID trước.";
+          return;
+        }
+        el.tgStatus.style.color = "#00BFFF";
+        el.tgStatus.textContent = "Đang gửi tin nhắn thử tới iPhone 8 Plus...";
+        const res = await sendTelegramPush("🔔 TANIN CODER MONITOR — Test kết nối iPhone 8 Plus thành công! [Đã báo 1/5]");
+        if (res.ok) {
+          el.tgStatus.style.color = "#00E676";
+          el.tgStatus.textContent = "✓ Đã gửi tin nhắn Telegram thành công!";
+        } else {
+          el.tgStatus.style.color = "#FF5252";
+          el.tgStatus.textContent = "✕ Gửi thất bại. Kiểm tra lại Bot Token / Chat ID hoặc kết nối mạng.";
+        }
+      });
+
+      // Open Positions Sort
+      el.thSortSymbol.addEventListener("click", () => {
+        state.posSortDir = (state.posSortCol === "symbol" && state.posSortDir === "asc") ? "desc" : "asc";
+        state.posSortCol = "symbol";
+        renderPositionsTable();
+      });
+      el.thSortTime.addEventListener("click", () => {
+        state.posSortDir = (state.posSortCol === "time" && state.posSortDir === "asc") ? "desc" : "asc";
+        state.posSortCol = "time";
+        renderPositionsTable();
+      });
+
+      // Timeframe Buttons
       el.tfGroup.addEventListener("click", (e) => {
         const btn = e.target.closest(".tf-btn");
         if (!btn) return;
         el.tfGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.timeframe = btn.dataset.tf;
-        state.hoverIdx = -1;
-        el.tooltip.classList.remove("visible");
         applyTimeframe();
-        drawChart();
       });
 
+      // Canvas Pointer Events
       el.canvas.addEventListener("mousemove", (e) => handlePointer(e.clientX));
       el.canvas.addEventListener("mouseleave", hideHover);
       el.canvas.addEventListener("touchstart", (e) => {
@@ -2345,14 +3614,19 @@
       }, { passive: true });
       el.canvas.addEventListener("touchend", () => setTimeout(hideHover, 1800));
 
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) triggerWakeSync();
-      });
-      window.addEventListener("focus", triggerWakeSync);
-
-      // Settings Modal
+      // Settings Modal Events
       el.btnSettings.addEventListener("click", () => el.settingsModal.classList.remove("hidden"));
       el.btnCloseModal.addEventListener("click", () => el.settingsModal.classList.add("hidden"));
+      el.btnSaveSettings.addEventListener("click", () => {
+        savePrefs();
+        el.settingsModal.classList.add("hidden");
+      });
+      el.btnResetSettings.addEventListener("click", () => {
+        Object.assign(prefs, DEFAULT_PREFS);
+        syncPrefsUI();
+        savePrefs();
+        drawChart();
+      });
       el.settingsModal.addEventListener("click", (e) => {
         if (e.target === el.settingsModal) el.settingsModal.classList.add("hidden");
       });
@@ -2360,35 +3634,33 @@
       el.rngAreaOp.addEventListener("input", () => {
         prefs.areaOpacity = Number(el.rngAreaOp.value);
         el.lblAreaOp.textContent = prefs.areaOpacity + "%";
-        drawChart();
+        savePrefs();
       });
       el.rngGridOp.addEventListener("input", () => {
         prefs.gridOpacity = Number(el.rngGridOp.value);
         el.lblGridOp.textContent = prefs.gridOpacity + "%";
-        drawChart();
+        savePrefs();
       });
       el.rngLineW.addEventListener("input", () => {
         prefs.lineWidth = Number(el.rngLineW.value);
         el.lblLineW.textContent = prefs.lineWidth.toFixed(1) + "px";
+        savePrefs();
+      });
+      el.rngRightShift.addEventListener("input", () => {
+        prefs.rightShiftBars = Number(el.rngRightShift.value);
+        el.lblRightShift.textContent = prefs.rightShiftBars + " thanh";
+        savePrefs();
         drawChart();
       });
       el.selGlow.addEventListener("change", () => {
         prefs.glow = el.selGlow.value === "on";
-        drawChart();
-      });
-      el.selRefresh.addEventListener("change", () => {
-        prefs.autoRefreshSec = Number(el.selRefresh.value);
-      });
-      el.btnSaveSettings.addEventListener("click", () => {
         savePrefs();
-        scheduleNextSync();
-        updateCountdownLabel();
-        el.settingsModal.classList.add("hidden");
       });
 
       el.btnExportCsv.addEventListener("click", () => {
-        if (!state.rawCsv) return;
-        const blob = new Blob([state.rawCsv], { type: "text/csv;charset=utf-8;" });
+        const lines = ["timestamp,balance,equity,load"];
+        state.allPoints.forEach((p) => lines.push([p.rawTime, p.balance, p.equity, p.load].join(",")));
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -2397,54 +3669,34 @@
         URL.revokeObjectURL(url);
       });
 
-      el.btnDisconnect.addEventListener("click", () => {
-        localStorage.removeItem(STORAGE_GIST_KEY);
-        localStorage.removeItem(STORAGE_POS_UNLOCK);
-        state.gistId = "";
-        state.posUnlocked = false;
-        if (state.tickTimer) clearInterval(state.tickTimer);
-        el.settingsModal.classList.add("hidden");
-        el.appWrap.classList.add("hidden");
-        el.inputGistId.value = "";
-        el.lockError.textContent = "";
-        el.lockOverlay.classList.remove("hidden");
+      el.btnRefresh.addEventListener("click", () => {
+        state.countdownSec = 300;
+        if (state.viewMode === "forexfactory") loadForexFactoryCalendar();
       });
 
       window.addEventListener("resize", () => {
-        if (!el.appWrap.classList.contains("hidden") && state.viewMode === "chart") {
-          resizeCanvas();
-          drawChart();
-        }
+        if (state.viewMode === "chart") resizeCanvas();
       });
+
+      setInterval(() => {
+        state.countdownSec = state.countdownSec > 1 ? state.countdownSec - 1 : 300;
+        const mm = Math.floor(state.countdownSec / 60);
+        const ss = state.countdownSec % 60;
+        el.countdownBadge.textContent = "Tự tải sau " + pad2(mm) + ":" + pad2(ss);
+      }, 1000);
 
       // ===== BOOT =====
-      loadPrefs();
-      getPasswordToken().then((expectedToken) => {
-        try {
-          if (localStorage.getItem(STORAGE_POS_UNLOCK) === expectedToken) {
-            state.posUnlocked = true;
-          }
-        } catch (e) {}
-        updateFloatBadge();
-      });
-
-      // Tự động nhận Gist ID từ link (?id=...) để gửi cho khách xem thẳng đồ thị
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlId = extractGistId(urlParams.get("id") || "");
-      const savedId = urlId || localStorage.getItem(STORAGE_GIST_KEY);
-
-      if (savedId) {
-        state.gistId = savedId;
-        if (urlId) {
-          try { localStorage.setItem(STORAGE_GIST_KEY, urlId); } catch (e) {}
-        }
-        el.appWrap.classList.remove("hidden");
+      window.onload = function () {
+        loadPrefs();
+        loadTvFavorites();
+        loadJournal();
+        loadAlertsAndTg();
+        state.allPoints = buildDemoHistory();
+        state.positions = buildDemoPositions();
+        applyTimeframe();
         resizeCanvas();
-        fetchGistData(savedId, false);
-        startCountdownLoop();
-      } else {
-        el.lockOverlay.classList.remove("hidden");
-      }
+        requestAnimationFrame(animateLoop);
+      };
     })();
   </script>
 </body>
