@@ -3633,11 +3633,44 @@
         ctx.strokeRect(padLeft + 0.5, padTop + 0.5, plotW, topH);
         ctx.strokeRect(padLeft + 0.5, botTop + 0.5, plotW, botH);
 
-        ctx.fillStyle = COLORS.text;
-        ctx.font = (isMobile ? "700 10px " : "700 11px ") + getComputedStyle(document.body).fontFamily;
+        // ===== TIÊU ĐỀ DEPOSIT LOAD (%) + ĐỈNH TỪNG CHẠM =====
+        const peakLoadColor = getLoadColor(maxLoad).border;
+        const labelY = padTop + topH + gapMid * 0.54;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillText("DEPOSIT LOAD (%)", padLeft, padTop + topH + gapMid * 0.54);
+
+        // 1. Chữ "DEPOSIT LOAD (%)"
+        ctx.fillStyle = COLORS.text;
+        ctx.font = (isMobile ? "700 10px " : "700 11px ") + getComputedStyle(document.body).fontFamily;
+        const baseLbl = "DEPOSIT LOAD (%)";
+        ctx.fillText(baseLbl, padLeft, labelY);
+        const wBase = ctx.measureText(baseLbl).width;
+
+        // 2. Dấu gạch giữa " — "
+        ctx.fillStyle = "#64748B";
+        const sepLbl = "  —  ";
+        ctx.fillText(sepLbl, padLeft + wBase, labelY);
+        const wSep = ctx.measureText(sepLbl).width;
+
+        // 3. Con số Đỉnh từng chạm (tự đổi màu theo ngưỡng an toàn)
+        ctx.fillStyle = peakLoadColor;
+        ctx.font = (isMobile ? "700 10px " : "700 11px ") + "ui-monospace, Consolas, monospace";
+        ctx.fillText("Đỉnh: " + maxLoad.toFixed(2) + "%", padLeft + wBase + wSep, labelY);
+
+        // 4. Đường nét đứt mảnh đánh dấu mức Đỉnh trên khung Deposit Load
+        if (maxLoad > 0) {
+          const yPeak = Math.round(yBotAt(maxLoad)) + 0.5;
+          ctx.save();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = peakLoadColor;
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, yPeak);
+          ctx.lineTo(padLeft + plotW, yPeak);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         for (let i = 0; i < data.length; i++) {
           const x = xAt(i);
