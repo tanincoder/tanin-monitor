@@ -3669,7 +3669,7 @@
         ctx.font = (isMobile ? "700 10px " : "700 11px ") + "ui-monospace, Consolas, monospace";
         ctx.fillText("Đỉnh: " + maxLoad.toFixed(2) + "%", padLeft + wBase + wSep, labelY);
 
-        // 4. Đường nét đứt mảnh đánh dấu mức Đỉnh trên khung Deposit Load (từ đúng cột đỉnh kéo sang phải)
+        // 4. Đường nét đứt + chữ Đỉnh ngay trên cột Deposit Load cao nhất
         if (maxLoad > 0) {
           const yPeakLoad = Math.round(yBotAt(maxLoad)) + 0.5;
           const xPeakLoad = xAt(maxLoadIdx);
@@ -3683,9 +3683,25 @@
           ctx.lineTo(padLeft + plotW, yPeakLoad);
           ctx.stroke();
           ctx.restore();
+
+          // Vẽ chữ "Đỉnh: X.XX%" ngay trên đỉnh cột cao nhất
+          ctx.save();
+          const loadPeakTxt = "Đỉnh: " + maxLoad.toFixed(2) + "%";
+          ctx.font = (isMobile ? "700 9.5px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
+          const twL = ctx.measureText(loadPeakTxt).width;
+          const txL = Math.max(padLeft + twL / 2 + 4, Math.min(padLeft + plotW - twL / 2 - 4, xPeakLoad));
+          const tyL = Math.max(botTop + 10, yPeakLoad - 9);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#080C12";
+          ctx.strokeText(loadPeakTxt, txL, tyL);
+          ctx.fillStyle = peakLoadColor;
+          ctx.fillText(loadPeakTxt, txL, tyL);
+          ctx.restore();
         }
 
-        // 5. Đường nét đứt mảnh đánh dấu mức Đỉnh trên khung Equity (từ đúng điểm đỉnh kéo sang phải)
+        // 5. Đường nét đứt + chữ Đỉnh ngay trên điểm Equity cao nhất
         if (isFinite(maxEq)) {
           const yPeakEq = Math.round(yTopAt(maxEq)) + 0.5;
           const xPeakEq = xAt(maxEqIdx);
@@ -3698,6 +3714,22 @@
           ctx.moveTo(xPeakEq, yPeakEq);
           ctx.lineTo(padLeft + plotW, yPeakEq);
           ctx.stroke();
+          ctx.restore();
+
+          // Vẽ chữ "Đỉnh: $..." ngay trên đỉnh Equity cao nhất
+          ctx.save();
+          const eqPeakTxt = "Đỉnh: " + fmtMoney(maxEq, false);
+          ctx.font = (isMobile ? "700 9.5px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
+          const twE = ctx.measureText(eqPeakTxt).width;
+          const txE = Math.max(padLeft + twE / 2 + 4, Math.min(padLeft + plotW - twE / 2 - 4, xPeakEq));
+          const tyE = Math.max(padTop + 10, yPeakEq - 9);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#080C12";
+          ctx.strokeText(eqPeakTxt, txE, tyE);
+          ctx.fillStyle = COLORS.equity;
+          ctx.fillText(eqPeakTxt, txE, tyE);
           ctx.restore();
         }
 
