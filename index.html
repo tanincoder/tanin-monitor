@@ -224,6 +224,11 @@
       position: relative;
       animation: livePulse26 2.6s ease-in-out infinite;
     }
+    .status-pill.weekend .pulse-dot,
+    .status-pill.error .pulse-dot {
+      animation: none;
+      box-shadow: none;
+    }
     @keyframes livePulse26 {
       0%, 100% {
         opacity: 1;
@@ -3536,6 +3541,7 @@
         const botTop = padTop + topH + gapMid;
 
         let rawMinY = Infinity, rawMaxY = -Infinity, maxBal = -Infinity, maxLoad = 0;
+        let maxEq = -Infinity, maxEqIdx = 0, maxLoadIdx = 0;
         for (let i = 0; i < data.length; i++) {
           const p = data[i];
           if (p.balance < rawMinY) rawMinY = p.balance;
@@ -3543,7 +3549,8 @@
           if (p.balance > rawMaxY) rawMaxY = p.balance;
           if (p.equity > rawMaxY)  rawMaxY = p.equity;
           if (p.balance > maxBal)  maxBal = p.balance;
-          if (p.load > maxLoad)    maxLoad = p.load;
+          if (p.equity > maxEq)    { maxEq = p.equity; maxEqIdx = i; }
+          if (p.load > maxLoad)    { maxLoad = p.load; maxLoadIdx = i; }
         }
 
         const padSpan = Math.max(80, (rawMaxY - rawMinY) * 0.08);
@@ -3662,17 +3669,34 @@
         ctx.font = (isMobile ? "700 10px " : "700 11px ") + "ui-monospace, Consolas, monospace";
         ctx.fillText("Đỉnh: " + maxLoad.toFixed(2) + "%", padLeft + wBase + wSep, labelY);
 
-        // 4. Đường nét đứt mảnh đánh dấu mức Đỉnh trên khung Deposit Load
+        // 4. Đường nét đứt mảnh đánh dấu mức Đỉnh trên khung Deposit Load (từ đúng cột đỉnh kéo sang phải)
         if (maxLoad > 0) {
-          const yPeak = Math.round(yBotAt(maxLoad)) + 0.5;
+          const yPeakLoad = Math.round(yBotAt(maxLoad)) + 0.5;
+          const xPeakLoad = xAt(maxLoadIdx);
           ctx.save();
           ctx.setLineDash([3, 4]);
           ctx.strokeStyle = peakLoadColor;
           ctx.globalAlpha = 0.28;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(padLeft, yPeak);
-          ctx.lineTo(padLeft + plotW, yPeak);
+          ctx.moveTo(xPeakLoad, yPeakLoad);
+          ctx.lineTo(padLeft + plotW, yPeakLoad);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. Đường nét đứt mảnh đánh dấu mức Đỉnh trên khung Equity (từ đúng điểm đỉnh kéo sang phải)
+        if (isFinite(maxEq)) {
+          const yPeakEq = Math.round(yTopAt(maxEq)) + 0.5;
+          const xPeakEq = xAt(maxEqIdx);
+          ctx.save();
+          ctx.setLineDash([3, 4]);
+          ctx.strokeStyle = COLORS.equity;
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(xPeakEq, yPeakEq);
+          ctx.lineTo(padLeft + plotW, yPeakEq);
           ctx.stroke();
           ctx.restore();
         }
@@ -3767,11 +3791,6 @@
               : "rgba(0, 255, 0, " + ringAlpha.toFixed(3) + ")"));
         ctx.lineWidth = 1.6;
         ctx.stroke();
-
-        ctx.fillStyle = loadColorHex;
-        ctx.beginPath();
-        ctx.arc(lastX, lastLoadY, 3.8, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
 
         // Crosshair on hover/touch
