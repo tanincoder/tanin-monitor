@@ -1564,6 +1564,7 @@
             <option value="NZD">NZD</option>
           </select>
           <button id="btnRefreshFF" class="icon-btn" title="Tải lại lịch kinh tế">↻</button>
+          <button id="btnOpenFFMonth" class="icon-btn" title="Mở lịch tháng gốc trên Forex Factory" style="border-color:rgba(245,158,11,0.45);color:#F59E0B;">🌐 Lịch tháng FF</button>
           <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
         </div>
       </div>
@@ -3963,6 +3964,13 @@
         renderForexFactoryTable();
       });
       el.btnRefreshFF.addEventListener("click", () => loadForexFactoryCalendar());
+      document.getElementById("btnOpenFFMonth").addEventListener("click", () => {
+     const bounds = getFFDateBounds(state.ffRangeFilter);
+     const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+     const d = bounds.start;
+     const url = "https://www.forexfactory.com/calendar?month=" + months[d.getMonth()] + "." + d.getFullYear();
+     window.open(url, "_blank", "noopener");
+   });
 
       // Journal Events
       el.btnJournalAddRow.addEventListener("click", () => {
