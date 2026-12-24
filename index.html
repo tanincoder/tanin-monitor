@@ -1372,8 +1372,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 7px;
-      min-width: 110px;
+      gap: 8px;
+      min-width: 136px;
+    }
+    .port-share-val {
+      display: inline-block;
+      min-width: 72px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
     .port-share-track {
       width: 54px;
@@ -1781,6 +1787,11 @@
           <span class="ff-source-badge" id="portDataSourceBadge">● Live Open Positions</span>
         </div>
         <div class="ff-controls">
+          <div class="tf-group" id="portScopeGroup" title="Chọn phạm vi dữ liệu danh mục">
+            <button class="tf-btn active" data-pscope="ALL">Tổng (Đóng+Mở)</button>
+            <button class="tf-btn" data-pscope="CLOSED">Đã đóng</button>
+            <button class="tf-btn" data-pscope="OPEN">Đang mở</button>
+          </div>
           <div class="tf-group" id="portTfGroup">
             <button class="tf-btn" data-ptf="1M">1M</button>
             <button class="tf-btn" data-ptf="1Q">1Q</button>
@@ -1963,7 +1974,7 @@
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và iPhone">☁ Mây: Chưa gắn Token</span>
       </div>
       <div class="footer-right-group" style="flex-wrap:wrap;">
-        <div class="storage-meter" id="storageMeter" title="Dung lượng lưu trữ Cloud Gist và Ảnh Nhật ký cục bộ (IndexedDB)">
+        <div class="storage-meter" id="storageMeter" style="cursor:pointer;" title="Bấm để xem &amp; dọn dẹp file/ảnh lưu cục bộ (IndexedDB)">
           <span>💾</span>
           <div class="storage-bar-track"><div id="storageBarFill" class="storage-bar-fill"></div></div>
           <span id="storageMeterText">Đang đo...</span>
@@ -2210,6 +2221,13 @@
             </div>
           </div>
 
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <button type="button" id="btnPickTimeFile" class="icon-btn" style="font-size:11px;padding:4px 9px;border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">📎 Đính kèm Ảnh / Excel / File</button>
+            <span id="lblTimeFileName" style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">Chưa đính kèm file</span>
+            <button type="button" id="btnClearTimeFile" class="j-mini-btn hidden" style="color:#FF6B6B;">✕ Bỏ file</button>
+            <input type="file" id="inpTimeFile" class="hidden" accept="image/*,.xlsx,.xls,.csv,.pdf,.doc,.docx,.txt" />
+          </div>
+
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <button id="btnTestTimeSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
             <button id="btnAddTimeAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-profit);color:var(--accent-profit);background:rgba(0,230,118,0.12);">+ Thêm lịch nhắc</button>
@@ -2248,6 +2266,25 @@
 
       <div class="modal-actions" style="justify-content:flex-end;">
         <button id="btnDoneAlertsModal" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HỘP THOẠI QUẢN LÝ & DỌN DẸP BỘ NHỚ CỤC BỘ (INDEXEDDB) ===== -->
+  <div id="storageModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>💾 Quản lý bộ nhớ cục bộ (Ảnh &amp; File đính kèm)</h3>
+        <button id="btnCloseStorageModal" class="icon-btn">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px;">
+        Ảnh Nhật ký và File đính kèm (Excel/Ảnh) được lưu an toàn trong bộ nhớ <strong>IndexedDB</strong> trên máy tính này (không tốn dung lượng GitHub). Anh có thể xóa bớt từng file cũ bất cứ lúc nào.
+      </p>
+      <div id="storageModalSummary" style="font-size:12px;font-family:var(--font-mono);color:var(--accent-balance);margin-bottom:10px;">--</div>
+      <div id="storageFileList" class="alert-list" style="max-height:260px;"></div>
+      <div class="modal-actions">
+        <button id="btnClearAllLocalFiles" class="btn-danger">🗑 Xóa toàn bộ file cục bộ</button>
+        <button id="btnDoneStorageModal" class="icon-btn" style="border-color:#00BFFF;color:#00BFFF;">Đóng</button>
       </div>
     </div>
   </div>
@@ -4975,17 +5012,29 @@
       function fmtBytes(b) {
         if (b < 1024) return b + " B";
         if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
-        return (b / (1024 * 1024)).toFixed(2) + " MB";
+        if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + " MB";
+        return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+      }
+
+      async function getRealLocalQuotaBytes() {
+        try {
+          if (navigator.storage && navigator.storage.estimate) {
+            const est = await navigator.storage.estimate();
+            if (est && isFinite(est.quota) && est.quota > 0) return est.quota;
+          }
+        } catch (e) {}
+        return 5 * 1024 * 1024 * 1024; // Dự phòng 5 GB nếu trình duyệt không trả về quota
       }
 
       async function updateStorageMeter() {
         await TaninImgDB.getAllMap();
-        const quotaBytes = 512 * 1024 * 1024; // 512 MB hiển thị chuẩn
+        const quotaBytes = await getRealLocalQuotaBytes();
+        state.localQuotaBytes = quotaBytes;
         const totalUsed = state.idbBytes + state.cloudBytes;
         const pct = Math.min(100, Math.max(2, (totalUsed / quotaBytes) * 100));
         el2.storageBarFill.style.width = pct.toFixed(1) + "%";
         el2.storageBarFill.style.background = pct > 80 ? "#FF5252" : (pct > 50 ? "#F59E0B" : "#00E676");
-        el2.storageMeterText.textContent = "Mây: " + fmtBytes(state.cloudBytes) + " • Ảnh: " + fmtBytes(state.idbBytes) + " / 512 MB";
+        el2.storageMeterText.textContent = "Mây: " + fmtBytes(state.cloudBytes) + " • Ảnh: " + fmtBytes(state.idbBytes) + " / " + fmtBytes(quotaBytes);
       }
 
       // Di chuyển ảnh cũ từ localStorage sang IndexedDB nếu có
@@ -5351,7 +5400,15 @@
           return;
         }
 
-        const sorted = groups.slice().sort((a, b) => b.net - a.net).slice(0, 8);
+        const posList = groups.filter((g) => g.net >= 0).sort((a, b) => b.net - a.net);
+        const negList = groups.filter((g) => g.net < 0).sort((a, b) => a.net - b.net);
+        const maxRows = 8;
+        let negTake = Math.min(3, negList.length);
+        let posTake = Math.min(maxRows - negTake, posList.length);
+        if (posTake + negTake < maxRows && negList.length > negTake) {
+          negTake = Math.min(maxRows - posTake, negList.length);
+        }
+        const sorted = posList.slice(0, posTake).concat(negList.slice(0, negTake).reverse());
         const maxAbs = Math.max(1, ...sorted.map((g) => Math.abs(g.net)));
         const padL = 62, padR = 56, padT = 6, padB = 6;
         const plotW = Math.max(40, w - padL - padR);
@@ -5404,9 +5461,9 @@
         const w = rect.width, h = rect.height;
         c.clearRect(0, 0, w, h);
 
-        const posGroups = groups.filter((g) => g.net > 0).sort((a, b) => b.net - a.net);
-        const sumPos = posGroups.reduce((s, g) => s + g.net, 0);
-        if (!posGroups.length || sumPos <= 0) {
+        const rawPos = groups.filter((g) => g.net > 0).sort((a, b) => b.net - a.net);
+        const sumPos = rawPos.reduce((s, g) => s + g.net, 0);
+        if (!rawPos.length || sumPos <= 0) {
           c.fillStyle = "#64748B";
           c.font = "600 12px sans-serif";
           c.textAlign = "center";
@@ -5414,7 +5471,13 @@
           return;
         }
 
-        const palette = ["#00E676", "#00BFFF", "#F59E0B", "#A78BFA", "#34D399", "#38BDF8", "#FB7185", "#94A3B8"];
+        let posGroups = rawPos.slice(0, 5);
+        if (rawPos.length > 5) {
+          const restNet = rawPos.slice(5).reduce((s, g) => s + g.net, 0);
+          posGroups.push({ symbol: "Khác", net: restNet, isOther: true });
+        }
+
+        const palette = ["#00E676", "#00BFFF", "#F59E0B", "#A78BFA", "#34D399", "#64748B"];
         const r = Math.min(h * 0.43, w * 0.25);
         const cx = r + 14;
         const cy = h / 2;
@@ -5426,7 +5489,7 @@
           c.moveTo(cx, cy);
           c.arc(cx, cy, r, startAngle, startAngle + slice);
           c.closePath();
-          c.fillStyle = palette[idx % palette.length];
+          c.fillStyle = g.isOther ? "#64748B" : palette[idx % palette.length];
           c.fill();
           startAngle += slice;
         });
@@ -5459,7 +5522,7 @@
           const g = posGroups[i];
           const pct = (g.net / sumPos) * 100;
           const y = startY + i * lineH;
-          c.fillStyle = palette[i % palette.length];
+          c.fillStyle = g.isOther ? "#64748B" : palette[i % palette.length];
           c.fillRect(legX, y - 4, 8, 8);
           c.fillStyle = "#E2E8F0";
           c.fillText(g.symbol.slice(0, 7) + " " + pct.toFixed(1) + "%", legX + 13, y);
@@ -5516,7 +5579,7 @@
                 '<td class="' + posMoneyClass(g.comm) + '">' + fmtPosMoney(g.comm) + "</td>" +
                 '<td class="' + posMoneyClass(g.swap) + '">' + fmtPosMoney(g.swap) + "</td>" +
                 '<td class="' + posMoneyClass(g.net) + '" style="font-weight:700;">' + fmtPosMoney(g.net) + "</td>" +
-                '<td><div class="port-share-cell"><div class="port-share-track"><div class="port-share-fill" style="width:' + barW.toFixed(1) + '%;background:' + barColor + ';"></div></div><span class="' + posMoneyClass(g.net) + '">' + (sharePct >= 0 ? "+" : "") + sharePct.toFixed(1) + '%</span></div></td>' +
+                '<td><div class="port-share-cell"><div class="port-share-track"><div class="port-share-fill" style="width:' + barW.toFixed(1) + '%;background:' + barColor + ';"></div></div><span class="port-share-val ' + posMoneyClass(g.net) + '">' + (sharePct >= 0 ? "+" : "-") + Math.abs(sharePct).toFixed(2).padStart(6, "0") + '%</span></div></td>' +
               "</tr>"
             );
           }).join("");
@@ -5757,6 +5820,326 @@
       setInterval(checkTimeAlertsTick, 1000);
       window.addEventListener("resize", () => {
         if (state.viewMode === "portfolio") renderPortfolioView();
+      });
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V3: FILE ĐÍNH KÈM LỊCH NHẮC + TELEGRAM FILE + DỌN BỘ NHỚ =
+      // =========================================================================
+      state.portScope = "ALL"; // "ALL" | "CLOSED" | "OPEN"
+      state.pendingTimeFile = null; // { name, type, size, dataUrl }
+
+      const el3 = {
+        portScopeGroup:       document.getElementById("portScopeGroup"),
+        btnPickTimeFile:      document.getElementById("btnPickTimeFile"),
+        lblTimeFileName:      document.getElementById("lblTimeFileName"),
+        btnClearTimeFile:     document.getElementById("btnClearTimeFile"),
+        inpTimeFile:          document.getElementById("inpTimeFile"),
+        storageMeter:         document.getElementById("storageMeter"),
+        storageModal:         document.getElementById("storageModal"),
+        btnCloseStorageModal: document.getElementById("btnCloseStorageModal"),
+        btnDoneStorageModal:  document.getElementById("btnDoneStorageModal"),
+        storageModalSummary:  document.getElementById("storageModalSummary"),
+        storageFileList:      document.getElementById("storageFileList"),
+        btnClearAllLocalFiles:document.getElementById("btnClearAllLocalFiles")
+      };
+
+      // Mở rộng TaninImgDB để lưu kèm tên file & loại file (ảnh, Excel, PDF...)
+      TaninImgDB.putFile = async function (id, fileObj) {
+        const db = await this.open();
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction("images", "readwrite");
+          tx.objectStore("images").put({
+            id: id,
+            dataUrl: fileObj.dataUrl,
+            name: fileObj.name || id,
+            type: fileObj.type || "application/octet-stream",
+            size: fileObj.size || (fileObj.dataUrl || "").length
+          });
+          tx.oncomplete = () => { updateStorageMeter(); resolve(); };
+          tx.onerror = () => resolve();
+        });
+      };
+
+      TaninImgDB.getAllRecords = async function () {
+        const db = await this.open();
+        if (!db) return [];
+        return new Promise((resolve) => {
+          const tx = db.transaction("images", "readonly");
+          const req = tx.objectStore("images").getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      };
+
+      TaninImgDB.getOne = async function (id) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction("images", "readonly");
+          const req = tx.objectStore("images").get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      };
+
+      TaninImgDB.clearAll = async function () {
+        const db = await this.open();
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction("images", "readwrite");
+          tx.objectStore("images").clear();
+          tx.oncomplete = () => { updateStorageMeter(); resolve(); };
+          tx.onerror = () => resolve();
+        });
+      };
+
+      // Chọn file đính kèm cho Lịch nhắc thời gian
+      el3.btnPickTimeFile.addEventListener("click", () => {
+        el3.inpTimeFile.value = "";
+        el3.inpTimeFile.click();
+      });
+
+      el3.btnClearTimeFile.addEventListener("click", () => {
+        state.pendingTimeFile = null;
+        el3.lblTimeFileName.textContent = "Chưa đính kèm file";
+        el3.btnClearTimeFile.classList.add("hidden");
+      });
+
+      el3.inpTimeFile.addEventListener("change", () => {
+        const file = el3.inpTimeFile.files && el3.inpTimeFile.files[0];
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) {
+          showAlertToast("⚠ File quá lớn", "Vui lòng chọn file dưới 15 MB để gửi Telegram mượt mà.", "");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.pendingTimeFile = {
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            size: file.size,
+            dataUrl: reader.result
+          };
+          el3.lblTimeFileName.textContent = "📎 " + file.name + " (" + fmtBytes(file.size) + ")";
+          el3.btnClearTimeFile.classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Chuyển dataUrl thành Blob để gửi file thật qua Telegram
+      function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(",");
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/octet-stream";
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+
+      async function sendTelegramAttachment(fileRec, captionText) {
+        const token = (state.tgConfig.token || "").trim();
+        const chatId = (state.tgConfig.chatId || "").trim();
+        if (!token || !chatId || !fileRec || !fileRec.dataUrl) return false;
+        try {
+          const isImg = String(fileRec.type || "").startsWith("image/");
+          const endpoint = isImg ? "sendPhoto" : "sendDocument";
+          const fieldName = isImg ? "photo" : "document";
+          const form = new FormData();
+          form.append("chat_id", chatId);
+          form.append(fieldName, dataUrlToBlob(fileRec.dataUrl), fileRec.name || "attachment");
+          if (captionText) form.append("caption", captionText.slice(0, 1000));
+          const resp = await fetch("https://api.telegram.org/bot" + encodeURIComponent(token) + "/" + endpoint, {
+            method: "POST",
+            body: form
+          });
+          return resp.ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Hook nút Thêm lịch nhắc để lưu file đính kèm vào IndexedDB
+      el2.btnAddTimeAlert.addEventListener("click", async () => {
+        if (!state.pendingTimeFile || !state.timeAlerts.length) return;
+        const newest = state.timeAlerts[0];
+        if (!newest || newest.fileId) return;
+        const fid = "tfile_" + newest.id;
+        newest.fileId = fid;
+        newest.fileName = state.pendingTimeFile.name;
+        newest.fileType = state.pendingTimeFile.type;
+        await TaninImgDB.putFile(fid, state.pendingTimeFile);
+        state.pendingTimeFile = null;
+        el3.lblTimeFileName.textContent = "Chưa đính kèm file";
+        el3.btnClearTimeFile.classList.add("hidden");
+        saveTimeAlerts(true);
+        renderTimeAlertList();
+      });
+
+      // Ghi đè renderTimeAlertList để hiện nút bấm mở/tải file đính kèm
+      const _origRenderTimeAlertList = renderTimeAlertList;
+      renderTimeAlertList = function () {
+        if (!state.timeAlerts.length) {
+          el2.timeAlertList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Chưa có lịch nhắc thời gian nào.</div>';
+          return;
+        }
+        el2.timeAlertList.innerHTML = state.timeAlerts.map((a) => {
+          const maxT = Math.max(1, a.maxTriggers || 5);
+          const curT = Math.max(0, a.triggerCount || 0);
+          const isDone = curT >= maxT;
+          const fileTag = a.fileName
+            ? '<button type="button" class="j-mini-btn" data-open-tfile="' + escapeHtml(a.fileId) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);margin-top:3px;" title="Bấm để xem ảnh hoặc tải file về">📎 ' + escapeHtml(a.fileName) + '</button>'
+            : '';
+          return (
+            '<div class="alert-item' + (isDone ? " alert-done" : "") + '">' +
+              '<div class="alert-item-main">' +
+                '<div class="alert-item-title">' +
+                  '<span style="color:var(--accent-profit);">' + escapeHtml(fmtIsoToYYYYMMDDHHmm(a.targetTime)) + '</span>' +
+                  (a.title ? '<span>• ' + escapeHtml(a.title) + '</span>' : '') +
+                  '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
+                '</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + ' (Nghỉ ' + (a.intervalMin || 1) + 'p)</div>' +
+                (fileTag ? '<div>' + fileTag + '</div>' : '') +
+              '</div>' +
+              '<div class="alert-item-actions">' +
+                '<button class="j-mini-btn" data-toggle-talert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
+                '<button class="j-mini-btn" data-test-talert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử lịch nhắc">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-reset-talert="' + escapeHtml(a.id) + '" title="Đặt lại về 0/' + maxT + '">↺</button>' +
+                '<button class="j-mini-btn" data-del-talert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa lịch nhắc">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      };
+
+      // Click mở file đính kèm trong danh sách lịch nhắc
+      el2.timeAlertList.addEventListener("click", async (e) => {
+        const openBtn = e.target.closest("[data-open-tfile]");
+        if (!openBtn) return;
+        const rec = await TaninImgDB.getOne(openBtn.dataset.openTfile);
+        if (!rec || !rec.dataUrl) {
+          showAlertToast("ℹ Không tìm thấy file cục bộ", "File đính kèm được lưu trên máy tạo lịch (IndexedDB), không tự đồng bộ file nặng qua Gist.", "");
+          return;
+        }
+        if (String(rec.type || "").startsWith("image/")) {
+          el.imgLightboxTarget.src = rec.dataUrl;
+          el.imgLightbox.classList.remove("hidden");
+        } else {
+          const a = document.createElement("a");
+          a.href = rec.dataUrl;
+          a.download = rec.name || "file_dinh_kem";
+          a.click();
+        }
+      });
+
+      // Ghi đè triggerTimeAlertItem để gửi luôn file đính kèm qua Telegram (chỉ gửi file ở lần báo đầu tiên cho gọn)
+      const _origTriggerTimeAlert = triggerTimeAlertItem;
+      triggerTimeAlertItem = async function (item, isManualTest) {
+        _origTriggerTimeAlert(item, isManualTest);
+        if (item.fileId && (item.triggerCount === 1 || isManualTest)) {
+          const rec = await TaninImgDB.getOne(item.fileId);
+          if (rec && rec.dataUrl) {
+            const cap = "📎 File đính kèm: " + (item.title || rec.name || "");
+            sendTelegramAttachment(rec, cap);
+          }
+        }
+      };
+
+      // ----- QUẢN LÝ & DỌN DẸP BỘ NHỚ CỤC BỘ (BẤM VÀO THANH ĐO DUNG LƯỢNG) -----
+      async function renderStorageModal() {
+        const recs = await TaninImgDB.getAllRecords();
+        let totalB = 0;
+        recs.forEach((r) => { totalB += (r.dataUrl || "").length; });
+        const qB = state.localQuotaBytes || (await getRealLocalQuotaBytes()); el3.storageModalSummary.textContent = "Đang dùng: " + fmtBytes(totalB) + " / " + fmtBytes(qB) + " (" + recs.length + " tệp cục bộ)";
+        if (!recs.length) {
+          el3.storageFileList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:12px 0;">Bộ nhớ cục bộ đang trống sạch (0 tệp).</div>';
+          return;
+        }
+        el3.storageFileList.innerHTML = recs.map((r) => {
+          const label = r.name || (String(r.id).startsWith("tfile_") ? "File lịch nhắc" : "Ảnh Nhật ký");
+          return (
+            '<div class="alert-item">' +
+              '<div class="alert-item-main">' +
+                '<div class="alert-item-title"><span>📄 ' + escapeHtml(label) + '</span></div>' +
+                '<div class="alert-item-note">Dung lượng: ' + fmtBytes((r.dataUrl || "").length) + '</div>' +
+              '</div>' +
+              '<button class="j-mini-btn" data-del-idb="' + escapeHtml(r.id) + '" style="color:#FF6B6B;">🗑 Xóa</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      el3.storageMeter.addEventListener("click", () => {
+        renderStorageModal();
+        el3.storageModal.classList.remove("hidden");
+      });
+      function closeStorageModal() { el3.storageModal.classList.add("hidden"); }
+      el3.btnCloseStorageModal.addEventListener("click", closeStorageModal);
+      el3.btnDoneStorageModal.addEventListener("click", closeStorageModal);
+      el3.storageModal.addEventListener("click", (e) => { if (e.target === el3.storageModal) closeStorageModal(); });
+      el3.storageFileList.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-del-idb]");
+        if (!btn) return;
+        await TaninImgDB.del(btn.dataset.delIdb);
+        renderStorageModal();
+      });
+      el3.btnClearAllLocalFiles.addEventListener("click", async () => {
+        if (!window.confirm("Xóa toàn bộ ảnh Nhật ký & file đính kèm lưu cục bộ trên máy này?")) return;
+        await TaninImgDB.clearAll();
+        renderStorageModal();
+      });
+
+      // ----- BỔ SUNG 3 CHẾ ĐỘ PHẠM VI CHO TAB PORTFOLIO (TỔNG | ĐÃ ĐÓNG | ĐANG MỞ) -----
+      const _origGetFilteredPort = getFilteredPortfolioItems;
+      getFilteredPortfolioItems = function () {
+        const lv = state.live || {};
+        const openList = Array.isArray(lv.positions) ? lv.positions : [];
+        const closedList = Array.isArray(state.deals) ? state.deals : [];
+        let combined = [];
+
+        if (state.portScope === "OPEN") {
+          combined = openList;
+          el2.portDataSourceBadge.textContent = "● Đang mở (" + openList.length + " lệnh)";
+        } else if (state.portScope === "CLOSED") {
+          combined = closedList;
+          el2.portDataSourceBadge.textContent = closedList.length
+            ? ("● Lịch sử đã đóng (" + closedList.length + " lệnh)")
+            : "● Chưa có file deals.csv từ MT5";
+        } else {
+          combined = closedList.concat(openList);
+          el2.portDataSourceBadge.textContent = closedList.length
+            ? ("● Tổng hợp: " + closedList.length + " đóng + " + openList.length + " mở")
+            : ("● Live Open (" + openList.length + " lệnh) — Chờ deals.csv");
+        }
+
+        const fromVal = el2.portDateFrom.value ? new Date(el2.portDateFrom.value + "T00:00:00").getTime() : 0;
+        const toVal   = el2.portDateTo.value   ? new Date(el2.portDateTo.value + "T23:59:59").getTime() : 0;
+
+        let cutoffMs = 0;
+        if (!fromVal && !toVal && state.portTf !== "ALL") {
+          const daysMap = { "1M": 30, "1Q": 90, "6M": 180, "1Y": 365 };
+          cutoffMs = Date.now() - (daysMap[state.portTf] || 3650) * 86400000;
+        }
+
+        return combined.filter((p) => {
+          const d = parseMT5Time(p.time || "");
+          if (!d) return true;
+          const ts = d.getTime();
+          if (fromVal && ts < fromVal) return false;
+          if (toVal && ts > toVal) return false;
+          if (cutoffMs && ts < cutoffMs) return false;
+          return true;
+        });
+      };
+
+      el3.portScopeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tf-btn");
+        if (!btn) return;
+        el3.portScopeGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.portScope = btn.dataset.pscope;
+        renderPortfolioView();
       });
 
     })();
