@@ -5205,9 +5205,7 @@
         showAlertToast(headTitle, bodyMsg, counterLabel);
 
         if (state.tgConfig.token && state.tgConfig.chatId) {
-          sendTelegramPush(headTitle + "
-" + bodyMsg + "
-[" + counterLabel + "]");
+          sendTelegramPush(headTitle + "\n" + bodyMsg + "\n[" + counterLabel + "]");
         }
       }
 
@@ -5256,9 +5254,7 @@
 
       // ----- D. BẢNG TỔNG HỢP DANH MỤC (PORTFOLIO SUMMARY - TAB 6) -----
       function parseDealsCsv(csvText) {
-        const rows = (csvText || "").split(/
-?
-/);
+        const rows = (csvText || "").split(/\r?\n/);
         const out = [];
         for (let i = 0; i < rows.length; i++) {
           const line = rows[i].trim();
