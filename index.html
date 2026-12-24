@@ -2151,7 +2151,7 @@
           <div class="pos-sum-group">
             <span class="pos-sum-item">Commission:<strong id="posSumComm">0.00</strong></span>
             <span class="pos-sum-item">Swap:<strong id="posSumSwap">0.00</strong></span>
-            <span class="pos-sum-item">Floating P&amp;L:<strong id="posSumProfit">0.00</strong></span>
+            <span class="pos-sum-item"><span id="posSumProfitLabel">Floating P&amp;L:</span><strong id="posSumProfit">0.00</strong></span>
           </div>
         </div>
       </div>
@@ -2489,6 +2489,7 @@
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <button id="btnTestSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
             <button id="btnAddAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-warn);color:var(--accent-warn);background:rgba(245,158,11,0.12);">+ Thêm cảnh báo giá</button>
+            <button id="btnCancelEditAlert" class="icon-btn hidden" style="border-color:var(--border-active);color:var(--text-secondary);" title="Hủy chỉnh sửa">✕ Hủy</button>
           </div>
 
           <div style="font-size:10.5px;font-weight:700;letter-spacing:0.5px;color:var(--text-secondary);text-transform:uppercase;">
@@ -2548,6 +2549,7 @@
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <button id="btnTestTimeSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
             <button id="btnAddTimeAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-profit);color:var(--accent-profit);background:rgba(0,230,118,0.12);">+ Thêm lịch nhắc</button>
+            <button id="btnCancelEditTimeAlert" class="icon-btn hidden" style="border-color:var(--border-active);color:var(--text-secondary);" title="Hủy chỉnh sửa">✕ Hủy</button>
           </div>
 
           <div style="font-size:10.5px;font-weight:700;letter-spacing:0.5px;color:var(--text-secondary);text-transform:uppercase;">
@@ -3264,7 +3266,10 @@
         el.kpiFloat.textContent = fmtMoney(flt, true);
         el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
         el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
-        el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở";
+        const pendingCount = isFinite(lv.pending_count) ? Number(lv.pending_count) : (Array.isArray(lv.pending_orders) ? lv.pending_orders.length : 0);
+        el.kpiFloatSub.textContent = pendingCount > 0
+          ? ((fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " mở • " + pendingCount + " chờ")
+          : ((fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở");
 
         const netPos = net >= 0;
         el.kpiNet.textContent = fmtMoney(net, true);
@@ -4002,6 +4007,7 @@
               '<div class="alert-item-actions">' +
                 '<button class="j-mini-btn" data-toggle-alert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
                 '<button class="j-mini-btn" data-test-alert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử cảnh báo và tăng bộ đếm">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-edit-alert="' + escapeHtml(a.id) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);" title="Chỉnh sửa cảnh báo này">✎</button>' +
                 '<button class="j-mini-btn" data-reset-alert="' + escapeHtml(a.id) + '" title="Đặt lại số lần báo về 0/' + maxT + '">↺</button>' +
                 '<button class="j-mini-btn" data-del-alert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa cảnh báo">✕</button>' +
               '</div>' +
@@ -5621,6 +5627,7 @@
               '<div class="alert-item-actions">' +
                 '<button class="j-mini-btn" data-toggle-talert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
                 '<button class="j-mini-btn" data-test-talert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử lịch nhắc">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-edit-talert="' + escapeHtml(a.id) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);" title="Chỉnh sửa lịch nhắc &amp; file đính kèm">✎</button>' +
                 '<button class="j-mini-btn" data-reset-talert="' + escapeHtml(a.id) + '" title="Đặt lại về 0/' + maxT + '">↺</button>' +
                 '<button class="j-mini-btn" data-del-talert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa lịch nhắc">✕</button>' +
               '</div>' +
@@ -5635,18 +5642,45 @@
         const out = [];
         for (let i = 0; i < rows.length; i++) {
           const line = rows[i].trim();
-          if (!line || line.toLowerCase().startsWith("time")) continue;
+          if (!line || line.toLowerCase().startsWith("time") || line.toLowerCase().startsWith("ticket")) continue;
           const c = line.split(",");
-          if (c.length < 7) continue;
-          out.push({
-            time: c[0].trim(),
-            symbol: c[1].trim().toUpperCase(),
-            type: c[2].trim().toUpperCase(),
-            volume: Number(c[3] || 0),
-            commission: Number(c[4] || 0),
-            swap: Number(c[5] || 0),
-            profit: Number(c[6] || 0)
-          });
+          if (c.length >= 13) {
+            // Full MT5 format (v1.03+): ticket,time,symbol,type,volume,price_open,sl,tp,price_close,commission,swap,profit,magic,comment
+            out.push({
+              ticket: c[0].trim(),
+              time: c[1].trim(),
+              symbol: c[2].trim().toUpperCase(),
+              type: c[3].trim().toUpperCase(),
+              volume: Number(c[4] || 0),
+              price_open: Number(c[5] || 0),
+              sl: Number(c[6] || 0),
+              tp: Number(c[7] || 0),
+              price_close: Number(c[8] || 0),
+              commission: Number(c[9] || 0),
+              swap: Number(c[10] || 0),
+              profit: Number(c[11] || 0),
+              magic: c[12] ? c[12].trim() : "",
+              comment: c.length >= 14 ? c.slice(13).join(",").trim() : ""
+            });
+          } else if (c.length >= 7) {
+            // Legacy 7-col format (v1.02)
+            out.push({
+              ticket: "",
+              time: c[0].trim(),
+              symbol: c[1].trim().toUpperCase(),
+              type: c[2].trim().toUpperCase(),
+              volume: Number(c[3] || 0),
+              price_open: 0,
+              sl: 0,
+              tp: 0,
+              price_close: 0,
+              commission: Number(c[4] || 0),
+              swap: Number(c[5] || 0),
+              profit: Number(c[6] || 0),
+              magic: "",
+              comment: "Closed"
+            });
+          }
         }
         return out;
       }
@@ -6333,6 +6367,7 @@
               '<div class="alert-item-actions">' +
                 '<button class="j-mini-btn" data-toggle-talert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
                 '<button class="j-mini-btn" data-test-talert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử lịch nhắc">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-edit-talert="' + escapeHtml(a.id) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);" title="Chỉnh sửa lịch nhắc &amp; file đính kèm">✎</button>' +
                 '<button class="j-mini-btn" data-reset-talert="' + escapeHtml(a.id) + '" title="Đặt lại về 0/' + maxT + '">↺</button>' +
                 '<button class="j-mini-btn" data-del-talert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa lịch nhắc">✕</button>' +
               '</div>' +
@@ -6529,7 +6564,9 @@
 
       const _origRenderPositionsTable = renderPositionsTable;
       renderPositionsTable = function () {
+        const profitLblEl = document.getElementById("posSumProfitLabel");
         if (state.ordersTab === "open") {
+          if (profitLblEl) profitLblEl.textContent = "Floating P&L:";
           _origRenderPositionsTable();
           return;
         }
@@ -6537,6 +6574,7 @@
         const lv = state.live || {};
 
         if (state.ordersTab === "pending") {
+          if (profitLblEl) profitLblEl.textContent = "Pending P&L:";
           const pend = Array.isArray(lv.pending_orders) ? lv.pending_orders : [];
           el.posTitle.textContent = "Lệnh đang chờ • Pending Orders (" + pend.length + ")";
           if (!pend.length) {
@@ -6544,8 +6582,11 @@
             el.posSumCount.textContent = "0";
             el.posSumVol.textContent = "0.00";
             el.posSumComm.textContent = "0.00";
+            el.posSumComm.className = "val-zero";
             el.posSumSwap.textContent = "0.00";
+            el.posSumSwap.className = "val-zero";
             el.posSumProfit.textContent = "0.00";
+            el.posSumProfit.className = "val-zero";
             return;
           }
           let sVol = 0;
@@ -6560,8 +6601,8 @@
                 '<td class="col-center"><span class="type-badge ' + (isBuy ? "buy" : "sell") + '">' + escapeHtml(p.type || "PENDING") + "</span></td>" +
                 "<td>" + vol.toFixed(2) + "</td>" +
                 "<td>" + fmtPrice(p.price_open, p.digits) + "</td>" +
-                "<td>" + fmtPrice(p.sl, p.digits) + "</td>" +
-                "<td>" + fmtPrice(p.tp, p.digits) + "</td>" +
+                "<td>" + (Number(p.sl || 0) > 0 ? fmtPrice(p.sl, p.digits) : "0.00000") + "</td>" +
+                "<td>" + (Number(p.tp || 0) > 0 ? fmtPrice(p.tp, p.digits) : "0.00000") + "</td>" +
                 "<td>" + fmtPrice(p.price_current, p.digits) + "</td>" +
                 '<td class="val-zero">0.00</td><td class="val-zero">0.00</td><td class="val-zero">0.00</td>' +
                 '<td class="col-center pos-magic">' + escapeHtml(p.magic || "0") + "</td>" +
@@ -6572,12 +6613,16 @@
           el.posSumCount.textContent = String(pend.length);
           el.posSumVol.textContent = sVol.toFixed(2);
           el.posSumComm.textContent = "0.00";
+          el.posSumComm.className = "val-zero";
           el.posSumSwap.textContent = "0.00";
+          el.posSumSwap.className = "val-zero";
           el.posSumProfit.textContent = "0.00";
+          el.posSumProfit.className = "val-zero";
           return;
         }
 
         // CLOSED DEALS (from deals.csv)
+        if (profitLblEl) profitLblEl.textContent = "Realized P&L (Đã chốt):";
         const allClosed = Array.isArray(state.deals) ? state.deals : [];
         const now = new Date();
         let cutoffMs = 0;
@@ -6607,8 +6652,11 @@
           el.posSumCount.textContent = "0";
           el.posSumVol.textContent = "0.00";
           el.posSumComm.textContent = "0.00";
+          el.posSumComm.className = "val-zero";
           el.posSumSwap.textContent = "0.00";
+          el.posSumSwap.className = "val-zero";
           el.posSumProfit.textContent = "0.00";
+          el.posSumProfit.className = "val-zero";
           return;
         }
 
@@ -6619,20 +6667,30 @@
           const comm = Number(p.commission || 0);
           const swap = Number(p.swap || 0);
           const profit = Number(p.profit || 0);
+          const pOpen = Number(p.price_open || 0) > 0 ? fmtPrice(p.price_open) : "--";
+          const pSl   = Number(p.sl || 0) > 0 ? fmtPrice(p.sl) : (Number(p.price_open || 0) > 0 ? "0.00000" : "--");
+          const pTp   = Number(p.tp || 0) > 0 ? fmtPrice(p.tp) : (Number(p.price_open || 0) > 0 ? "0.00000" : "--");
+          const pClose = Number(p.price_close || 0) > 0 ? fmtPrice(p.price_close) : "--";
+          const tkt = p.ticket ? escapeHtml(p.ticket) : ("#" + (i + 1));
+          const mag = p.magic ? escapeHtml(p.magic) : "--";
+          const cmt = escapeHtml(p.comment || "Closed");
           sumVol += vol; sumComm += comm; sumSwap += swap; sumProfit += profit;
           return (
             "<tr>" +
               '<td class="col-left pos-symbol">' + escapeHtml(p.symbol || "--") + "</td>" +
-              '<td class="col-left pos-ticket">#' + (i + 1) + "</td>" +
+              '<td class="col-left pos-ticket">' + tkt + "</td>" +
               '<td class="col-left pos-time">' + escapeHtml(p.time || "--") + "</td>" +
               '<td class="col-center"><span class="type-badge ' + (isBuy ? "buy" : "sell") + '">' + (isBuy ? "BUY" : "SELL") + "</span></td>" +
               "<td>" + vol.toFixed(2) + "</td>" +
-              "<td>--</td><td>--</td><td>--</td><td>--</td>" +
+              "<td>" + pOpen + "</td>" +
+              "<td>" + pSl + "</td>" +
+              "<td>" + pTp + "</td>" +
+              "<td>" + pClose + "</td>" +
               '<td class="' + posMoneyClass(comm) + '">' + fmtPosMoney(comm) + "</td>" +
               '<td class="' + posMoneyClass(swap) + '">' + fmtPosMoney(swap) + "</td>" +
               '<td class="' + posMoneyClass(profit) + '" style="font-weight:700;">' + fmtPosMoney(profit) + "</td>" +
-              '<td class="col-center pos-magic">--</td>' +
-              '<td class="col-left pos-comment">Closed</td>' +
+              '<td class="col-center pos-magic">' + mag + "</td>" +
+              '<td class="col-left pos-comment">' + cmt + "</td>" +
             "</tr>"
           );
         }).join("");
@@ -7005,6 +7063,8 @@
         ["Vốn gốc:", "Initial Capital:"],
         ["Đỉnh Equity:", "Peak Equity:"],
         ["lệnh mở", "open trades"],
+        [" mở • ", " open • "],
+        [" chờ", " pend"],
         ["từ vốn gốc", "from initial"],
         ["Mức an toàn cao", "High safety"],
         ["Trong vùng kiểm soát", "Under control"],
@@ -7047,6 +7107,7 @@
         ["Tổng Volume:", "Total Volume:"],
         ["Sản phẩm:", "Symbols:"],
         ["Tổng Net P&L:", "Total Net P&L:"],
+        ["Realized P&L (Đã chốt):", "Realized P&L:"],
         // Portfolio
         ["Tổng hợp danh mục • Portfolio Summary", "Portfolio Summary"],
         ["Tổng (Đóng+Mở)", "All (Closed+Open)"],
@@ -7230,6 +7291,9 @@
         ["Lệnh (Buy / Sell / Tổng)", "Số lệnh (Mua / Bán / Tổng)"],
         ["Khối lượng (Buy / Sell / Tổng)", "Khối lượng (Mua / Bán / Tổng)"],
         ["Lãi ròng (Net P&L)", "Lãi / Lỗ ròng"],
+        ["Realized P&L (Đã chốt):", "Lợi nhuận đã chốt:"],
+        ["Floating P&L:", "Lãi/Lỗ thả nổi:"],
+        ["Pending P&L:", "Lệnh chờ:"],
         ["Lịch kinh tế Forex Factory • Tin Đỏ & Nghỉ lễ", "Lịch kinh tế • Tin mạnh & Nghỉ lễ"],
         ["Dự báo (Forecast)", "Dự báo"],
         ["Kỳ trước (Previous)", "Kỳ trước"],
@@ -7404,6 +7468,157 @@
 
       // Áp dụng lại màu chuẩn cho theme đang lưu
       applyTheme(state.theme);
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V8: NÚT EDIT (✎) CHO CẢNH BÁO GIÁ & LỊCH NHẮC + FILE  ====
+      // =========================================================================
+      state.editingPriceAlertId = null;
+      state.editingTimeAlertId = null;
+      state.editingTimeClearOldFile = false;
+
+      const btnCancelEditAlert = document.getElementById("btnCancelEditAlert");
+      const btnCancelEditTimeAlert = document.getElementById("btnCancelEditTimeAlert");
+
+      function cancelEditPriceAlert() {
+        state.editingPriceAlertId = null;
+        el.btnAddAlert.textContent = (state.lang === "en") ? "+ Add Price Alert" : "+ Thêm cảnh báo giá";
+        btnCancelEditAlert.classList.add("hidden");
+        el.inpAlertPrice.value = "";
+        el.inpAlertNote.value = "";
+      }
+
+      function cancelEditTimeAlert() {
+        state.editingTimeAlertId = null;
+        state.editingTimeClearOldFile = false;
+        state.pendingTimeFile = null;
+        el2.btnAddTimeAlert.textContent = (state.lang === "en") ? "+ Add Reminder" : "+ Thêm lịch nhắc";
+        btnCancelEditTimeAlert.classList.add("hidden");
+        el2.inpTimeTitle.value = "";
+        el2.inpTimeNote.value = "";
+        el3.lblTimeFileName.textContent = (state.lang === "en") ? "No file attached" : "Chưa đính kèm file";
+        el3.btnClearTimeFile.classList.add("hidden");
+      }
+
+      btnCancelEditAlert.addEventListener("click", cancelEditPriceAlert);
+      btnCancelEditTimeAlert.addEventListener("click", cancelEditTimeAlert);
+
+      // Click nút ✎ trên danh sách Cảnh báo Giá
+      el.alertList.addEventListener("click", (e) => {
+        const editBtn = e.target.closest("[data-edit-alert]");
+        if (!editBtn) return;
+        const item = state.alerts.find((a) => a.id === editBtn.dataset.editAlert);
+        if (!item) return;
+        state.editingPriceAlertId = item.id;
+        el.inpAlertSymbol.value = item.symbol || "";
+        el.selAlertCond.value = item.cond === "lte" ? "lte" : "gte";
+        el.inpAlertPrice.value = String(item.price || "");
+        el.selAlertSound.value = item.sound || "beep3";
+        el.inpAlertMaxCount.value = String(item.maxTriggers || 5);
+        el.inpAlertNote.value = item.note || "";
+        el.btnAddAlert.textContent = (state.lang === "en") ? "💾 Save Changes" : "💾 Lưu thay đổi";
+        btnCancelEditAlert.classList.remove("hidden");
+        el.inpAlertPrice.focus();
+      });
+
+      // Chặn sự kiện click của btnAddAlert bằng capture phase khi đang ở chế độ Edit
+      el.btnAddAlert.addEventListener("click", (e) => {
+        if (!state.editingPriceAlertId) return;
+        e.stopImmediatePropagation();
+        const symbol = (el.inpAlertSymbol.value || "").trim().toUpperCase();
+        const price = Number(el.inpAlertPrice.value);
+        const maxTriggers = Math.max(1, Math.min(99, parseInt(el.inpAlertMaxCount.value, 10) || 5));
+        if (!symbol || !isFinite(price) || price <= 0) {
+          showAlertToast("⚠ Thiếu thông tin", "Vui lòng nhập Mã tài sản và Mức giá mục tiêu hợp lệ.", "");
+          return;
+        }
+        const item = state.alerts.find((a) => a.id === state.editingPriceAlertId);
+        if (item) {
+          item.symbol = symbol;
+          item.cond = el.selAlertCond.value === "lte" ? "lte" : "gte";
+          item.price = price;
+          item.sound = el.selAlertSound.value;
+          item.maxTriggers = maxTriggers;
+          item.note = (el.inpAlertNote.value || "").trim();
+          if (item.triggerCount < maxTriggers) item.active = true;
+          saveAlerts();
+          renderAlertList();
+          showAlertToast("✓ Đã cập nhật", "Đã lưu thay đổi cảnh báo giá " + symbol + ".", "");
+        }
+        cancelEditPriceAlert();
+      }, true);
+
+      // Click nút ✎ trên danh sách Lịch nhắc Thời gian
+      el2.timeAlertList.addEventListener("click", (e) => {
+        const editBtn = e.target.closest("[data-edit-talert]");
+        if (!editBtn) return;
+        const item = state.timeAlerts.find((a) => a.id === editBtn.dataset.editTalert);
+        if (!item) return;
+        state.editingTimeAlertId = item.id;
+        state.editingTimeClearOldFile = false;
+        state.pendingTimeFile = null;
+        el2.inpTimeTitle.value = item.title || "";
+        el2.inpTimeTarget.value = item.targetTime || "";
+        el2.selTimeSound.value = item.sound || "dingdong";
+        el2.selTimeInterval.value = String(item.intervalMin || 1);
+        el2.inpTimeMaxCount.value = String(item.maxTriggers || 5);
+        el2.inpTimeNote.value = item.note || "";
+        if (item.fileName) {
+          el3.lblTimeFileName.textContent = "📎 " + item.fileName + " (đã lưu)";
+          el3.btnClearTimeFile.classList.remove("hidden");
+        } else {
+          el3.lblTimeFileName.textContent = (state.lang === "en") ? "No file attached" : "Chưa đính kèm file";
+          el3.btnClearTimeFile.classList.add("hidden");
+        }
+        el2.btnAddTimeAlert.textContent = (state.lang === "en") ? "💾 Save Changes" : "💾 Lưu thay đổi";
+        btnCancelEditTimeAlert.classList.remove("hidden");
+        el2.inpTimeNote.focus();
+      });
+
+      // Nếu đang Edit mà bấm Bỏ file -> đánh dấu xóa file cũ
+      el3.btnClearTimeFile.addEventListener("click", () => {
+        if (state.editingTimeAlertId) state.editingTimeClearOldFile = true;
+      });
+
+      // Chặn sự kiện click của btnAddTimeAlert bằng capture phase khi đang ở chế độ Edit
+      el2.btnAddTimeAlert.addEventListener("click", async (e) => {
+        if (!state.editingTimeAlertId) return;
+        e.stopImmediatePropagation();
+        const targetTime = (el2.inpTimeTarget.value || "").trim();
+        if (!targetTime) {
+          showAlertToast("⚠ Thiếu thời gian", "Vui lòng chọn Ngày và Giờ hẹn.", "");
+          return;
+        }
+        const item = state.timeAlerts.find((a) => a.id === state.editingTimeAlertId);
+        if (item) {
+          item.title = (el2.inpTimeTitle.value || "").trim();
+          item.targetTime = targetTime;
+          item.sound = el2.selTimeSound.value;
+          item.intervalMin = Math.max(1, parseInt(el2.selTimeInterval.value, 10) || 1);
+          item.maxTriggers = Math.max(1, Math.min(99, parseInt(el2.inpTimeMaxCount.value, 10) || 5));
+          item.note = (el2.inpTimeNote.value || "").trim();
+          if (item.triggerCount < item.maxTriggers) item.active = true;
+
+          // Xử lý file đính kèm mới hoặc xóa file cũ
+          if (state.pendingTimeFile) {
+            const fid = item.fileId || ("tfile_" + item.id);
+            item.fileId = fid;
+            item.fileName = state.pendingTimeFile.name;
+            item.fileType = state.pendingTimeFile.type;
+            await TaninImgDB.putFile(fid, state.pendingTimeFile);
+          } else if (state.editingTimeClearOldFile && item.fileId) {
+            await TaninImgDB.del(item.fileId);
+            delete item.fileId;
+            delete item.fileName;
+            delete item.fileType;
+          }
+
+          saveTimeAlerts(true);
+          renderTimeAlertList();
+          showAlertToast("✓ Đã cập nhật", "Đã lưu thay đổi lịch nhắc & tệp đính kèm!", "");
+        }
+        cancelEditTimeAlert();
+      }, true);
 
     })();
   </script>
