@@ -1492,29 +1492,45 @@
     }
 
     
-    /* ===== THEME: DARK BLUE (MT5 STYLE) ===== */
+    /* ===== THEME: DARK BLUE (METAEDITOR / ROYAL NAVY STYLE) ===== */
     body.theme-darkblue {
-      --bg-base: #081224;
-      --bg-card: #0F1E38;
-      --bg-card-hover: #15284A;
-      --bg-elevated: #172B4D;
-      --border-subtle: #1D3557;
-      --border-active: #2E4F82;
-      --text-primary: #EDF4FF;
-      --text-secondary: #9BB5D9;
-      --text-muted: #6C89B0;
-      --accent-balance: #38BDF8;
-      --accent-equity: #22C55E;
-      --accent-profit: #22E58B;
-      --accent-loss: #FB7185;
-      --accent-warn: #FBBF24;
+      --bg-base: #071633;
+      --bg-card: #0D224A;
+      --bg-card-hover: #132F63;
+      --bg-elevated: #163670;
+      --border-subtle: #1D3F7A;
+      --border-active: #3465B5;
+      --text-primary: #F0F7FF;
+      --text-secondary: #A5C4EB;
+      --text-muted: #7298C9;
+      --accent-balance: #4FD1FF;
+      --accent-equity: #34F5C5;
+      --accent-profit: #34F5C5;
+      --accent-loss: #FF6B8B;
+      --accent-warn: #FFD166;
     }
     body.theme-darkblue .stage-panel,
-    body.theme-darkblue .port-charts-row { background: #071020; }
+    body.theme-darkblue .port-charts-row { background: #06132B; }
+    body.theme-darkblue .chart-toolbar { background: rgba(7, 22, 51, 0.72); }
     body.theme-darkblue .port-chart-card,
     body.theme-darkblue .pos-table thead th,
-    body.theme-darkblue .pos-summary-bar { background: #0C1A30; }
-    body.theme-darkblue .pos-table tbody tr:nth-child(even) { background: #0D1C34; }
+    body.theme-darkblue .pos-summary-bar { background: #0B1D40; }
+    body.theme-darkblue .pos-table tbody tr { border-bottom-color: rgba(45, 92, 168, 0.45); }
+    body.theme-darkblue .pos-table tbody tr:nth-child(even) { background: #0C2147; }
+    body.theme-darkblue .pos-table tbody tr:hover { background: rgba(79, 209, 255, 0.16); }
+    body.theme-darkblue .kpi-card.clickable-card.view-active { background: #143266; }
+    body.theme-darkblue .type-badge.buy { background: rgba(79, 209, 255, 0.18); border-color: rgba(79, 209, 255, 0.55); color: #4FD1FF; }
+    body.theme-darkblue .type-badge.sell { background: rgba(255, 107, 139, 0.18); border-color: rgba(255, 107, 139, 0.55); color: #FF6B8B; }
+    body.theme-darkblue .text-input,
+    body.theme-darkblue .alert-input,
+    body.theme-darkblue .alert-select,
+    body.theme-darkblue .fav-input,
+    body.theme-darkblue .ff-currency-select,
+    body.theme-darkblue .port-date-input,
+    body.theme-darkblue .setting-row select,
+    body.theme-darkblue .alert-item,
+    body.theme-darkblue .alert-col { background: #081836; border-color: #2A4F8F; }
+    body.theme-darkblue .status-pill { background: rgba(52, 245, 197, 0.14); border-color: rgba(52, 245, 197, 0.45); color: #34F5C5; }
 
     /* ===== THEME: LIGHT (WHITE) ===== */
     body.theme-light {
@@ -4155,7 +4171,7 @@
         if (w < 10 || h < 10) return;
 
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "#080C12";
+        ctx.fillStyle = (state.theme === "light") ? "#FFFFFF" : (state.theme === "darkblue" ? "#06132B" : "#080C12");
         ctx.fillRect(0, 0, w, h);
 
         const data = state.viewPoints;
@@ -6910,6 +6926,333 @@
         applyTheme(localStorage.getItem(STORAGE_THEME) || "dark");
         applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
       } catch (e) {}
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V5: FULL 100% I18N (PURE ENGLISH / PURE VI / MIXED)  =====
+      // =========================================================================
+      const FULL_EN_PAIRS = [
+        // Top bar & KPI cards
+        ["Balance (Vốn hiện tại)", "Balance"],
+        ["Equity (Tài sản thực)", "Equity"],
+        ["Thả nổi (Floating P&L)", "Floating P&L"],
+        ["Lãi ròng (Net Profit)", "Net Profit"],
+        ["Max Drawdown", "Max Drawdown"],
+        ["Deposit Load (Ký quỹ)", "Deposit Load"],
+        ["Vốn gốc:", "Initial Capital:"],
+        ["Đỉnh Equity:", "Peak Equity:"],
+        ["lệnh mở", "open trades"],
+        ["từ vốn gốc", "from initial"],
+        ["Mức an toàn cao", "High safety"],
+        ["Trong vùng kiểm soát", "Under control"],
+        ["Cần theo dõi rủi ro", "Monitor risk"],
+        ["0–5%: Rất an toàn", "0–5%: Very Safe"],
+        ["5–10%: An toàn", "5–10%: Safe"],
+        ["10–20%: Chú ý theo dõi", "10–20%: Watch Closely"],
+        [">20%: Báo động", ">20%: Alert"],
+        ["Tự tải sau ", "Auto-sync in "],
+        ["Đang đồng bộ...", "Syncing..."],
+        ["Tải thủ công", "Manual sync"],
+        ["CUỐI TUẦN", "WEEKEND"],
+        ["LỖI SYNC", "SYNC ERROR"],
+        [" lệnh (", " trades ("],
+        // Card toggle badges
+        ["📈 Đồ thị TK", "📈 Chart"],
+        ["🔒 Xem lệnh", "🔒 Orders"],
+        ["📋 Xem lệnh", "📋 Orders"],
+        ["📰 Tin FF", "📰 News"],
+        ["📓 Nhật ký", "📓 Journal"],
+        ["💼 Danh mục", "💼 Portfolio"],
+        // Toolbars & buttons
+        ["Đồ thị tài khoản • Balance / Equity", "Account Chart • Balance / Equity"],
+        ["TradingView Live • Giá thị trường thực", "TradingView Live • Market Price"],
+        ["✎ Tùy chỉnh", "✎ Customize"],
+        ["◀ Quay lại Đồ thị", "◀ Back to Chart"],
+        ["Lệnh đang mở • Open Positions", "Open Positions"],
+        ["Lệnh đang chờ • Pending Orders", "Pending Orders"],
+        ["Lệnh đã đóng • Closed Deals", "Closed Deals"],
+        ["Đang mở", "Open"],
+        ["Đang chờ", "Pending"],
+        ["Đã đóng", "Closed"],
+        ["📋 Lệnh đang mở", "📋 Open Positions"],
+        ["⏳ Lệnh đang chờ", "⏳ Pending Orders"],
+        ["✅ Lệnh đã đóng", "✅ Closed Deals"],
+        ["Hôm nay", "Today"],
+        ["Tuần", "Week"],
+        ["Tháng", "Month"],
+        ["Tổng lệnh:", "Total Orders:"],
+        ["Tổng Volume:", "Total Volume:"],
+        ["Sản phẩm:", "Symbols:"],
+        ["Tổng Net P&L:", "Total Net P&L:"],
+        // Portfolio
+        ["Tổng hợp danh mục • Portfolio Summary", "Portfolio Summary"],
+        ["Tổng (Đóng+Mở)", "All (Closed+Open)"],
+        ["Lãi / Lỗ ròng theo sản phẩm", "Net P&L by Symbol"],
+        ["Tỷ trọng đóng góp lợi nhuận", "Profit Contribution Share"],
+        ["Lãi vs Lỗ", "Win vs Loss"],
+        ["Lãi dương:", "Gross Profit:"],
+        ["sản phẩm", "symbols"],
+        ["Lệnh (Buy / Sell / Tổng)", "Orders (Buy / Sell / Total)"],
+        ["Khối lượng (Buy / Sell / Tổng)", "Volume (Buy / Sell / Total)"],
+        ["Lãi ròng (Net P&L)", "Net P&L"],
+        ["Tỷ trọng đóng góp (%)", "Contribution (%)"],
+        ["Tổng hợp:", "Combined:"],
+        ["đóng +", "closed +"],
+        ["mở", "open"],
+        ["Khác", "Others"],
+        ["Tổng Lãi (+)", "Gross Profit (+)"],
+        ["Tổng Lỗ (-)", "Gross Loss (-)"],
+        ["Thực thu Net", "Net Realized"],
+        // Forex Factory
+        ["Lịch kinh tế Forex Factory • Tin Đỏ & Nghỉ lễ", "Forex Factory Calendar • High Impact & Holidays"],
+        ["Tuần này", "This Week"],
+        ["Tuần sau", "Next Week"],
+        ["Hôm qua", "Yesterday"],
+        ["Ngày mai", "Tomorrow"],
+        ["Tuần trước", "Last Week"],
+        ["Tuần này (T2–CN)", "This Week (Mon–Sun)"],
+        ["Tuần sau (T2–CN)", "Next Week (Mon–Sun)"],
+        ["Tháng trước", "Last Month"],
+        ["Tháng này", "This Month"],
+        ["Tháng sau", "Next Month"],
+        ["Đỏ + Nghỉ lễ", "High + Holiday"],
+        ["🔴 Tin Đỏ", "🔴 High Impact"],
+        ["⚪ Nghỉ lễ", "⚪ Holiday"],
+        ["Tiền tệ: ALL", "Currency: ALL"],
+        ["🌐 Lịch tháng FF", "🌐 FF Monthly"],
+        ["Thứ • Ngày/Tháng/Năm (GMT+7)", "Day • Date (GMT+7)"],
+        ["Tiền tệ", "Currency"],
+        ["Mức độ", "Impact"],
+        ["Sự kiện kinh tế", "Economic Event"],
+        ["Dự báo (Forecast)", "Forecast"],
+        ["Kỳ trước (Previous)", "Previous"],
+        ["Khoảng thời gian:", "Range:"],
+        ["Bộ lọc chuẩn:", "Filter:"],
+        ["Chỉ Tin Đỏ (High) & Nghỉ lễ", "High Impact & Holidays Only"],
+        ["Hiển thị:", "Showing:"],
+        ["sự kiện", "events"],
+        // Journal
+        ["Nhật ký giao dịch • Trading Journal", "Trading Journal"],
+        ["● Tự động lưu", "● Auto-saved"],
+        ["● Đã lưu lúc", "● Saved at"],
+        ["+ Thêm dòng", "+ Add Row"],
+        ["+ Chèn cột", "+ Add Column"],
+        ["⬇ Xuất CSV", "⬇ Export CSV"],
+        ["Tổng nhật ký:", "Total Entries:"],
+        ["dòng", "rows"],
+        ["Lưu trữ:", "Storage:"],
+        ["Cloud Gist + IndexedDB (Rộng rãi)", "Cloud Gist + IndexedDB"],
+        ["Thời gian (Thứ, DD/MM/YYYY)", "Time (Day, DD/MM/YYYY)"],
+        ["Mã / Slot", "Symbol / Slot"],
+        ["Loại", "Side"],
+        ["Kết quả (P&L/R)", "Result (P&L/R)"],
+        ["Kỷ luật / Tâm lý", "Discipline / Mindset"],
+        ["Ghi chú & Bài học", "Notes & Lessons"],
+        ["Ảnh minh họa", "Screenshot"],
+        ["Thao tác", "Actions"],
+        ["📋 Dán ảnh", "📋 Paste Img"],
+        // Settings Modal
+        ["⚙ Cài đặt hiển thị & kết nối", "⚙ Display & Connection Settings"],
+        ["Giao diện màu (Theme)", "Color Theme"],
+        ["Dark (Tối chuẩn)", "Dark (Standard)"],
+        ["Dark Blue (Xanh dịu MT5)", "Dark Blue (MT5 Navy)"],
+        ["Light (Sáng trắng)", "Light (White)"],
+        ["Ngôn ngữ (Language)", "Language"],
+        ["Mixed (Việt + Anh)", "Mixed (VN + EN)"],
+        ["Tiếng Việt (Thuần Việt)", "Vietnamese (Pure VN)"],
+        ["English (Pure English)", "English (Pure English)"],
+        ["Độ đậm vùng loang Balance", "Balance Area Opacity"],
+        ["Độ mờ lưới TradingView", "Grid Opacity"],
+        ["Độ dày nét vẽ", "Line Thickness"],
+        ["Khoảng cách lề phải / Chart Shift", "Right Margin / Chart Shift"],
+        ["thanh", "bars"],
+        ["Hiệu ứng phát sáng đường kẻ", "Line Glow Effect"],
+        ["Bật (Nổi bật)", "On (Glow)"],
+        ["Tắt (Sắc nét thuần)", "Off (Crisp)"],
+        ["Tự động tải lại dữ liệu", "Auto Refresh Interval"],
+        ["Mỗi 5 phút (Khuyên dùng)", "Every 5 min (Recommended)"],
+        ["Mỗi 2 phút", "Every 2 min"],
+        ["Mỗi 10 phút", "Every 10 min"],
+        ["Chỉ tải thủ công", "Manual Only"],
+        ["Bảo mật mục Xem lệnh", "Orders Lock Security"],
+        ["🔒 Khóa lại mục Xem lệnh", "🔒 Lock Orders Tab"],
+        ["Tải file CSV về máy", "Download CSV History"],
+        ["⬇ Xuất history.csv", "⬇ Export history.csv"],
+        ["☁ Đồng bộ Mây 2 chiều (Máy 1 ↔ Máy 2 ↔ iPhone)", "☁ 2-Way Cloud Sync (PC1 ↔ PC2 ↔ iPhone)"],
+        ["Dán GitHub Personal Access Token (chỉ cần tick quyền gist) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về iPhone đúng giờ!", "Paste your GitHub Personal Access Token (with gist scope) to auto-sync Price Alerts, Time Reminders, and Journal to your Secret Gist."],
+        ["💾 Lưu Token", "💾 Save Token"],
+        ["☁ Đồng bộ Mây ngay", "☁ Sync Cloud Now"],
+        ["⬇ Sao lưu JSON", "⬇ Backup JSON"],
+        ["⬆ Khôi phục JSON", "⬆ Restore JSON"],
+        ["Đổi Gist ID", "Change Gist ID"],
+        ["↺ Mặc định", "↺ Default"],
+        ["Lưu & Đóng", "Save & Close"],
+        // Alerts Modal
+        ["🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian • iPhone Push)", "🔔 Alert Center (Price & Time Reminders • iPhone Push)"],
+        ["📈 Theo Giá", "📈 Price Alerts"],
+        ["⏰ Theo Thời Gian", "⏰ Time Reminders"],
+        ["📈 Cảnh báo giá (Price Alerts)", "📈 Price Alerts"],
+        ["Kiểm tra mỗi 5 phút", "Checked every 5 min"],
+        ["Mã tài sản (Symbol)", "Asset Symbol"],
+        ["Điều kiện chạm mốc", "Trigger Condition"],
+        ["≥ Tăng vượt lên", "≥ Crosses Above"],
+        ["≤ Giảm xuống dưới", "≤ Crosses Below"],
+        ["Mức giá mục tiêu", "Target Price"],
+        ["Âm thanh cảnh báo", "Alert Sound"],
+        ["Còi cảnh báo (Beep x3)", "Alarm Beep (x3)"],
+        ["Chuông ngân (Ding-Dong)", "Chime (Ding-Dong)"],
+        ["Tín hiệu Radar", "Radar Ping"],
+        ["Số lần báo tối đa", "Max Alerts"],
+        ["Ghi chú cảnh báo", "Alert Note"],
+        ["🔊 Nghe thử", "🔊 Test Sound"],
+        ["+ Thêm cảnh báo giá", "+ Add Price Alert"],
+        ["Danh sách cảnh báo giá", "Active Price Alerts"],
+        ["⏰ Cảnh báo thời gian (Nhắc lịch)", "⏰ Time Reminders (Schedule)"],
+        ["Chạy theo đồng hồ thực", "Real-time clock"],
+        ["Tiêu đề / Mã (Tùy chọn)", "Title / Symbol (Optional)"],
+        ["Thời gian hẹn (YYYY-MM-DD HH:mm)", "Schedule Time (YYYY-MM-DD HH:mm)"],
+        ["Khoảng nghỉ giữa các lần báo", "Repeat Interval"],
+        ["Mỗi 1 phút", "Every 1 min"],
+        ["Mỗi 5 phút", "Every 5 min"],
+        ["Mỗi 15 phút", "Every 15 min"],
+        ["Nội dung nhắc nhở", "Reminder Note"],
+        ["📎 Đính kèm Ảnh / Excel / File", "📎 Attach Image / Excel / File"],
+        ["Chưa đính kèm file", "No file attached"],
+        ["✕ Bỏ file", "✕ Clear"],
+        ["+ Thêm lịch nhắc", "+ Add Reminder"],
+        ["Danh sách lịch nhắc thời gian", "Scheduled Reminders"],
+        ["📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)", "📱 Push Notifications to iPhone (Telegram Bot — Shared)"],
+        ["Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token & Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.", "Enter your Telegram Bot Token & Chat ID to receive instant push notifications even when your phone screen is locked."],
+        ["💾 Lưu cấu hình", "💾 Save Config"],
+        ["🚀 Test gửi Telegram", "🚀 Test Telegram"],
+        ["Đóng", "Close"],
+        ["Đã báo ", "Sent "],
+        ["Không có ghi chú", "No note"],
+        ["Chưa có cảnh báo giá nào.", "No price alerts yet."],
+        ["Chưa có lịch nhắc thời gian nào.", "No time reminders yet."],
+        // Storage Modal & Footer
+        ["💾 Quản lý bộ nhớ cục bộ (Ảnh & File đính kèm)", "💾 Local Storage Manager (Images & Attachments)"],
+        ["🗑 Xóa toàn bộ file cục bộ", "🗑 Clear All Local Files"],
+        ["☁ Mây: Đã sync", "☁ Cloud: Synced"],
+        ["☁ Mây: Chỉ đọc", "☁ Cloud: Read-only"],
+        ["☁ Mây: Chưa gắn Token", "☁ Cloud: No Token"],
+        ["☁ Mây: Sẵn sàng", "☁ Cloud: Ready"],
+        ["Mây:", "Cloud:"],
+        ["Ảnh:", "Local:"],
+        ["điểm dữ liệu", "data points"],
+        ["↻ Tải lại", "↻ Refresh"],
+        ["Sync lúc", "Synced at"],
+        ["🔒 Xác thực Xem lệnh đang mở", "🔒 Unlock Open Positions"],
+        ["MỞ KHÓA XEM LỆNH", "UNLOCK ORDERS"],
+        ["Xong", "Done"]
+      ];
+
+      const FULL_VI_PAIRS = [
+        ["Balance (Vốn hiện tại)", "Số dư (Vốn hiện tại)"],
+        ["Equity (Tài sản thực)", "Tài sản thực"],
+        ["Thả nổi (Floating P&L)", "Lãi / Lỗ thả nổi"],
+        ["Lãi ròng (Net Profit)", "Lợi nhuận ròng"],
+        ["Max Drawdown", "Sụt giảm tối đa"],
+        ["Deposit Load (Ký quỹ)", "Tải ký quỹ"],
+        ["Đỉnh Equity:", "Đỉnh tài sản:"],
+        ["📊 TradingView", "📊 Biểu đồ giá"],
+        ["📰 Tin FF", "📰 Lịch tin tức"],
+        ["Đồ thị tài khoản • Balance / Equity", "Đồ thị tài khoản • Số dư / Tài sản thực"],
+        ["TradingView Live • Giá thị trường thực", "Biểu đồ trực tuyến • Giá thị trường thực"],
+        ["Lệnh đang mở • Open Positions", "Lệnh đang mở"],
+        ["Lệnh đang chờ • Pending Orders", "Lệnh đang chờ"],
+        ["Lệnh đã đóng • Closed Deals", "Lệnh đã đóng"],
+        ["ALL", "Tất cả"],
+        ["Tổng hợp danh mục • Portfolio Summary", "Tổng hợp danh mục đầu tư"],
+        ["Lệnh (Buy / Sell / Tổng)", "Số lệnh (Mua / Bán / Tổng)"],
+        ["Khối lượng (Buy / Sell / Tổng)", "Khối lượng (Mua / Bán / Tổng)"],
+        ["Lãi ròng (Net P&L)", "Lãi / Lỗ ròng"],
+        ["Lịch kinh tế Forex Factory • Tin Đỏ & Nghỉ lễ", "Lịch kinh tế • Tin mạnh & Nghỉ lễ"],
+        ["Dự báo (Forecast)", "Dự báo"],
+        ["Kỳ trước (Previous)", "Kỳ trước"],
+        ["Nhật ký giao dịch • Trading Journal", "Nhật ký giao dịch"],
+        ["Giao diện màu (Theme)", "Giao diện màu"],
+        ["Ngôn ngữ (Language)", "Ngôn ngữ"],
+        ["Khoảng cách lề phải / Chart Shift", "Khoảng cách lề phải"],
+        ["Đổi Gist ID", "Đổi mã kết nối"],
+        ["🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian • iPhone Push)", "🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian)"],
+        ["📈 Cảnh báo giá (Price Alerts)", "📈 Cảnh báo giá"],
+        ["Mã tài sản (Symbol)", "Mã tài sản"],
+        ["📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)", "📱 Gửi thông báo về điện thoại (qua Telegram)"],
+        ["🚀 Test gửi Telegram", "🚀 Thử gửi Telegram"],
+        ["Sync lúc", "Đồng bộ lúc"],
+        ["☁ Mây: Đã sync", "☁ Mây: Đã đồng bộ"]
+      ];
+
+      function translateString(str, lang) {
+        if (!str || lang === "mixed") return str;
+        const pairs = (lang === "en") ? FULL_EN_PAIRS : FULL_VI_PAIRS;
+        let out = str;
+        for (let i = 0; i < pairs.length; i++) {
+          if (out.includes(pairs[i][0])) {
+            out = out.split(pairs[i][0]).join(pairs[i][1]);
+          }
+        }
+        return out;
+      }
+
+      // Lưu text gốc (mixed) vào WeakMap để chuyển qua lại giữa Mixed / VI / EN không bao giờ mất chữ gốc
+      const origTextNodeMap = new WeakMap();
+      function sweepTranslateDOM(lang) {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        let node;
+        while ((node = walker.nextNode())) {
+          const pTag = node.parentElement ? node.parentElement.tagName : "";
+          if (pTag === "SCRIPT" || pTag === "STYLE") continue;
+          const raw = node.nodeValue;
+          if (!raw || !raw.trim()) continue;
+          if (!origTextNodeMap.has(node)) {
+            origTextNodeMap.set(node, raw);
+          }
+          const base = origTextNodeMap.get(node);
+          const next = (lang === "mixed") ? base : translateString(base, lang);
+          if (node.nodeValue !== next) node.nodeValue = next;
+        }
+      }
+
+      // Ghi đè applyLanguage để quét toàn bộ DOM + render lại các thành phần động
+      applyLanguage = function (lang) {
+        state.lang = (lang === "vi" || lang === "en") ? lang : "mixed";
+        el4.selLang.value = state.lang;
+        try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {}
+        sweepTranslateDOM(state.lang);
+        updateKpiCards();
+        updateCardBadges();
+        updateCountdownLabel();
+        if (state.viewMode === "positions") renderPositionsTable();
+        if (state.viewMode === "portfolio") renderPortfolioView();
+        if (state.viewMode === "forexfactory") renderForexFactoryTable();
+        if (state.viewMode === "journal") renderJournalTable();
+        renderAlertList();
+        renderTimeAlertList();
+        updateStorageMeter();
+        setTimeout(() => sweepTranslateDOM(state.lang), 50);
+      };
+
+      // Tự động dịch lại sau mỗi lần render động nếu đang ở chế độ EN hoặc VI
+      const _v5Hooks = [
+        "updateKpiCards", "updateCardBadges", "renderPositionsTable",
+        "renderPortfolioView", "renderAlertList", "renderTimeAlertList", "updateStorageMeter"
+      ];
+      const _origUpdateKpiV5 = updateKpiCards;
+      updateKpiCards = function () { _origUpdateKpiV5(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+      const _origUpdateBadgesV5 = updateCardBadges;
+      updateCardBadges = function () { _origUpdateBadgesV5(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+      const _origRenderPosV5 = renderPositionsTable;
+      renderPositionsTable = function () { _origRenderPosV5(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+      const _origRenderPortV5 = renderPortfolioView;
+      renderPortfolioView = function () { _origRenderPortV5(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+
+      // Áp dụng lại theme & language đã lưu ngay khi khởi động
+      setTimeout(() => {
+        applyTheme(localStorage.getItem(STORAGE_THEME) || "dark");
+        applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
+      }, 120);
 
     })();
   </script>
