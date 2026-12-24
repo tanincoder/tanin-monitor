@@ -1491,6 +1491,212 @@
       color: var(--text-secondary);
     }
 
+    
+    /* ===== THEME: DARK BLUE (MT5 STYLE) ===== */
+    body.theme-darkblue {
+      --bg-base: #081224;
+      --bg-card: #0F1E38;
+      --bg-card-hover: #15284A;
+      --bg-elevated: #172B4D;
+      --border-subtle: #1D3557;
+      --border-active: #2E4F82;
+      --text-primary: #EDF4FF;
+      --text-secondary: #9BB5D9;
+      --text-muted: #6C89B0;
+      --accent-balance: #38BDF8;
+      --accent-equity: #22C55E;
+      --accent-profit: #22E58B;
+      --accent-loss: #FB7185;
+      --accent-warn: #FBBF24;
+    }
+    body.theme-darkblue .stage-panel,
+    body.theme-darkblue .port-charts-row { background: #071020; }
+    body.theme-darkblue .port-chart-card,
+    body.theme-darkblue .pos-table thead th,
+    body.theme-darkblue .pos-summary-bar { background: #0C1A30; }
+    body.theme-darkblue .pos-table tbody tr:nth-child(even) { background: #0D1C34; }
+
+    /* ===== THEME: LIGHT (WHITE) ===== */
+    body.theme-light {
+      --bg-base: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F8FAFC;
+      --bg-elevated: #E2E8F0;
+      --border-subtle: #CBD5E1;
+      --border-active: #94A3B8;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-balance: #0284C7;
+      --accent-equity: #16A34A;
+      --accent-profit: #15803D;
+      --accent-loss: #DC2626;
+      --accent-warn: #D97706;
+    }
+    body.theme-light .app-title,
+    body.theme-light .chart-title,
+    body.theme-light .kpi-val,
+    body.theme-light .pos-symbol,
+    body.theme-light .pos-sum-item strong,
+    body.theme-light .modal-head h3,
+    body.theme-light .alert-col-title,
+    body.theme-light .alert-item-title,
+    body.theme-light .legend-group { color: #0F172A; }
+    body.theme-light .stage-panel { background: #FFFFFF; }
+    body.theme-light .chart-toolbar { background: #F8FAFC; }
+    body.theme-light .port-charts-row { background: #F1F5F9; }
+    body.theme-light .port-chart-card { background: #FFFFFF; }
+    body.theme-light .pos-table thead th,
+    body.theme-light .pos-summary-bar { background: #F8FAFC; color: #334155; }
+    body.theme-light .pos-table tbody tr { border-bottom: 1px solid #E2E8F0; }
+    body.theme-light .pos-table tbody tr:nth-child(even) { background: #F8FAFC; }
+    body.theme-light .pos-table tbody tr:hover { background: rgba(2, 132, 199, 0.08); }
+    body.theme-light .pos-time,
+    body.theme-light .ff-event-title { color: #1E293B; }
+    body.theme-light .pos-magic { color: #0369A1; }
+    body.theme-light .text-input,
+    body.theme-light .alert-input,
+    body.theme-light .alert-select,
+    body.theme-light .fav-input,
+    body.theme-light .ff-currency-select,
+    body.theme-light .port-date-input,
+    body.theme-light .setting-row select,
+    body.theme-light .j-input,
+    body.theme-light .j-select,
+    body.theme-light .j-textarea,
+    body.theme-light .alert-item,
+    body.theme-light .alert-col,
+    body.theme-light .fav-chip {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: #CBD5E1;
+    }
+    body.theme-light .kpi-card.clickable-card.view-active { background: #EFF6FF; }
+    body.theme-light .tf-btn.active { color: #FFFFFF; }
+    body.theme-light .chart-tooltip { background: rgba(255, 255, 255, 0.96); color: #0F172A; }
+    body.theme-light .tt-time,
+    body.theme-light .tt-val { color: #0F172A; }
+    body.theme-light .tt-lbl { color: #475569; }
+    body.theme-light .val-zero,
+    body.theme-light .pos-table tbody td.val-zero,
+    body.theme-light .pos-sum-item strong.val-zero { color: #0F172A; }
+    body.theme-light .port-share-track { background: #E2E8F0; }
+
+    /* ===== ORDERS 3-TAB BAR (DESKTOP PILLS + MOBILE DROPDOWN) ===== */
+    .orders-tab-select {
+      display: none;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* ===== INTERACTIVE SCROLLABLE PORTFOLIO BAR LIST ===== */
+    .port-bar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #2A3649 transparent;
+    }
+    .port-bar-scroll::-webkit-scrollbar { width: 5px; }
+    .port-bar-scroll::-webkit-scrollbar-thumb { background: #2A3649; border-radius: 4px; }
+    .pbar-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 68px;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border: 1px solid transparent;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    }
+    .pbar-row:hover {
+      background: rgba(0, 191, 255, 0.12);
+    }
+    .pbar-row.is-selected {
+      background: rgba(0, 191, 255, 0.18);
+      border-color: var(--accent-balance);
+    }
+    .pbar-sym {
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pbar-track {
+      position: relative;
+      height: 12px;
+      display: flex;
+      align-items: center;
+    }
+    .pbar-zero {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(148, 163, 184, 0.4);
+    }
+    .pbar-fill {
+      position: absolute;
+      height: 10px;
+      border-radius: 2px;
+      transition: filter 0.14s, height 0.14s;
+    }
+    .pbar-row:hover .pbar-fill,
+    .pbar-row.is-selected .pbar-fill {
+      filter: brightness(1.22);
+      height: 12px;
+    }
+    .pbar-val {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .port-mini-btn {
+      background: transparent;
+      border: 1px solid var(--border-active);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .port-mini-btn.active {
+      background: rgba(0, 191, 255, 0.18);
+      border-color: var(--accent-balance);
+      color: var(--accent-balance);
+    }
+    .donut-hover-tip {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-balance);
+      background: rgba(11, 15, 23, 0.78);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-active);
+      pointer-events: none;
+    }
+    body.theme-light .donut-hover-tip {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
     /* ===== RESPONSIVE BREAKPOINTS ===== */
     @media (max-width: 1279px) {
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1533,6 +1739,8 @@
       .alert-dual-grid { grid-template-columns: 1fr; }
       .alert-mobile-tabs { display: flex; }
       .alert-col.mobile-hidden { display: none; }
+      .orders-tab-pills { display: none !important; }
+      .orders-tab-select { display: inline-block !important; }
       .storage-meter { font-size: 9.5px; padding: 2px 6px; }
       .footer-bar { font-size: 10px; gap: 6px; }
     }
@@ -1709,13 +1917,25 @@
         <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
       </div>
 
-      <!-- ===== TOOLBAR 3: LỆNH ĐANG MỞ ===== -->
+      <!-- ===== TOOLBAR 3: QUẢN LÝ LỆNH (ĐANG MỞ | ĐANG CHỜ | ĐÃ ĐÓNG) ===== -->
       <div class="chart-toolbar hidden" id="positionsToolbar">
         <div class="chart-title-group">
           <div class="chart-title" id="posTitle">Lệnh đang mở • Open Positions (0)</div>
-          <div class="legend-group">
-            <span class="legend-item pos-dot-buy">● BUY</span>
-            <span class="legend-item pos-dot-sell">● SELL</span>
+          <div class="tf-group orders-tab-pills" id="ordersTabGroup">
+            <button class="tf-btn active" data-otab="open">Đang mở</button>
+            <button class="tf-btn" data-otab="pending">Đang chờ</button>
+            <button class="tf-btn" data-otab="closed">Đã đóng</button>
+          </div>
+          <select id="ordersTabSelect" class="orders-tab-select" title="Chọn trạng thái lệnh">
+            <option value="open">📋 Lệnh đang mở</option>
+            <option value="pending">⏳ Lệnh đang chờ</option>
+            <option value="closed">✅ Lệnh đã đóng</option>
+          </select>
+          <div class="tf-group hidden" id="closedRangeGroup">
+            <button class="tf-btn" data-crange="today">Hôm nay</button>
+            <button class="tf-btn" data-crange="week">Tuần</button>
+            <button class="tf-btn" data-crange="month">Tháng</button>
+            <button class="tf-btn active" data-crange="all">ALL</button>
           </div>
         </div>
         <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
@@ -1916,20 +2136,28 @@
         <div class="port-charts-row">
           <div class="port-chart-card">
             <div class="port-chart-head">
-              <span>Lãi / Lỗ ròng theo sản phẩm (Diverging Bar)</span>
+              <div>
+                <span id="lblPortBarTitle">Lãi / Lỗ ròng theo sản phẩm</span>
+                <button type="button" class="port-mini-btn active" id="btnBarSortPnl" title="Xếp từ Lãi cao nhất xuống Lỗ sâu nhất">P&amp;L</button>
+                <button type="button" class="port-mini-btn" id="btnBarSortAz" title="Xếp theo tên A→Z">A→Z</button>
+              </div>
               <span id="portBarMeta" style="color:var(--accent-balance);font-family:var(--font-mono);">--</span>
             </div>
-            <div class="port-canvas-wrap">
-              <canvas id="portBarCanvas"></canvas>
-            </div>
+            <div class="port-bar-scroll" id="portBarScroll"></div>
+            <canvas id="portBarCanvas" class="hidden"></canvas>
           </div>
           <div class="port-chart-card">
             <div class="port-chart-head">
-              <span>Tỷ trọng đóng góp lợi nhuận dương (Donut)</span>
+              <div>
+                <span id="lblPortDonutTitle">Tỷ trọng đóng góp lợi nhuận</span>
+                <button type="button" class="port-mini-btn active" id="btnRightDonut">Donut</button>
+                <button type="button" class="port-mini-btn" id="btnRightBalance">Lãi vs Lỗ</button>
+              </div>
               <span id="portDonutMeta" style="color:var(--accent-profit);font-family:var(--font-mono);">--</span>
             </div>
             <div class="port-canvas-wrap">
               <canvas id="portDonutCanvas"></canvas>
+              <div id="donutHoverTip" class="donut-hover-tip hidden"></div>
             </div>
           </div>
         </div>
@@ -2013,6 +2241,24 @@
       <div class="modal-head">
         <h3>⚙ Cài đặt hiển thị &amp; kết nối</h3>
         <button id="btnCloseModal" class="icon-btn">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <span data-i18n="lbl_theme">Giao diện màu (Theme)</span>
+        <select id="selTheme">
+          <option value="dark">Dark (Tối chuẩn)</option>
+          <option value="darkblue">Dark Blue (Xanh dịu MT5)</option>
+          <option value="light">Light (Sáng trắng)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <span data-i18n="lbl_lang">Ngôn ngữ (Language)</span>
+        <select id="selLang">
+          <option value="mixed">Mixed (Việt + Anh)</option>
+          <option value="vi">Tiếng Việt (Thuần Việt)</option>
+          <option value="en">English (Pure English)</option>
+        </select>
       </div>
 
       <div class="setting-row">
@@ -6144,6 +6390,526 @@
         state.portScope = btn.dataset.pscope;
         renderPortfolioView();
       });
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V4: 3-TAB ORDERS + INTERACTIVE CHARTS + 3 THEMES + 3 LANGS
+      // =========================================================================
+      const STORAGE_THEME = "tanin_theme_v1";
+      const STORAGE_LANG  = "tanin_lang_v1";
+
+      state.ordersTab = "open";       // "open" | "pending" | "closed"
+      state.closedRange = "all";      // "today" | "week" | "month" | "all"
+      state.barSortMode = "pnl";      // "pnl" | "az"
+      state.selectedPortSym = null;   // clicked bar symbol
+      state.rightChartMode = "donut"; // "donut" | "balance"
+      state.donutSlices = [];
+      state.hoverDonutIdx = -1;
+      state.selectedDonutIdx = -1;
+      state.theme = "dark";
+      state.lang = "mixed";
+
+      const el4 = {
+        ordersTabGroup:   document.getElementById("ordersTabGroup"),
+        ordersTabSelect:  document.getElementById("ordersTabSelect"),
+        closedRangeGroup: document.getElementById("closedRangeGroup"),
+        portBarScroll:    document.getElementById("portBarScroll"),
+        btnBarSortPnl:    document.getElementById("btnBarSortPnl"),
+        btnBarSortAz:     document.getElementById("btnBarSortAz"),
+        btnRightDonut:    document.getElementById("btnRightDonut"),
+        btnRightBalance:  document.getElementById("btnRightBalance"),
+        donutHoverTip:    document.getElementById("donutHoverTip"),
+        selTheme:         document.getElementById("selTheme"),
+        selLang:          document.getElementById("selLang")
+      };
+
+      // ----- A. 3 CHẾ ĐỘ LỆNH: ĐANG MỞ | ĐANG CHỜ | ĐÃ ĐÓNG -----
+      function setOrdersTab(tab) {
+        state.ordersTab = tab;
+        el4.ordersTabSelect.value = tab;
+        el4.ordersTabGroup.querySelectorAll(".tf-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.otab === tab);
+        });
+        el4.closedRangeGroup.classList.toggle("hidden", tab !== "closed");
+        renderPositionsTable();
+      }
+
+      el4.ordersTabGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tf-btn");
+        if (btn) setOrdersTab(btn.dataset.otab);
+      });
+      el4.ordersTabSelect.addEventListener("change", () => setOrdersTab(el4.ordersTabSelect.value));
+      el4.closedRangeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tf-btn");
+        if (!btn) return;
+        el4.closedRangeGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.closedRange = btn.dataset.crange;
+        renderPositionsTable();
+      });
+
+      const _origRenderPositionsTable = renderPositionsTable;
+      renderPositionsTable = function () {
+        if (state.ordersTab === "open") {
+          _origRenderPositionsTable();
+          return;
+        }
+        updateSortIndicators();
+        const lv = state.live || {};
+
+        if (state.ordersTab === "pending") {
+          const pend = Array.isArray(lv.pending_orders) ? lv.pending_orders : [];
+          el.posTitle.textContent = "Lệnh đang chờ • Pending Orders (" + pend.length + ")";
+          if (!pend.length) {
+            el.posTableBody.innerHTML = '<tr><td colspan="14" class="pos-empty-cell">Hiện tại không có lệnh chờ (Pending Orders: 0).</td></tr>';
+            el.posSumCount.textContent = "0";
+            el.posSumVol.textContent = "0.00";
+            el.posSumComm.textContent = "0.00";
+            el.posSumSwap.textContent = "0.00";
+            el.posSumProfit.textContent = "0.00";
+            return;
+          }
+          let sVol = 0;
+          el.posTableBody.innerHTML = pend.map((p) => {
+            const vol = Number(p.volume || 0); sVol += vol;
+            const isBuy = String(p.type || "").toUpperCase().includes("BUY");
+            return (
+              "<tr>" +
+                '<td class="col-left pos-symbol">' + escapeHtml(p.symbol || "--") + "</td>" +
+                '<td class="col-left pos-ticket">' + escapeHtml(p.ticket || "--") + "</td>" +
+                '<td class="col-left pos-time">' + escapeHtml(p.time || "--") + "</td>" +
+                '<td class="col-center"><span class="type-badge ' + (isBuy ? "buy" : "sell") + '">' + escapeHtml(p.type || "PENDING") + "</span></td>" +
+                "<td>" + vol.toFixed(2) + "</td>" +
+                "<td>" + fmtPrice(p.price_open, p.digits) + "</td>" +
+                "<td>" + fmtPrice(p.sl, p.digits) + "</td>" +
+                "<td>" + fmtPrice(p.tp, p.digits) + "</td>" +
+                "<td>" + fmtPrice(p.price_current, p.digits) + "</td>" +
+                '<td class="val-zero">0.00</td><td class="val-zero">0.00</td><td class="val-zero">0.00</td>' +
+                '<td class="col-center pos-magic">' + escapeHtml(p.magic || "0") + "</td>" +
+                '<td class="col-left pos-comment">' + escapeHtml(p.comment || "") + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+          el.posSumCount.textContent = String(pend.length);
+          el.posSumVol.textContent = sVol.toFixed(2);
+          el.posSumComm.textContent = "0.00";
+          el.posSumSwap.textContent = "0.00";
+          el.posSumProfit.textContent = "0.00";
+          return;
+        }
+
+        // CLOSED DEALS (from deals.csv)
+        const allClosed = Array.isArray(state.deals) ? state.deals : [];
+        const now = new Date();
+        let cutoffMs = 0;
+        if (state.closedRange === "today") {
+          cutoffMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        } else if (state.closedRange === "week") {
+          cutoffMs = Date.now() - 7 * 86400000;
+        } else if (state.closedRange === "month") {
+          cutoffMs = Date.now() - 30 * 86400000;
+        }
+
+        const filtered = allClosed.filter((d) => {
+          if (!cutoffMs) return true;
+          const dt = parseMT5Time(d.time || "");
+          return !dt || dt.getTime() >= cutoffMs;
+        });
+
+        const sorted = filtered.slice().sort((a, b) => {
+          const dir = state.posSortDir === "asc" ? 1 : -1;
+          if (state.posSortCol === "symbol") return String(a.symbol || "").localeCompare(String(b.symbol || "")) * dir;
+          return String(a.time || "").localeCompare(String(b.time || "")) * dir;
+        });
+
+        el.posTitle.textContent = "Lệnh đã đóng • Closed Deals (" + sorted.length + ")";
+        if (!sorted.length) {
+          el.posTableBody.innerHTML = '<tr><td colspan="14" class="pos-empty-cell">Không có lệnh đã đóng nào trong khoảng thời gian đã chọn.</td></tr>';
+          el.posSumCount.textContent = "0";
+          el.posSumVol.textContent = "0.00";
+          el.posSumComm.textContent = "0.00";
+          el.posSumSwap.textContent = "0.00";
+          el.posSumProfit.textContent = "0.00";
+          return;
+        }
+
+        let sumVol = 0, sumComm = 0, sumSwap = 0, sumProfit = 0;
+        el.posTableBody.innerHTML = sorted.map((p, i) => {
+          const isBuy = String(p.type || "BUY").toUpperCase().includes("BUY");
+          const vol = Number(p.volume || 0);
+          const comm = Number(p.commission || 0);
+          const swap = Number(p.swap || 0);
+          const profit = Number(p.profit || 0);
+          sumVol += vol; sumComm += comm; sumSwap += swap; sumProfit += profit;
+          return (
+            "<tr>" +
+              '<td class="col-left pos-symbol">' + escapeHtml(p.symbol || "--") + "</td>" +
+              '<td class="col-left pos-ticket">#' + (i + 1) + "</td>" +
+              '<td class="col-left pos-time">' + escapeHtml(p.time || "--") + "</td>" +
+              '<td class="col-center"><span class="type-badge ' + (isBuy ? "buy" : "sell") + '">' + (isBuy ? "BUY" : "SELL") + "</span></td>" +
+              "<td>" + vol.toFixed(2) + "</td>" +
+              "<td>--</td><td>--</td><td>--</td><td>--</td>" +
+              '<td class="' + posMoneyClass(comm) + '">' + fmtPosMoney(comm) + "</td>" +
+              '<td class="' + posMoneyClass(swap) + '">' + fmtPosMoney(swap) + "</td>" +
+              '<td class="' + posMoneyClass(profit) + '" style="font-weight:700;">' + fmtPosMoney(profit) + "</td>" +
+              '<td class="col-center pos-magic">--</td>' +
+              '<td class="col-left pos-comment">Closed</td>' +
+            "</tr>"
+          );
+        }).join("");
+
+        el.posSumCount.textContent = String(sorted.length);
+        el.posSumVol.textContent = sumVol.toFixed(2);
+        el.posSumComm.textContent = fmtPosMoney(sumComm);
+        el.posSumComm.className = posMoneyClass(sumComm);
+        el.posSumSwap.textContent = fmtPosMoney(sumSwap);
+        el.posSumSwap.className = posMoneyClass(sumSwap);
+        const totalNet = sumProfit + sumComm + sumSwap;
+        el.posSumProfit.textContent = fmtPosMoney(totalNet);
+        el.posSumProfit.className = posMoneyClass(totalNet);
+      };
+
+      // ----- B. BIỂU ĐỒ TRÁI: SCROLLABLE INTERACTIVE BAR (HIỆN HẾT 100% SẢN PHẨM) -----
+      drawPortDivergingBar = function (groups) {
+        if (!groups.length) {
+          el4.portBarScroll.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--text-muted);font-size:12px;">Chưa có dữ liệu sản phẩm</div>';
+          return;
+        }
+        const sorted = groups.slice().sort((a, b) => {
+          if (state.barSortMode === "az") return a.symbol.localeCompare(b.symbol);
+          return b.net - a.net;
+        });
+        const maxAbs = Math.max(1, ...sorted.map((g) => Math.abs(g.net)));
+        const totNet = groups.reduce((s, g) => s + g.net, 0);
+        const denom = Math.abs(totNet) > 0.01 ? Math.abs(totNet) : 1;
+
+        el4.portBarScroll.innerHTML = sorted.map((g) => {
+          const isPos = g.net >= 0;
+          const wPct = Math.max(2, (Math.abs(g.net) / maxAbs) * 48);
+          const share = (g.net / denom) * 100;
+          const sel = state.selectedPortSym === g.symbol ? " is-selected" : "";
+          const fillStyle = isPos
+            ? ("left:50%;width:" + wPct.toFixed(1) + "%;background:var(--accent-profit);")
+            : ("right:50%;width:" + wPct.toFixed(1) + "%;background:var(--accent-loss);");
+          const valColor = isPos ? "var(--accent-profit)" : "var(--accent-loss)";
+          return (
+            '<div class="pbar-row' + sel + '" data-pbsym="' + escapeHtml(g.symbol) + '" title="' + escapeHtml(g.symbol) + ': ' + fmtPosMoney(g.net) + ' (' + (share >= 0 ? "+" : "") + share.toFixed(2) + '%)">' +
+              '<span class="pbar-sym">' + escapeHtml(g.symbol) + '</span>' +
+              '<div class="pbar-track"><div class="pbar-zero"></div><div class="pbar-fill" style="' + fillStyle + '"></div></div>' +
+              '<span class="pbar-val" style="color:' + valColor + ';">' + (isPos ? "+$" : "-$") + Math.abs(g.net).toFixed(0) + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      };
+
+      el4.portBarScroll.addEventListener("click", (e) => {
+        const row = e.target.closest(".pbar-row");
+        if (!row) return;
+        const sym = row.dataset.pbsym;
+        state.selectedPortSym = (state.selectedPortSym === sym) ? null : sym;
+        el4.portBarScroll.querySelectorAll(".pbar-row").forEach((r) => {
+          r.classList.toggle("is-selected", r.dataset.pbsym === state.selectedPortSym);
+        });
+      });
+
+      el4.btnBarSortPnl.addEventListener("click", () => {
+        state.barSortMode = "pnl";
+        el4.btnBarSortPnl.classList.add("active");
+        el4.btnBarSortAz.classList.remove("active");
+        renderPortfolioView();
+      });
+      el4.btnBarSortAz.addEventListener("click", () => {
+        state.barSortMode = "az";
+        el4.btnBarSortAz.classList.add("active");
+        el4.btnBarSortPnl.classList.remove("active");
+        renderPortfolioView();
+      });
+
+      // ----- C. BIỂU ĐỒ PHẢI: INTERACTIVE DONUT + CHẾ ĐỘ CÂN ĐỐI LÃI / LỖ -----
+      let lastDonutGroups = [];
+      let lastDonutNet = 0;
+
+      function drawRightWinLossBalance(groups, totalNet) {
+        const canvas = el2.portDonutCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const c = canvas.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        c.clearRect(0, 0, w, h);
+
+        const sumPos = groups.filter((g) => g.net > 0).reduce((s, g) => s + g.net, 0);
+        const sumNeg = Math.abs(groups.filter((g) => g.net < 0).reduce((s, g) => s + g.net, 0));
+        const maxV = Math.max(1, sumPos, sumNeg, Math.abs(totalNet));
+        const isLight = state.theme === "light";
+        const txtMain = isLight ? "#0F172A" : "#E2E8F0";
+
+        const items = [
+          { label: "Tổng Lãi (+)", val: sumPos, color: isLight ? "#15803D" : "#00E676", text: "+$" + sumPos.toFixed(2) },
+          { label: "Tổng Lỗ (-)",  val: sumNeg, color: isLight ? "#DC2626" : "#FF5252", text: "-$" + sumNeg.toFixed(2) },
+          { label: "Thực thu Net",  val: Math.abs(totalNet), color: totalNet >= 0 ? (isLight ? "#0284C7" : "#00BFFF") : "#FF5252", text: (totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(2) }
+        ];
+
+        const padL = 94, padR = 84, padT = 16, rowH = (h - 24) / 3;
+        const plotW = Math.max(40, w - padL - padR);
+        c.font = "700 11px ui-monospace, Consolas, monospace";
+        c.textBaseline = "middle";
+
+        items.forEach((it, i) => {
+          const cy = padT + rowH * (i + 0.5);
+          const bw = Math.max(4, (it.val / maxV) * plotW);
+          c.fillStyle = txtMain;
+          c.textAlign = "left";
+          c.fillText(it.label, 4, cy);
+
+          c.fillStyle = isLight ? "#E2E8F0" : "#1A2332";
+          c.fillRect(padL, cy - 8, plotW, 16);
+
+          c.fillStyle = it.color;
+          c.fillRect(padL, cy - 8, bw, 16);
+
+          c.fillStyle = it.color;
+          c.textAlign = "right";
+          c.fillText(it.text, w - 4, cy);
+        });
+      }
+
+      drawPortDonut = function (groups, totalNet) {
+        lastDonutGroups = groups;
+        lastDonutNet = totalNet;
+        if (state.rightChartMode === "balance") {
+          el4.donutHoverTip.classList.add("hidden");
+          drawRightWinLossBalance(groups, totalNet);
+          return;
+        }
+        const canvas = el2.portDonutCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const c = canvas.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        c.clearRect(0, 0, w, h);
+
+        const rawPos = groups.filter((g) => g.net > 0).sort((a, b) => b.net - a.net);
+        const sumPos = rawPos.reduce((s, g) => s + g.net, 0);
+        if (!rawPos.length || sumPos <= 0) {
+          c.fillStyle = "#64748B";
+          c.font = "600 12px sans-serif";
+          c.textAlign = "center";
+          c.fillText("Chưa có mã lợi nhuận dương", w / 2, h / 2);
+          state.donutSlices = [];
+          return;
+        }
+
+        let posGroups = rawPos.slice(0, 5);
+        if (rawPos.length > 5) {
+          const restNet = rawPos.slice(5).reduce((s, g) => s + g.net, 0);
+          posGroups.push({ symbol: "Khác", net: restNet, isOther: true });
+        }
+
+        const isLight = state.theme === "light";
+        const holeBg = isLight ? "#FFFFFF" : (state.theme === "darkblue" ? "#0C1A30" : "#0E1522");
+        const legTxt = isLight ? "#0F172A" : "#E2E8F0";
+        const palette = ["#00E676", "#00BFFF", "#F59E0B", "#A78BFA", "#34D399", "#64748B"];
+        const r = Math.min(h * 0.42, w * 0.24);
+        const cx = r + 18;
+        const cy = h / 2;
+        let startAngle = -Math.PI / 2;
+        state.donutSlices = [];
+
+        posGroups.forEach((g, idx) => {
+          const slice = (g.net / sumPos) * Math.PI * 2;
+          const isAct = (state.selectedDonutIdx === idx || state.hoverDonutIdx === idx);
+          const rad = isAct ? (r + 5) : r;
+          c.beginPath();
+          c.moveTo(cx, cy);
+          c.arc(cx, cy, rad, startAngle, startAngle + slice);
+          c.closePath();
+          c.fillStyle = g.isOther ? "#64748B" : palette[idx % palette.length];
+          c.globalAlpha = (state.selectedDonutIdx >= 0 && !isAct) ? 0.45 : 1.0;
+          c.fill();
+          if (isAct) {
+            c.strokeStyle = isLight ? "#0F172A" : "#FFFFFF";
+            c.lineWidth = 1.5;
+            c.stroke();
+          }
+          c.globalAlpha = 1.0;
+          state.donutSlices.push({
+            cx, cy, r, startAngle, endAngle: startAngle + slice,
+            symbol: g.symbol, net: g.net, pct: (g.net / sumPos) * 100
+          });
+          startAngle += slice;
+        });
+
+        c.beginPath();
+        c.arc(cx, cy, r * 0.60, 0, Math.PI * 2);
+        c.fillStyle = holeBg;
+        c.fill();
+
+        const focusIdx = state.hoverDonutIdx >= 0 ? state.hoverDonutIdx : state.selectedDonutIdx;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        if (focusIdx >= 0 && state.donutSlices[focusIdx]) {
+          const sl = state.donutSlices[focusIdx];
+          c.fillStyle = isLight ? "#0284C7" : "#00E676";
+          c.font = "700 11.5px ui-monospace, Consolas, monospace";
+          c.fillText("+$" + sl.net.toFixed(0), cx, cy - 5);
+          c.fillStyle = isLight ? "#475569" : "#94A3B8";
+          c.font = "700 9.5px ui-monospace, Consolas, monospace";
+          c.fillText(sl.symbol + " " + sl.pct.toFixed(1) + "%", cx, cy + 9);
+          el4.donutHoverTip.textContent = sl.symbol + ": +$" + sl.net.toFixed(2) + " (" + sl.pct.toFixed(1) + "%)";
+          el4.donutHoverTip.classList.remove("hidden");
+        } else {
+          c.fillStyle = totalNet >= 0 ? (isLight ? "#15803D" : "#00E676") : "#FF5252";
+          c.font = "700 12px ui-monospace, Consolas, monospace";
+          c.fillText((totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(0), cx, cy - 5);
+          c.fillStyle = "#94A3B8";
+          c.font = "600 9.5px sans-serif";
+          c.fillText("NET P&L", cx, cy + 9);
+          el4.donutHoverTip.classList.add("hidden");
+        }
+
+        const legX = cx + r + 18;
+        const maxLeg = Math.min(6, posGroups.length);
+        const lineH = Math.min(20, (h - 10) / Math.max(1, maxLeg));
+        const startY = (h - lineH * maxLeg) / 2 + lineH / 2;
+
+        c.textAlign = "left";
+        c.font = "600 10.5px ui-monospace, Consolas, monospace";
+        for (let i = 0; i < maxLeg; i++) {
+          const g = posGroups[i];
+          const pct = (g.net / sumPos) * 100;
+          const y = startY + i * lineH;
+          c.fillStyle = g.isOther ? "#64748B" : palette[i % palette.length];
+          c.fillRect(legX, y - 4, 8, 8);
+          c.fillStyle = (focusIdx === i) ? (isLight ? "#0284C7" : "#00BFFF") : legTxt;
+          c.fillText(g.symbol.slice(0, 7) + " " + pct.toFixed(1) + "%", legX + 13, y);
+        }
+      };
+
+      function hitTestDonut(clientX, clientY) {
+        if (state.rightChartMode !== "donut" || !state.donutSlices.length) return -1;
+        const rect = el2.portDonutCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const s0 = state.donutSlices[0];
+        const dx = x - s0.cx, dy = y - s0.cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < s0.r * 0.58 || dist > s0.r + 8) return -1;
+        let ang = Math.atan2(dy, dx);
+        if (ang < -Math.PI / 2) ang += Math.PI * 2;
+        for (let i = 0; i < state.donutSlices.length; i++) {
+          if (ang >= state.donutSlices[i].startAngle && ang <= state.donutSlices[i].endAngle) return i;
+        }
+        return -1;
+      }
+
+      el2.portDonutCanvas.addEventListener("mousemove", (e) => {
+        const idx = hitTestDonut(e.clientX, e.clientY);
+        el2.portDonutCanvas.style.cursor = idx >= 0 ? "pointer" : "default";
+        if (idx !== state.hoverDonutIdx) {
+          state.hoverDonutIdx = idx;
+          drawPortDonut(lastDonutGroups, lastDonutNet);
+        }
+      });
+      el2.portDonutCanvas.addEventListener("mouseleave", () => {
+        if (state.hoverDonutIdx !== -1) {
+          state.hoverDonutIdx = -1;
+          drawPortDonut(lastDonutGroups, lastDonutNet);
+        }
+      });
+      el2.portDonutCanvas.addEventListener("click", (e) => {
+        const idx = hitTestDonut(e.clientX, e.clientY);
+        if (idx >= 0) {
+          state.selectedDonutIdx = (state.selectedDonutIdx === idx) ? -1 : idx;
+          drawPortDonut(lastDonutGroups, lastDonutNet);
+        }
+      });
+
+      el4.btnRightDonut.addEventListener("click", () => {
+        state.rightChartMode = "donut";
+        el4.btnRightDonut.classList.add("active");
+        el4.btnRightBalance.classList.remove("active");
+        drawPortDonut(lastDonutGroups, lastDonutNet);
+      });
+      el4.btnRightBalance.addEventListener("click", () => {
+        state.rightChartMode = "balance";
+        el4.btnRightBalance.classList.add("active");
+        el4.btnRightDonut.classList.remove("active");
+        drawPortDonut(lastDonutGroups, lastDonutNet);
+      });
+
+      // ----- D. 3 CHẾ ĐỘ THEME (DARK | DARK BLUE | LIGHT) & 3 NGÔN NGỮ (MIXED | VI | EN) -----
+      function applyTheme(theme) {
+        state.theme = theme || "dark";
+        document.body.classList.remove("theme-light", "theme-darkblue");
+        if (state.theme === "light") document.body.classList.add("theme-light");
+        else if (state.theme === "darkblue") document.body.classList.add("theme-darkblue");
+        el4.selTheme.value = state.theme;
+        try { localStorage.setItem(STORAGE_THEME, state.theme); } catch (e) {}
+        if (state.viewMode === "portfolio") renderPortfolioView();
+      }
+
+      const I18N_MAP = {
+        mixed: {
+          bal: "Balance (Vốn hiện tại)", eq: "Equity (Tài sản thực)", flt: "Thả nổi (Floating P&L)",
+          net: "Lãi ròng (Net Profit)", dd: "Max Drawdown", load: "Deposit Load (Ký quỹ)",
+          chartTitle: "Đồ thị tài khoản • Balance / Equity",
+          portTitle: "Tổng hợp danh mục • Portfolio Summary",
+          back: "◀ Quay lại Đồ thị", refresh: "↻ Tải lại"
+        },
+        vi: {
+          bal: "Số dư (Vốn hiện tại)", eq: "Tài sản thực", flt: "Lãi / Lỗ thả nổi",
+          net: "Lợi nhuận ròng", dd: "Sụt giảm tối đa", load: "Tải ký quỹ",
+          chartTitle: "Đồ thị tài khoản • Số dư / Tài sản thực",
+          portTitle: "Tổng hợp danh mục đầu tư",
+          back: "◀ Quay lại Đồ thị", refresh: "↻ Tải lại"
+        },
+        en: {
+          bal: "Balance", eq: "Equity", flt: "Floating P&L",
+          net: "Net Profit", dd: "Max Drawdown", load: "Deposit Load",
+          chartTitle: "Account Chart • Balance / Equity",
+          portTitle: "Portfolio Summary",
+          back: "◀ Back to Chart", refresh: "↻ Refresh"
+        }
+      };
+
+      function applyLanguage(lang) {
+        state.lang = I18N_MAP[lang] ? lang : "mixed";
+        el4.selLang.value = state.lang;
+        try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {}
+        const t = I18N_MAP[state.lang];
+        const labels = document.querySelectorAll(".kpi-grid .kpi-label");
+        if (labels.length >= 6) {
+          labels[0].textContent = t.bal;
+          labels[1].textContent = t.eq;
+          labels[2].textContent = t.flt;
+          labels[3].textContent = t.net;
+          labels[4].textContent = t.dd;
+          labels[5].textContent = t.load;
+        }
+        const ct = document.querySelector("#chartToolbar .chart-title");
+        if (ct) ct.textContent = t.chartTitle;
+        const pt = document.querySelector("#portfolioToolbar .chart-title");
+        if (pt) pt.textContent = t.portTitle;
+        document.querySelectorAll(".js-back-chart").forEach((b) => { b.textContent = t.back; });
+        el.btnRefresh.textContent = t.refresh;
+      }
+
+      el4.selTheme.addEventListener("change", () => applyTheme(el4.selTheme.value));
+      el4.selLang.addEventListener("change", () => applyLanguage(el4.selLang.value));
+
+      // Boot V4 Theme & Language
+      try {
+        applyTheme(localStorage.getItem(STORAGE_THEME) || "dark");
+        applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
+      } catch (e) {}
 
     })();
   </script>
