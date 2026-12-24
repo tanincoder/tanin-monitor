@@ -1307,6 +1307,184 @@
     }
     .pw-remember-row input { accent-color: var(--accent-balance); width: 15px; height: 15px; cursor: pointer; }
 
+    
+    /* ===== PORTFOLIO SUMMARY STAGE (TAB 6: DEPOSIT LOAD) ===== */
+    .badge-port {
+      background: rgba(0, 191, 255, 0.12);
+      border-color: rgba(0, 191, 255, 0.42);
+      color: var(--accent-balance);
+    }
+    .portfolio-stage {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .port-charts-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #0A0F17;
+      border-bottom: 1px solid var(--border-active);
+      flex-shrink: 0;
+    }
+    .port-chart-card {
+      background: #0E1522;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      height: 195px;
+    }
+    .port-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .port-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    .port-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .port-date-input {
+      background: var(--bg-base);
+      color: #FFFFFF;
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius-sm);
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      outline: none;
+    }
+    .port-share-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      min-width: 110px;
+    }
+    .port-share-track {
+      width: 54px;
+      height: 6px;
+      background: #1A2332;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .port-share-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .port-sub-mono {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    /* ===== DUAL-COLUMN ALERTS MODAL (PRICE + TIME) ===== */
+    .alert-modal-wide {
+      max-width: 960px !important;
+      width: 96vw;
+    }
+    .alert-mobile-tabs {
+      display: none;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .alert-tab-btn {
+      flex: 1;
+      background: #0B0F17;
+      border: 1px solid var(--border-active);
+      color: var(--text-secondary);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .alert-tab-btn.active {
+      background: rgba(0, 191, 255, 0.16);
+      border-color: var(--accent-balance);
+      color: #FFFFFF;
+    }
+    .alert-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .alert-col {
+      background: rgba(11, 15, 23, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .alert-col-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ===== FOOTER STORAGE METER ===== */
+    .storage-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px 9px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+    .storage-bar-track {
+      width: 58px;
+      height: 6px;
+      background: #0B0F17;
+      border: 1px solid var(--border-active);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .storage-bar-fill {
+      height: 100%;
+      width: 2%;
+      background: var(--accent-profit);
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 191, 255, 0.1);
+      border: 1px solid rgba(0, 191, 255, 0.32);
+      color: var(--accent-balance);
+    }
+    .cloud-pill.offline {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: var(--text-secondary);
+    }
+
     /* ===== RESPONSIVE BREAKPOINTS ===== */
     @media (max-width: 1279px) {
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
@@ -1344,6 +1522,12 @@
       .pos-summary-bar { padding: 8px 10px; font-size: 11px; gap: 8px; }
       .pos-sum-group { gap: 10px; }
       .alert-form-grid { grid-template-columns: 1fr; }
+            .port-charts-row { grid-template-columns: 1fr; padding: 8px; }
+      .port-chart-card { height: 155px; }
+      .alert-dual-grid { grid-template-columns: 1fr; }
+      .alert-mobile-tabs { display: flex; }
+      .alert-col.mobile-hidden { display: none; }
+      .storage-meter { font-size: 9.5px; padding: 2px 6px; }
       .footer-bar { font-size: 10px; gap: 6px; }
     }
   </style>
@@ -1465,9 +1649,12 @@
         <div class="kpi-sub" id="kpiDDSub">Equity Peak-to-Trough</div>
       </div>
 
-      <!-- 6. Deposit Load -->
-      <div class="kpi-card" id="cardLoad" style="--card-accent: #00FF00;">
-        <div class="kpi-label">Deposit Load (Ký quỹ)</div>
+      <!-- 6. Deposit Load -> Bấm mở Bảng tổng hợp Danh mục (Portfolio Summary) -->
+      <div class="kpi-card clickable-card" id="cardLoad" style="--card-accent: #00FF00;" role="button" tabindex="0" title="Bấm để mở Bảng tổng hợp Danh mục (Portfolio Summary)">
+        <div class="kpi-label-row">
+          <div class="kpi-label">Deposit Load (Ký quỹ)</div>
+          <span class="card-toggle-badge badge-port" id="loadToggleBadge">💼 Danh mục</span>
+        </div>
         <div class="kpi-val-load-row">
           <span class="kpi-val val-lime" id="kpiLoad">0.00%</span>
           <span class="kpi-mg-inline" id="kpiLoadMg">(Margin $0)</span>
@@ -1587,6 +1774,26 @@
           <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
         </div>
       </div>
+      <!-- ===== TOOLBAR 6: TỔNG HỢP DANH MỤC (PORTFOLIO SUMMARY) ===== -->
+      <div class="chart-toolbar hidden" id="portfolioToolbar">
+        <div class="chart-title-group">
+          <div class="chart-title">Tổng hợp danh mục • Portfolio Summary</div>
+          <span class="ff-source-badge" id="portDataSourceBadge">● Live Open Positions</span>
+        </div>
+        <div class="ff-controls">
+          <div class="tf-group" id="portTfGroup">
+            <button class="tf-btn" data-ptf="1M">1M</button>
+            <button class="tf-btn" data-ptf="1Q">1Q</button>
+            <button class="tf-btn" data-ptf="6M">6M</button>
+            <button class="tf-btn" data-ptf="1Y">1Y</button>
+            <button class="tf-btn active" data-ptf="ALL">ALL</button>
+          </div>
+          <input type="date" id="portDateFrom" class="port-date-input" title="Từ ngày" />
+          <span style="color:var(--text-muted);font-size:11px;">→</span>
+          <input type="date" id="portDateTo" class="port-date-input" title="Đến ngày" />
+          <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
+        </div>
+      </div>
 
       <!-- ===== VÙNG 1: ĐỒ THỊ CANVAS ===== -->
       <div class="stage-panel" id="canvasStage">
@@ -1689,7 +1896,61 @@
             <span class="pos-sum-item" style="font-family:var(--font-sans);">Mẹo: Bấm <strong>📋 Dán ảnh</strong> ở dòng bất kỳ rồi nhấn <strong>Ctrl+V</strong> để dán ảnh chụp chart.</span>
           </div>
           <div class="pos-sum-group">
-            <span class="pos-sum-item">Lưu trữ:<strong style="color:#00E676;">LocalStorage (Tự lưu tức thì)</strong></span>
+            <span class="pos-sum-item">Lưu trữ:<strong style="color:#00E676;">Cloud Gist + IndexedDB (Rộng rãi)</strong></span>
+          </div>
+        </div>
+      </div>
+      <!-- ===== VÙNG 6: TỔNG HỢP DANH MỤC (PORTFOLIO SUMMARY) ===== -->
+      <div class="stage-panel portfolio-stage hidden" id="portfolioStage">
+        <div class="port-charts-row">
+          <div class="port-chart-card">
+            <div class="port-chart-head">
+              <span>Lãi / Lỗ ròng theo sản phẩm (Diverging Bar)</span>
+              <span id="portBarMeta" style="color:var(--accent-balance);font-family:var(--font-mono);">--</span>
+            </div>
+            <div class="port-canvas-wrap">
+              <canvas id="portBarCanvas"></canvas>
+            </div>
+          </div>
+          <div class="port-chart-card">
+            <div class="port-chart-head">
+              <span>Tỷ trọng đóng góp lợi nhuận dương (Donut)</span>
+              <span id="portDonutMeta" style="color:var(--accent-profit);font-family:var(--font-mono);">--</span>
+            </div>
+            <div class="port-canvas-wrap">
+              <canvas id="portDonutCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="pos-table-scroll">
+          <table class="pos-table">
+            <thead>
+              <tr>
+                <th class="col-left sortable-th active-sort" id="thPortSortSym" title="Sắp xếp A→Z / Z→A">
+                  Symbol<span class="sort-arrow" id="arrowPortSym">▲</span>
+                </th>
+                <th class="col-center">Lệnh (Buy / Sell / Tổng)</th>
+                <th>Khối lượng (Buy / Sell / Tổng)</th>
+                <th>Commission</th>
+                <th>Swap</th>
+                <th class="sortable-th" id="thPortSortNet" title="Sắp xếp theo Lãi ròng">
+                  Lãi ròng (Net P&amp;L)<span class="sort-arrow" id="arrowPortNet">⇅</span>
+                </th>
+                <th>Tỷ trọng đóng góp (%)</th>
+              </tr>
+            </thead>
+            <tbody id="portTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pos-summary-bar">
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Sản phẩm:<strong id="portSumSymbols">0</strong></span>
+            <span class="pos-sum-item">Tổng lệnh:<strong id="portSumTrades">0B / 0S (0)</strong></span>
+          </div>
+          <div class="pos-sum-group">
+            <span class="pos-sum-item">Commission:<strong id="portSumComm">0.00</strong></span>
+            <span class="pos-sum-item">Swap:<strong id="portSumSwap">0.00</strong></span>
+            <span class="pos-sum-item">Tổng Net P&amp;L:<strong id="portSumNet">0.00</strong></span>
           </div>
         </div>
       </div>
@@ -1697,8 +1958,16 @@
     </section>
 
     <footer class="footer-bar">
-      <div id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</div>
-      <div class="footer-right-group">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</span>
+        <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và iPhone">☁ Mây: Chưa gắn Token</span>
+      </div>
+      <div class="footer-right-group" style="flex-wrap:wrap;">
+        <div class="storage-meter" id="storageMeter" title="Dung lượng lưu trữ Cloud Gist và Ảnh Nhật ký cục bộ (IndexedDB)">
+          <span>💾</span>
+          <div class="storage-bar-track"><div id="storageBarFill" class="storage-bar-fill"></div></div>
+          <span id="storageMeterText">Đang đo...</span>
+        </div>
         <div id="footerRight">0 điểm dữ liệu</div>
         <button id="btnRefresh" class="icon-btn footer-refresh-btn" title="Tải dữ liệu mới nhất">↻ Tải lại</button>
       </div>
@@ -1783,6 +2052,26 @@
         <button id="btnExportCsv" class="icon-btn">⬇ Xuất history.csv</button>
       </div>
 
+      <div class="tg-box" style="margin-top:8px;margin-bottom:8px;">
+        <div class="tg-box-head">
+          <span>☁ Đồng bộ Mây 2 chiều (Máy 1 ↔ Máy 2 ↔ iPhone)</span>
+        </div>
+        <p class="tg-desc">
+          Dán <strong>GitHub Personal Access Token</strong> (chỉ cần tick quyền <code>gist</code>) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về iPhone đúng giờ!
+        </p>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input id="inpGhToken" class="alert-input" style="flex:1;" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+          <button id="btnSaveGhToken" class="icon-btn j-btn-primary">💾 Lưu Token</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button id="btnForceCloudSync" class="icon-btn" style="border-color:var(--accent-balance);color:var(--accent-balance);">☁ Đồng bộ Mây ngay</button>
+          <button id="btnBackupJson" class="icon-btn">⬇ Sao lưu JSON</button>
+          <button id="btnRestoreJson" class="icon-btn">⬆ Khôi phục JSON</button>
+          <input id="inpRestoreJson" type="file" accept=".json" class="hidden" />
+        </div>
+        <div id="ghTokenStatus" class="tg-status"></div>
+      </div>
+
       <div class="modal-actions">
         <button id="btnDisconnect" class="btn-danger">Đổi Gist ID</button>
         <div style="display:flex;gap:8px;">
@@ -1815,61 +2104,127 @@
     </div>
   </div>
 
-  <!-- ===== HỘP THOẠI CẢNH BÁO GIÁ (PRICE ALERTS & IPHONE 8 PLUS PUSH) ===== -->
+  <!-- ===== HỘP THOẠI CẢNH BÁO 2 CỘT (GIÁ & THỜI GIAN + IPHONE PUSH) ===== -->
   <div id="alertsModal" class="modal-backdrop hidden">
-    <div class="modal-box alert-modal-box">
+    <div class="modal-box alert-modal-box alert-modal-wide">
       <div class="modal-head">
-        <h3>🔔 Cảnh báo giá (Price Alerts &amp; iPhone Push)</h3>
+        <h3>🔔 Trung tâm Cảnh báo (Giá &amp; Lịch hẹn Thời gian • iPhone Push)</h3>
         <button id="btnCloseAlertsModal" class="icon-btn">✕</button>
       </div>
 
-      <div class="alert-form-grid">
-        <div class="alert-field">
-          <label for="inpAlertSymbol">Mã tài sản (Symbol)</label>
-          <input id="inpAlertSymbol" class="alert-input" type="text" value="XAUUSD" placeholder="VD: XAUUSD" />
-        </div>
-        <div class="alert-field">
-          <label for="selAlertCond">Điều kiện chạm mốc</label>
-          <select id="selAlertCond" class="alert-select">
-            <option value="gte">≥ Tăng vượt lên</option>
-            <option value="lte">≤ Giảm xuống dưới</option>
-          </select>
-        </div>
-        <div class="alert-field">
-          <label for="inpAlertPrice">Mức giá mục tiêu</label>
-          <input id="inpAlertPrice" class="alert-input" type="number" step="any" placeholder="VD: 3300" />
-        </div>
-        <div class="alert-field">
-          <label for="selAlertSound">Âm thanh cảnh báo</label>
-          <select id="selAlertSound" class="alert-select">
-            <option value="beep3">Còi cảnh báo (Beep x3)</option>
-            <option value="dingdong">Chuông ngân (Ding-Dong)</option>
-            <option value="radar">Tín hiệu Radar</option>
-          </select>
-        </div>
-        <div class="alert-field">
-          <label for="inpAlertMaxCount">Số lần cảnh báo (VD: 5)</label>
-          <input id="inpAlertMaxCount" class="alert-input" type="number" min="1" max="99" step="1" value="5" />
-        </div>
-        <div class="alert-field">
-          <label for="inpAlertNote">Ghi chú cảnh báo</label>
-          <input id="inpAlertNote" class="alert-input" type="text" placeholder="VD: Vàng chạm mốc cản lớn 3300" />
-        </div>
+      <div class="alert-mobile-tabs" id="alertMobileTabs">
+        <button type="button" class="alert-tab-btn active" data-atab="price">📈 Theo Giá</button>
+        <button type="button" class="alert-tab-btn" data-atab="time">⏰ Theo Thời Gian</button>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button id="btnTestSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
-        <button id="btnAddAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-warn);color:var(--accent-warn);background:rgba(245,158,11,0.12);">+ Thêm cảnh báo</button>
-      </div>
+      <div class="alert-dual-grid">
+        <!-- CỘT TRÁI: CẢNH BÁO GIÁ (PRICE ALERTS) -->
+        <div class="alert-col" id="alertColPrice">
+          <div class="alert-col-title">
+            <span>📈 Cảnh báo giá (Price Alerts)</span>
+            <span style="font-size:10px;color:var(--accent-warn);">Kiểm tra mỗi 5 phút</span>
+          </div>
+          <div class="alert-form-grid">
+            <div class="alert-field">
+              <label for="inpAlertSymbol">Mã tài sản (Symbol)</label>
+              <input id="inpAlertSymbol" class="alert-input" type="text" value="XAUUSD" placeholder="VD: XAUUSD" />
+            </div>
+            <div class="alert-field">
+              <label for="selAlertCond">Điều kiện chạm mốc</label>
+              <select id="selAlertCond" class="alert-select">
+                <option value="gte">≥ Tăng vượt lên</option>
+                <option value="lte">≤ Giảm xuống dưới</option>
+              </select>
+            </div>
+            <div class="alert-field">
+              <label for="inpAlertPrice">Mức giá mục tiêu</label>
+              <input id="inpAlertPrice" class="alert-input" type="number" step="any" placeholder="VD: 3300" />
+            </div>
+            <div class="alert-field">
+              <label for="selAlertSound">Âm thanh cảnh báo</label>
+              <select id="selAlertSound" class="alert-select">
+                <option value="beep3">Còi cảnh báo (Beep x3)</option>
+                <option value="dingdong">Chuông ngân (Ding-Dong)</option>
+                <option value="radar">Tín hiệu Radar</option>
+              </select>
+            </div>
+            <div class="alert-field">
+              <label for="inpAlertMaxCount">Số lần báo tối đa</label>
+              <input id="inpAlertMaxCount" class="alert-input" type="number" min="1" max="99" step="1" value="5" />
+            </div>
+            <div class="alert-field">
+              <label for="inpAlertNote">Ghi chú cảnh báo</label>
+              <input id="inpAlertNote" class="alert-input" type="text" placeholder="VD: Vàng chạm cản 3300" />
+            </div>
+          </div>
 
-      <div style="font-size:10.5px;font-weight:700;letter-spacing:0.5px;color:var(--text-secondary);text-transform:uppercase;">
-        Danh sách cảnh báo đang theo dõi
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button id="btnTestSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
+            <button id="btnAddAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-warn);color:var(--accent-warn);background:rgba(245,158,11,0.12);">+ Thêm cảnh báo giá</button>
+          </div>
+
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:0.5px;color:var(--text-secondary);text-transform:uppercase;">
+            Danh sách cảnh báo giá
+          </div>
+          <div id="alertList" class="alert-list"></div>
+        </div>
+
+        <!-- CỘT PHẢI: CẢNH BÁO THỜI GIAN (TIME ALERTS / NHẮC LỊCH) -->
+        <div class="alert-col mobile-hidden" id="alertColTime">
+          <div class="alert-col-title">
+            <span>⏰ Cảnh báo thời gian (Nhắc lịch)</span>
+            <span style="font-size:10px;color:var(--accent-profit);">Chạy theo đồng hồ thực</span>
+          </div>
+          <div class="alert-form-grid">
+            <div class="alert-field">
+              <label for="inpTimeTitle">Tiêu đề / Mã (Tùy chọn)</label>
+              <input id="inpTimeTitle" class="alert-input" type="text" placeholder="VD: Tiệc sinh nhật / XAUUSD" />
+            </div>
+            <div class="alert-field">
+              <label for="inpTimeTarget">Thời gian hẹn (YYYY-MM-DD HH:mm)</label>
+              <input id="inpTimeTarget" class="alert-input" type="datetime-local" />
+            </div>
+            <div class="alert-field">
+              <label for="selTimeSound">Âm thanh cảnh báo</label>
+              <select id="selTimeSound" class="alert-select">
+                <option value="dingdong">Chuông ngân (Ding-Dong)</option>
+                <option value="beep3">Còi cảnh báo (Beep x3)</option>
+                <option value="radar">Tín hiệu Radar</option>
+              </select>
+            </div>
+            <div class="alert-field">
+              <label for="selTimeInterval">Khoảng nghỉ giữa các lần báo</label>
+              <select id="selTimeInterval" class="alert-select">
+                <option value="1">Mỗi 1 phút</option>
+                <option value="5">Mỗi 5 phút</option>
+                <option value="15">Mỗi 15 phút</option>
+              </select>
+            </div>
+            <div class="alert-field">
+              <label for="inpTimeMaxCount">Số lần báo tối đa</label>
+              <input id="inpTimeMaxCount" class="alert-input" type="number" min="1" max="99" step="1" value="5" />
+            </div>
+            <div class="alert-field">
+              <label for="inpTimeNote">Nội dung nhắc nhở</label>
+              <input id="inpTimeNote" class="alert-input" type="text" placeholder="VD: Sinh nhật lúc 5h chiều nha!" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button id="btnTestTimeSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
+            <button id="btnAddTimeAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-profit);color:var(--accent-profit);background:rgba(0,230,118,0.12);">+ Thêm lịch nhắc</button>
+          </div>
+
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:0.5px;color:var(--text-secondary);text-transform:uppercase;">
+            Danh sách lịch nhắc thời gian
+          </div>
+          <div id="timeAlertList" class="alert-list"></div>
+        </div>
       </div>
-      <div id="alertList" class="alert-list"></div>
 
       <div class="tg-box">
         <div class="tg-box-head">
-          <span>📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot)</span>
+          <span>📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)</span>
         </div>
         <p class="tg-desc">
           Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token &amp; Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.
@@ -3731,70 +4086,7 @@
           ctx.fillStyle = "#64748B";
           ctx.fillText(eqPeakTxt, txE, tyE);
           ctx.restore();
-        }// 4. Đường nét đứt + chữ Đỉnh canh trái ngay cột Deposit Load cao nhất (màu xám #64748B)
-        if (maxLoad > 0) {
-          const yPeakLoad = Math.round(yBotAt(maxLoad)) + 0.5;
-          const xPeakLoad = xAt(maxLoadIdx);
-          ctx.save();
-          ctx.setLineDash([3, 4]);
-          ctx.strokeStyle = peakLoadColor;
-          ctx.globalAlpha = 0.28;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(xPeakLoad, yPeakLoad);
-          ctx.lineTo(padLeft + plotW, yPeakLoad);
-          ctx.stroke();
-          ctx.restore();
-
-          // Vẽ chữ "Đỉnh: X.XX%" canh trái ngay trên đỉnh cột cao nhất
-          ctx.save();
-          const loadPeakTxt = "Đỉnh: " + maxLoad.toFixed(2) + "%";
-          ctx.font = (isMobile ? "700 9.5px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
-          const twL = ctx.measureText(loadPeakTxt).width;
-          const txL = Math.max(padLeft + 2, Math.min(padLeft + plotW - twL - 4, xPeakLoad));
-          const tyL = Math.max(botTop + 10, yPeakLoad - 9);
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#080C12";
-          ctx.strokeText(loadPeakTxt, txL, tyL);
-          ctx.fillStyle = "#64748B";
-          ctx.fillText(loadPeakTxt, txL, tyL);
-          ctx.restore();
         }
-
-        // 5. Đường nét đứt + chữ Đỉnh canh trái ngay điểm Equity cao nhất (màu xám #64748B)
-        if (isFinite(maxEq)) {
-          const yPeakEq = Math.round(yTopAt(maxEq)) + 0.5;
-          const xPeakEq = xAt(maxEqIdx);
-          ctx.save();
-          ctx.setLineDash([3, 4]);
-          ctx.strokeStyle = COLORS.equity;
-          ctx.globalAlpha = 0.28;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(xPeakEq, yPeakEq);
-          ctx.lineTo(padLeft + plotW, yPeakEq);
-          ctx.stroke();
-          ctx.restore();
-
-          // Vẽ chữ "Đỉnh: $..." canh trái ngay trên đỉnh Equity cao nhất
-          ctx.save();
-          const eqPeakTxt = "Đỉnh: " + fmtMoney(maxEq, false);
-          ctx.font = (isMobile ? "700 9.5px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
-          const twE = ctx.measureText(eqPeakTxt).width;
-          const txE = Math.max(padLeft + 2, Math.min(padLeft + plotW - twE - 4, xPeakEq));
-          const tyE = Math.max(padTop + 10, yPeakEq - 9);
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#080C12";
-          ctx.strokeText(eqPeakTxt, txE, tyE);
-          ctx.fillStyle = "#64748B";
-          ctx.fillText(eqPeakTxt, txE, tyE);
-          ctx.restore();
-        }
-
         for (let i = 0; i < data.length; i++) {
           const x = xAt(i);
           const y = yBotAt(data[i].load);
@@ -4553,6 +4845,924 @@
 
         requestAnimationFrame(animateLoop);
       };
+
+      // =========================================================================
+      // ===== NÂNG CẤP V2: PORTFOLIO SUMMARY + TIME ALERTS + CLOUD + IDB    =====
+      // =========================================================================
+      const STORAGE_TIME_ALERTS = "tanin_time_alerts_v1";
+      const STORAGE_GH_TOKEN    = "tanin_gh_pat_v1";
+      const STORAGE_CLOUD_TS    = "tanin_cloud_updated_v1";
+
+      state.timeAlerts = [];
+      state.ghToken = "";
+      state.cloudUpdatedAt = 0;
+      state.cloudBytes = 0;
+      state.idbBytes = 0;
+      state.deals = [];
+      state.portTf = "ALL";
+      state.portSortCol = "symbol";
+      state.portSortDir = "asc";
+      let cloudPushTimer = null;
+
+      // Extra DOM refs
+      const el2 = {
+        loadToggleBadge:   document.getElementById("loadToggleBadge"),
+        portfolioToolbar:  document.getElementById("portfolioToolbar"),
+        portfolioStage:    document.getElementById("portfolioStage"),
+        portDataSourceBadge: document.getElementById("portDataSourceBadge"),
+        portTfGroup:       document.getElementById("portTfGroup"),
+        portDateFrom:      document.getElementById("portDateFrom"),
+        portDateTo:        document.getElementById("portDateTo"),
+        portBarCanvas:     document.getElementById("portBarCanvas"),
+        portDonutCanvas:   document.getElementById("portDonutCanvas"),
+        portBarMeta:       document.getElementById("portBarMeta"),
+        portDonutMeta:     document.getElementById("portDonutMeta"),
+        thPortSortSym:     document.getElementById("thPortSortSym"),
+        arrowPortSym:      document.getElementById("arrowPortSym"),
+        thPortSortNet:     document.getElementById("thPortSortNet"),
+        arrowPortNet:      document.getElementById("arrowPortNet"),
+        portTableBody:     document.getElementById("portTableBody"),
+        portSumSymbols:    document.getElementById("portSumSymbols"),
+        portSumTrades:     document.getElementById("portSumTrades"),
+        portSumComm:       document.getElementById("portSumComm"),
+        portSumSwap:       document.getElementById("portSumSwap"),
+        portSumNet:        document.getElementById("portSumNet"),
+
+        alertMobileTabs:   document.getElementById("alertMobileTabs"),
+        alertColPrice:     document.getElementById("alertColPrice"),
+        alertColTime:      document.getElementById("alertColTime"),
+        inpTimeTitle:      document.getElementById("inpTimeTitle"),
+        inpTimeTarget:     document.getElementById("inpTimeTarget"),
+        selTimeSound:      document.getElementById("selTimeSound"),
+        selTimeInterval:   document.getElementById("selTimeInterval"),
+        inpTimeMaxCount:   document.getElementById("inpTimeMaxCount"),
+        inpTimeNote:       document.getElementById("inpTimeNote"),
+        btnTestTimeSound:  document.getElementById("btnTestTimeSound"),
+        btnAddTimeAlert:   document.getElementById("btnAddTimeAlert"),
+        timeAlertList:     document.getElementById("timeAlertList"),
+
+        inpGhToken:        document.getElementById("inpGhToken"),
+        btnSaveGhToken:    document.getElementById("btnSaveGhToken"),
+        btnForceCloudSync: document.getElementById("btnForceCloudSync"),
+        btnBackupJson:     document.getElementById("btnBackupJson"),
+        btnRestoreJson:    document.getElementById("btnRestoreJson"),
+        inpRestoreJson:    document.getElementById("inpRestoreJson"),
+        ghTokenStatus:     document.getElementById("ghTokenStatus"),
+        cloudStatusPill:   document.getElementById("cloudStatusPill"),
+        storageBarFill:    document.getElementById("storageBarFill"),
+        storageMeterText:  document.getElementById("storageMeterText")
+      };
+
+      // ----- A. INDEXEDDB CHO ẢNH NHẬT KÝ (RỘNG HÀNG TRĂM MB - VÀI GB) -----
+      const TaninImgDB = {
+        db: null,
+        open() {
+          return new Promise((resolve) => {
+            if (this.db) return resolve(this.db);
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open("TaninMonitorImgDB", 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains("images")) {
+                db.createObjectStore("images", { keyPath: "id" });
+              }
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+            req.onerror = () => resolve(null);
+          });
+        },
+        async put(id, dataUrl) {
+          const db = await this.open();
+          if (!db) return;
+          return new Promise((resolve) => {
+            const tx = db.transaction("images", "readwrite");
+            tx.objectStore("images").put({ id, dataUrl });
+            tx.oncomplete = () => { updateStorageMeter(); resolve(); };
+            tx.onerror = () => resolve();
+          });
+        },
+        async del(id) {
+          const db = await this.open();
+          if (!db) return;
+          return new Promise((resolve) => {
+            const tx = db.transaction("images", "readwrite");
+            tx.objectStore("images").delete(id);
+            tx.oncomplete = () => { updateStorageMeter(); resolve(); };
+            tx.onerror = () => resolve();
+          });
+        },
+        async getAllMap() {
+          const db = await this.open();
+          if (!db) return {};
+          return new Promise((resolve) => {
+            const tx = db.transaction("images", "readonly");
+            const req = tx.objectStore("images").getAll();
+            req.onsuccess = () => {
+              const map = {};
+              let bytes = 0;
+              (req.result || []).forEach((item) => {
+                map[item.id] = item.dataUrl;
+                bytes += (item.dataUrl || "").length;
+              });
+              state.idbBytes = bytes;
+              resolve(map);
+            };
+            req.onerror = () => resolve({});
+          });
+        }
+      };
+
+      function fmtBytes(b) {
+        if (b < 1024) return b + " B";
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+        return (b / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      async function updateStorageMeter() {
+        await TaninImgDB.getAllMap();
+        const quotaBytes = 512 * 1024 * 1024; // 512 MB hiển thị chuẩn
+        const totalUsed = state.idbBytes + state.cloudBytes;
+        const pct = Math.min(100, Math.max(2, (totalUsed / quotaBytes) * 100));
+        el2.storageBarFill.style.width = pct.toFixed(1) + "%";
+        el2.storageBarFill.style.background = pct > 80 ? "#FF5252" : (pct > 50 ? "#F59E0B" : "#00E676");
+        el2.storageMeterText.textContent = "Mây: " + fmtBytes(state.cloudBytes) + " • Ảnh: " + fmtBytes(state.idbBytes) + " / 512 MB";
+      }
+
+      // Di chuyển ảnh cũ từ localStorage sang IndexedDB nếu có
+      async function hydrateJournalImagesFromIDB() {
+        const imgMap = await TaninImgDB.getAllMap();
+        let migrated = false;
+        for (let i = 0; i < state.journal.rows.length; i++) {
+          const r = state.journal.rows[i];
+          if (r.image && r.image.startsWith("data:image")) {
+            await TaninImgDB.put(r.id, r.image);
+            migrated = true;
+          } else if (imgMap[r.id]) {
+            r.image = imgMap[r.id];
+          }
+        }
+        if (migrated) saveJournalMetaOnly();
+        updateStorageMeter();
+        if (state.viewMode === "journal") renderJournalTable();
+      }
+
+      function saveJournalMetaOnly() {
+        const stripped = {
+          customCols: state.journal.customCols,
+          rows: state.journal.rows.map((r) => Object.assign({}, r, { image: "" }))
+        };
+        try {
+          localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(stripped));
+          el.journalSaveBadge.textContent = "● Đã lưu lúc " + pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
+        } catch (e) {}
+      }
+
+      // ----- B. ĐỒNG BỘ MÂY 2 CHIỀU QUA GITHUB SECRET GIST (tanin_cloud.json) -----
+      function updateCloudPill(text, isOnline) {
+        el2.cloudStatusPill.textContent = text;
+        el2.cloudStatusPill.classList.toggle("offline", !isOnline);
+      }
+
+      function loadGhToken() {
+        try {
+          state.ghToken = (localStorage.getItem(STORAGE_GH_TOKEN) || "").trim();
+          state.cloudUpdatedAt = Number(localStorage.getItem(STORAGE_CLOUD_TS) || 0);
+        } catch (e) {}
+        el2.inpGhToken.value = state.ghToken;
+        if (state.ghToken) {
+          updateCloudPill("☁ Mây: Sẵn sàng", true);
+        } else {
+          updateCloudPill("☁ Mây: Chưa gắn Token", false);
+        }
+      }
+
+      function buildCloudPayload() {
+        return {
+          updatedAt: Date.now(),
+          alerts: state.alerts,
+          timeAlerts: state.timeAlerts,
+          journal: {
+            customCols: state.journal.customCols,
+            rows: state.journal.rows.map((r) => Object.assign({}, r, { image: "" }))
+          }
+        };
+      }
+
+      function scheduleCloudPush() {
+        if (!state.ghToken || !state.gistId) return;
+        if (cloudPushTimer) clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => pushCloudState(false), 1200);
+      }
+
+      async function pushCloudState(showToastMsg) {
+        if (!state.ghToken || !state.gistId) {
+          if (showToastMsg) {
+            el2.ghTokenStatus.style.color = "#F59E0B";
+            el2.ghTokenStatus.textContent = "Cần nhập GitHub Token (quyền gist) trước khi đồng bộ mây.";
+          }
+          return false;
+        }
+        updateCloudPill("☁ Đang đẩy lên Mây...", true);
+        const payload = buildCloudPayload();
+        const jsonStr = JSON.stringify(payload, null, 2);
+        try {
+          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(state.gistId), {
+            method: "PATCH",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + state.ghToken,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              files: {
+                "tanin_cloud.json": { content: jsonStr }
+              }
+            })
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          state.cloudUpdatedAt = payload.updatedAt;
+          try { localStorage.setItem(STORAGE_CLOUD_TS, String(state.cloudUpdatedAt)); } catch (e) {}
+          const nowT = pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
+          updateCloudPill("☁ Mây: Đã sync " + nowT, true);
+          if (showToastMsg) {
+            el2.ghTokenStatus.style.color = "#00E676";
+            el2.ghTokenStatus.textContent = "✓ Đã đẩy Cảnh báo & Nhật ký lên GitHub Secret Gist!";
+          }
+          return true;
+        } catch (err) {
+          updateCloudPill("☁ Lỗi đẩy Mây", false);
+          if (showToastMsg) {
+            el2.ghTokenStatus.style.color = "#FF5252";
+            el2.ghTokenStatus.textContent = "✕ Lỗi đồng bộ (" + err.message + "). Kiểm tra lại Token có tick quyền gist chưa.";
+          }
+          return false;
+        }
+      }
+
+      async function pullCloudFromGistObject() {
+        if (!state.gistId) return;
+        try {
+          const headers = { "Accept": "application/vnd.github+json" };
+          if (state.ghToken) headers["Authorization"] = "Bearer " + state.ghToken;
+          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(state.gistId) + "?tc=" + Date.now(), {
+            headers, cache: "no-store"
+          });
+          if (!resp.ok) return;
+          const gist = await resp.json();
+          const files = gist.files || {};
+          let totalGistBytes = 0;
+          Object.keys(files).forEach((k) => { totalGistBytes += Number(files[k].size || 0); });
+          state.cloudBytes = totalGistBytes;
+
+          // Đọc deals.csv nếu MT5 có xuất lịch sử lệnh đã đóng
+          if (files["deals.csv"] && files["deals.csv"].content) {
+            state.deals = parseDealsCsv(files["deals.csv"].content);
+          }
+
+          if (files["tanin_cloud.json"] && files["tanin_cloud.json"].content) {
+            const remote = JSON.parse(files["tanin_cloud.json"].content);
+            if (remote && Number(remote.updatedAt || 0) > state.cloudUpdatedAt) {
+              if (Array.isArray(remote.alerts)) {
+                state.alerts = remote.alerts;
+                try { localStorage.setItem(STORAGE_ALERTS, JSON.stringify(state.alerts)); } catch (e) {}
+              }
+              if (Array.isArray(remote.timeAlerts)) {
+                state.timeAlerts = remote.timeAlerts;
+                try { localStorage.setItem(STORAGE_TIME_ALERTS, JSON.stringify(state.timeAlerts)); } catch (e) {}
+              }
+              if (remote.journal && Array.isArray(remote.journal.rows)) {
+                const imgMap = await TaninImgDB.getAllMap();
+                state.journal = {
+                  customCols: Array.isArray(remote.journal.customCols) ? remote.journal.customCols : [],
+                  rows: remote.journal.rows.map((r) => Object.assign({}, r, { image: imgMap[r.id] || "" }))
+                };
+                saveJournalMetaOnly();
+              }
+              state.cloudUpdatedAt = Number(remote.updatedAt);
+              try { localStorage.setItem(STORAGE_CLOUD_TS, String(state.cloudUpdatedAt)); } catch (e) {}
+              updateAllBellBadge();
+              renderAlertList();
+              renderTimeAlertList();
+              if (state.viewMode === "journal") renderJournalTable();
+            }
+            const nowT = pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
+            updateCloudPill(state.ghToken ? ("☁ Mây: Đã sync " + nowT) : "☁ Mây: Chỉ đọc", true);
+          }
+          updateStorageMeter();
+          if (state.viewMode === "portfolio") renderPortfolioView();
+        } catch (e) {}
+      }
+
+      // ----- C. CẢNH BÁO THỜI GIAN (TIME ALERTS) -----
+      function loadTimeAlerts() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_TIME_ALERTS) || "null");
+          if (Array.isArray(saved)) state.timeAlerts = saved;
+        } catch (e) {}
+        // Set default datetime input to +1 hour
+        const d = new Date(Date.now() + 3600000);
+        el2.inpTimeTarget.value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+        updateAllBellBadge();
+      }
+
+      function saveTimeAlerts(pushCloud) {
+        try { localStorage.setItem(STORAGE_TIME_ALERTS, JSON.stringify(state.timeAlerts)); } catch (e) {}
+        updateAllBellBadge();
+        if (pushCloud !== false) scheduleCloudPush();
+      }
+
+      function updateAllBellBadge() {
+        const c1 = state.alerts.filter((a) => a.active).length;
+        const c2 = state.timeAlerts.filter((a) => a.active).length;
+        const total = c1 + c2;
+        el.bellCountBadge.textContent = String(total);
+        el.bellCountBadge.classList.toggle("hidden", total === 0);
+      }
+
+      function fmtIsoToYYYYMMDDHHmm(val) {
+        if (!val) return "--";
+        return val.replace("T", " ");
+      }
+
+      function triggerTimeAlertItem(item, isManualTest) {
+        const maxT = Math.max(1, item.maxTriggers || 5);
+        if (item.triggerCount >= maxT) {
+          if (!isManualTest) return;
+          item.triggerCount = 1;
+        } else {
+          item.triggerCount += 1;
+        }
+        item.lastTriggeredMs = Date.now();
+        if (item.triggerCount >= maxT) item.active = false;
+        saveTimeAlerts(true);
+        renderTimeAlertList();
+
+        const counterLabel = "Đã báo " + item.triggerCount + "/" + maxT;
+        const headTitle = item.title ? ("⏰ " + item.title) : "⏰ NHẮC LỊCH THỜI GIAN";
+        const bodyMsg = "[" + fmtIsoToYYYYMMDDHHmm(item.targetTime) + "] " + (item.note || "Đã tới giờ hẹn!");
+
+        playAlertSound(item.sound || "dingdong");
+        showAlertToast(headTitle, bodyMsg, counterLabel);
+
+        if (state.tgConfig.token && state.tgConfig.chatId) {
+          sendTelegramPush(headTitle + "
+" + bodyMsg + "
+[" + counterLabel + "]");
+        }
+      }
+
+      function checkTimeAlertsTick() {
+        const nowMs = Date.now();
+        state.timeAlerts.forEach((item) => {
+          if (!item.active || !item.targetTime) return;
+          const targetMs = new Date(item.targetTime).getTime();
+          if (!isFinite(targetMs) || nowMs < targetMs) return;
+          const intervalMs = Math.max(1, Number(item.intervalMin || 1)) * 60000;
+          if (!item.lastTriggeredMs || (nowMs - item.lastTriggeredMs) >= intervalMs) {
+            triggerTimeAlertItem(item, false);
+          }
+        });
+      }
+
+      function renderTimeAlertList() {
+        if (!state.timeAlerts.length) {
+          el2.timeAlertList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Chưa có lịch nhắc thời gian nào.</div>';
+          return;
+        }
+        el2.timeAlertList.innerHTML = state.timeAlerts.map((a) => {
+          const maxT = Math.max(1, a.maxTriggers || 5);
+          const curT = Math.max(0, a.triggerCount || 0);
+          const isDone = curT >= maxT;
+          return (
+            '<div class="alert-item' + (isDone ? " alert-done" : "") + '">' +
+              '<div class="alert-item-main">' +
+                '<div class="alert-item-title">' +
+                  '<span style="color:var(--accent-profit);">' + escapeHtml(fmtIsoToYYYYMMDDHHmm(a.targetTime)) + '</span>' +
+                  (a.title ? '<span>• ' + escapeHtml(a.title) + '</span>' : '') +
+                  '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
+                '</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + ' (Nghỉ ' + (a.intervalMin || 1) + 'p)</div>' +
+              '</div>' +
+              '<div class="alert-item-actions">' +
+                '<button class="j-mini-btn" data-toggle-talert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
+                '<button class="j-mini-btn" data-test-talert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử lịch nhắc">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-reset-talert="' + escapeHtml(a.id) + '" title="Đặt lại về 0/' + maxT + '">↺</button>' +
+                '<button class="j-mini-btn" data-del-talert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa lịch nhắc">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      // ----- D. BẢNG TỔNG HỢP DANH MỤC (PORTFOLIO SUMMARY - TAB 6) -----
+      function parseDealsCsv(csvText) {
+        const rows = (csvText || "").split(/
+?
+/);
+        const out = [];
+        for (let i = 0; i < rows.length; i++) {
+          const line = rows[i].trim();
+          if (!line || line.toLowerCase().startsWith("time")) continue;
+          const c = line.split(",");
+          if (c.length < 7) continue;
+          out.push({
+            time: c[0].trim(),
+            symbol: c[1].trim().toUpperCase(),
+            type: c[2].trim().toUpperCase(),
+            volume: Number(c[3] || 0),
+            commission: Number(c[4] || 0),
+            swap: Number(c[5] || 0),
+            profit: Number(c[6] || 0)
+          });
+        }
+        return out;
+      }
+
+      function getFilteredPortfolioItems() {
+        const lv = state.live || {};
+        const openList = Array.isArray(lv.positions) ? lv.positions : [];
+        const hasDeals = state.deals && state.deals.length > 0;
+        const combined = hasDeals ? state.deals.concat(openList) : openList;
+
+        el2.portDataSourceBadge.textContent = hasDeals
+          ? "● Lịch sử đã đóng + Lệnh đang mở"
+          : "● Live Open Positions (" + openList.length + " lệnh)";
+
+        const fromVal = el2.portDateFrom.value ? new Date(el2.portDateFrom.value + "T00:00:00").getTime() : 0;
+        const toVal   = el2.portDateTo.value   ? new Date(el2.portDateTo.value + "T23:59:59").getTime() : 0;
+
+        let cutoffMs = 0;
+        if (!fromVal && !toVal && state.portTf !== "ALL") {
+          const daysMap = { "1M": 30, "1Q": 90, "6M": 180, "1Y": 365 };
+          cutoffMs = Date.now() - (daysMap[state.portTf] || 3650) * 86400000;
+        }
+
+        return combined.filter((p) => {
+          const d = parseMT5Time(p.time || "");
+          if (!d) return true;
+          const ts = d.getTime();
+          if (fromVal && ts < fromVal) return false;
+          if (toVal && ts > toVal) return false;
+          if (cutoffMs && ts < cutoffMs) return false;
+          return true;
+        });
+      }
+
+      function aggregatePortfolio(items) {
+        const map = {};
+        items.forEach((p) => {
+          const sym = String((p && p.symbol) || "UNKNOWN").toUpperCase();
+          if (!map[sym]) {
+            map[sym] = {
+              symbol: sym,
+              buyCount: 0, sellCount: 0, totalCount: 0,
+              buyVol: 0, sellVol: 0, totalVol: 0,
+              comm: 0, swap: 0, profit: 0, net: 0
+            };
+          }
+          const g = map[sym];
+          const isBuy = String(p.type || "BUY").toUpperCase().includes("BUY");
+          const vol = Number(p.volume || 0);
+          if (isBuy) { g.buyCount += 1; g.buyVol += vol; }
+          else { g.sellCount += 1; g.sellVol += vol; }
+          g.totalCount += 1;
+          g.totalVol += vol;
+          g.comm += Number(p.commission || 0);
+          g.swap += Number(p.swap || 0);
+          g.profit += Number(p.profit || 0);
+          g.net = g.profit + g.comm + g.swap;
+        });
+        return Object.values(map);
+      }
+
+      function drawPortDivergingBar(groups) {
+        const canvas = el2.portBarCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const c = canvas.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        c.clearRect(0, 0, w, h);
+
+        if (!groups.length) {
+          c.fillStyle = "#64748B";
+          c.font = "600 12px sans-serif";
+          c.textAlign = "center";
+          c.fillText("Chưa có dữ liệu sản phẩm", w / 2, h / 2);
+          return;
+        }
+
+        const sorted = groups.slice().sort((a, b) => b.net - a.net).slice(0, 8);
+        const maxAbs = Math.max(1, ...sorted.map((g) => Math.abs(g.net)));
+        const padL = 62, padR = 56, padT = 6, padB = 6;
+        const plotW = Math.max(40, w - padL - padR);
+        const zeroX = padL + plotW * 0.5;
+        const rowH = (h - padT - padB) / sorted.length;
+        const barH = Math.max(6, Math.min(16, rowH * 0.62));
+
+        // Zero center axis
+        c.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(zeroX, padT);
+        c.lineTo(zeroX, h - padB);
+        c.stroke();
+
+        c.font = "700 10.5px ui-monospace, Consolas, monospace";
+        c.textBaseline = "middle";
+
+        sorted.forEach((g, idx) => {
+          const cy = padT + rowH * (idx + 0.5);
+          const len = (Math.abs(g.net) / maxAbs) * (plotW * 0.46);
+          const isPos = g.net >= 0;
+
+          // Symbol label left
+          c.fillStyle = "#E2E8F0";
+          c.textAlign = "left";
+          c.fillText(g.symbol.slice(0, 8), 2, cy);
+
+          // Bar
+          c.fillStyle = isPos ? "#00E676" : "#FF5252";
+          if (isPos) c.fillRect(zeroX + 1, cy - barH / 2, Math.max(2, len), barH);
+          else c.fillRect(zeroX - 1 - Math.max(2, len), cy - barH / 2, Math.max(2, len), barH);
+
+          // Value label right
+          c.fillStyle = isPos ? "#00E676" : "#FF5252";
+          c.textAlign = "right";
+          c.fillText((g.net >= 0 ? "+$" : "-$") + Math.abs(g.net).toFixed(0), w - 2, cy);
+        });
+      }
+
+      function drawPortDonut(groups, totalNet) {
+        const canvas = el2.portDonutCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 20 || rect.height < 20) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const c = canvas.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        c.clearRect(0, 0, w, h);
+
+        const posGroups = groups.filter((g) => g.net > 0).sort((a, b) => b.net - a.net);
+        const sumPos = posGroups.reduce((s, g) => s + g.net, 0);
+        if (!posGroups.length || sumPos <= 0) {
+          c.fillStyle = "#64748B";
+          c.font = "600 12px sans-serif";
+          c.textAlign = "center";
+          c.fillText("Chưa có mã lợi nhuận dương", w / 2, h / 2);
+          return;
+        }
+
+        const palette = ["#00E676", "#00BFFF", "#F59E0B", "#A78BFA", "#34D399", "#38BDF8", "#FB7185", "#94A3B8"];
+        const r = Math.min(h * 0.43, w * 0.25);
+        const cx = r + 14;
+        const cy = h / 2;
+        let startAngle = -Math.PI / 2;
+
+        posGroups.forEach((g, idx) => {
+          const slice = (g.net / sumPos) * Math.PI * 2;
+          c.beginPath();
+          c.moveTo(cx, cy);
+          c.arc(cx, cy, r, startAngle, startAngle + slice);
+          c.closePath();
+          c.fillStyle = palette[idx % palette.length];
+          c.fill();
+          startAngle += slice;
+        });
+
+        // Inner hole
+        c.beginPath();
+        c.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+        c.fillStyle = "#0E1522";
+        c.fill();
+
+        // Center text
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillStyle = totalNet >= 0 ? "#00E676" : "#FF5252";
+        c.font = "700 12px ui-monospace, Consolas, monospace";
+        c.fillText((totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(0), cx, cy - 5);
+        c.fillStyle = "#94A3B8";
+        c.font = "600 9.5px sans-serif";
+        c.fillText("NET P&L", cx, cy + 9);
+
+        // Legend on right
+        const legX = cx + r + 16;
+        const maxLeg = Math.min(6, posGroups.length);
+        const lineH = Math.min(20, (h - 10) / Math.max(1, maxLeg));
+        const startY = (h - lineH * maxLeg) / 2 + lineH / 2;
+
+        c.textAlign = "left";
+        c.font = "600 10.5px ui-monospace, Consolas, monospace";
+        for (let i = 0; i < maxLeg; i++) {
+          const g = posGroups[i];
+          const pct = (g.net / sumPos) * 100;
+          const y = startY + i * lineH;
+          c.fillStyle = palette[i % palette.length];
+          c.fillRect(legX, y - 4, 8, 8);
+          c.fillStyle = "#E2E8F0";
+          c.fillText(g.symbol.slice(0, 7) + " " + pct.toFixed(1) + "%", legX + 13, y);
+        }
+      }
+
+      function renderPortfolioView() {
+        const items = getFilteredPortfolioItems();
+        const groups = aggregatePortfolio(items);
+
+        // Sort
+        const dir = state.portSortDir === "asc" ? 1 : -1;
+        groups.sort((a, b) => {
+          if (state.portSortCol === "net") return (a.net - b.net) * dir;
+          return a.symbol.localeCompare(b.symbol) * dir;
+        });
+
+        el2.thPortSortSym.classList.toggle("active-sort", state.portSortCol === "symbol");
+        el2.thPortSortNet.classList.toggle("active-sort", state.portSortCol === "net");
+        el2.arrowPortSym.textContent = state.portSortCol === "symbol" ? (state.portSortDir === "asc" ? "▲" : "▼") : "⇅";
+        el2.arrowPortNet.textContent = state.portSortCol === "net" ? (state.portSortDir === "asc" ? "▲" : "▼") : "⇅";
+
+        let totB = 0, totS = 0, totComm = 0, totSwap = 0, totNet = 0, sumPosNet = 0;
+        groups.forEach((g) => {
+          totB += g.buyCount; totS += g.sellCount;
+          totComm += g.comm; totSwap += g.swap; totNet += g.net;
+          if (g.net > 0) sumPosNet += g.net;
+        });
+
+        el2.portBarMeta.textContent = groups.length + " sản phẩm";
+        el2.portDonutMeta.textContent = "Lãi dương: +$" + sumPosNet.toFixed(2);
+        el2.portSumSymbols.textContent = String(groups.length);
+        el2.portSumTrades.textContent = totB + "B / " + totS + "S (" + (totB + totS) + ")";
+        el2.portSumComm.textContent = fmtPosMoney(totComm);
+        el2.portSumComm.className = posMoneyClass(totComm);
+        el2.portSumSwap.textContent = fmtPosMoney(totSwap);
+        el2.portSumSwap.className = posMoneyClass(totSwap);
+        el2.portSumNet.textContent = fmtPosMoney(totNet);
+        el2.portSumNet.className = posMoneyClass(totNet);
+
+        if (!groups.length) {
+          el2.portTableBody.innerHTML = '<tr><td colspan="7" class="pos-empty-cell">Không có dữ liệu sản phẩm trong khoảng thời gian đã chọn.</td></tr>';
+        } else {
+          const denom = Math.abs(totNet) > 0.01 ? Math.abs(totNet) : Math.max(1, sumPosNet);
+          el2.portTableBody.innerHTML = groups.map((g) => {
+            const sharePct = (g.net / denom) * 100;
+            const barW = Math.min(100, Math.abs(sharePct));
+            const barColor = g.net >= 0 ? "#00E676" : "#FF5252";
+            return (
+              "<tr>" +
+                '<td class="col-left pos-symbol">' + escapeHtml(g.symbol) + "</td>" +
+                '<td class="col-center"><span class="pos-dot-buy">' + g.buyCount + 'B</span> / <span class="pos-dot-sell">' + g.sellCount + 'S</span> <span class="port-sub-mono">(' + g.totalCount + ')</span></td>' +
+                '<td><span class="pos-dot-buy">' + g.buyVol.toFixed(2) + '</span> / <span class="pos-dot-sell">' + g.sellVol.toFixed(2) + '</span> <span class="port-sub-mono">(' + g.totalVol.toFixed(2) + ')</span></td>' +
+                '<td class="' + posMoneyClass(g.comm) + '">' + fmtPosMoney(g.comm) + "</td>" +
+                '<td class="' + posMoneyClass(g.swap) + '">' + fmtPosMoney(g.swap) + "</td>" +
+                '<td class="' + posMoneyClass(g.net) + '" style="font-weight:700;">' + fmtPosMoney(g.net) + "</td>" +
+                '<td><div class="port-share-cell"><div class="port-share-track"><div class="port-share-fill" style="width:' + barW.toFixed(1) + '%;background:' + barColor + ';"></div></div><span class="' + posMoneyClass(g.net) + '">' + (sharePct >= 0 ? "+" : "") + sharePct.toFixed(1) + '%</span></div></td>' +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        requestAnimationFrame(() => {
+          drawPortDivergingBar(groups);
+          drawPortDonut(groups, totNet);
+        });
+      }
+
+      // ----- E. MỞ RỘNG CONTROLLER 6 TAB + HOOK ĐỒNG BỘ MÂY -----
+      const _origUpdateCardBadges = updateCardBadges;
+      updateCardBadges = function () {
+        _origUpdateCardBadges();
+        el.cardLoad.classList.toggle("view-active", state.viewMode === "portfolio");
+        el2.loadToggleBadge.textContent = state.viewMode === "portfolio" ? "📈 Đồ thị TK" : "💼 Danh mục";
+      };
+
+      const _origApplyViewMode = applyViewMode;
+      applyViewMode = function (mode) {
+        _origApplyViewMode(mode);
+        el2.portfolioToolbar.classList.toggle("hidden", mode !== "portfolio");
+        el2.portfolioStage.classList.toggle("hidden", mode !== "portfolio");
+        if (mode === "portfolio") renderPortfolioView();
+      };
+
+      // Hook Card 6 click
+      el.cardLoad.addEventListener("click", () => toggleCardView(el.cardLoad, "portfolio"));
+      el.cardLoad.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCardView(el.cardLoad, "portfolio"); }
+      });
+
+      // Hook Portfolio Filters & Sort
+      el2.portTfGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tf-btn");
+        if (!btn) return;
+        el2.portTfGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.portTf = btn.dataset.ptf;
+        el2.portDateFrom.value = "";
+        el2.portDateTo.value = "";
+        renderPortfolioView();
+      });
+      el2.portDateFrom.addEventListener("change", () => renderPortfolioView());
+      el2.portDateTo.addEventListener("change", () => renderPortfolioView());
+      el2.thPortSortSym.addEventListener("click", () => {
+        state.portSortDir = (state.portSortCol === "symbol" && state.portSortDir === "asc") ? "desc" : "asc";
+        state.portSortCol = "symbol";
+        renderPortfolioView();
+      });
+      el2.thPortSortNet.addEventListener("click", () => {
+        state.portSortDir = (state.portSortCol === "net" && state.portSortDir === "desc") ? "asc" : "desc";
+        state.portSortCol = "net";
+        renderPortfolioView();
+      });
+
+      // Hook Mobile Alert Tabs
+      el2.alertMobileTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".alert-tab-btn");
+        if (!btn) return;
+        const tab = btn.dataset.atab;
+        el2.alertMobileTabs.querySelectorAll(".alert-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        el2.alertColPrice.classList.toggle("mobile-hidden", tab !== "price");
+        el2.alertColTime.classList.toggle("mobile-hidden", tab !== "time");
+      });
+
+      // Hook Time Alerts Buttons
+      el2.btnTestTimeSound.addEventListener("click", () => playAlertSound(el2.selTimeSound.value));
+      el2.btnAddTimeAlert.addEventListener("click", () => {
+        const targetTime = (el2.inpTimeTarget.value || "").trim();
+        if (!targetTime) {
+          showAlertToast("⚠ Thiếu thời gian", "Vui lòng chọn Ngày và Giờ hẹn.", "");
+          return;
+        }
+        state.timeAlerts.unshift({
+          id: "ta_" + Date.now(),
+          title: (el2.inpTimeTitle.value || "").trim(),
+          targetTime: targetTime,
+          sound: el2.selTimeSound.value,
+          intervalMin: Math.max(1, parseInt(el2.selTimeInterval.value, 10) || 1),
+          maxTriggers: Math.max(1, Math.min(99, parseInt(el2.inpTimeMaxCount.value, 10) || 5)),
+          triggerCount: 0,
+          lastTriggeredMs: 0,
+          note: (el2.inpTimeNote.value || "").trim(),
+          active: true
+        });
+        el2.inpTimeTitle.value = "";
+        el2.inpTimeNote.value = "";
+        saveTimeAlerts(true);
+        renderTimeAlertList();
+      });
+
+      el2.timeAlertList.addEventListener("click", (e) => {
+        const tog = e.target.closest("[data-toggle-talert]");
+        if (tog) {
+          const item = state.timeAlerts.find((a) => a.id === tog.dataset.toggleTalert);
+          if (item) {
+            item.active = !item.active;
+            if (item.active && item.triggerCount >= item.maxTriggers) { item.triggerCount = 0; item.lastTriggeredMs = 0; }
+            saveTimeAlerts(true);
+            renderTimeAlertList();
+          }
+          return;
+        }
+        const test = e.target.closest("[data-test-talert]");
+        if (test) {
+          const item = state.timeAlerts.find((a) => a.id === test.dataset.testTalert);
+          if (item) triggerTimeAlertItem(item, true);
+          return;
+        }
+        const rst = e.target.closest("[data-reset-talert]");
+        if (rst) {
+          const item = state.timeAlerts.find((a) => a.id === rst.dataset.resetTalert);
+          if (item) { item.triggerCount = 0; item.lastTriggeredMs = 0; item.active = true; saveTimeAlerts(true); renderTimeAlertList(); }
+          return;
+        }
+        const del = e.target.closest("[data-del-talert]");
+        if (del) {
+          state.timeAlerts = state.timeAlerts.filter((a) => a.id !== del.dataset.delTalert);
+          saveTimeAlerts(true);
+          renderTimeAlertList();
+        }
+      });
+
+      el.btnAlerts.addEventListener("click", () => renderTimeAlertList());
+
+      // Hook Cloud Token & Backup/Restore
+      el2.btnSaveGhToken.addEventListener("click", () => {
+        state.ghToken = (el2.inpGhToken.value || "").trim();
+        try { localStorage.setItem(STORAGE_GH_TOKEN, state.ghToken); } catch (e) {}
+        if (state.ghToken) {
+          el2.ghTokenStatus.style.color = "#00E676";
+          el2.ghTokenStatus.textContent = "✓ Đã lưu GitHub Token. Đang đồng bộ mây...";
+          pushCloudState(true);
+        } else {
+          updateCloudPill("☁ Mây: Chưa gắn Token", false);
+          el2.ghTokenStatus.style.color = "#94A3B8";
+          el2.ghTokenStatus.textContent = "Đã xóa Token đồng bộ mây trên thiết bị này.";
+        }
+      });
+      el2.btnForceCloudSync.addEventListener("click", async () => {
+        await pullCloudFromGistObject();
+        if (state.ghToken) await pushCloudState(true);
+      });
+      el2.btnBackupJson.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(buildCloudPayload(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "TaninMonitor_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      el2.btnRestoreJson.addEventListener("click", () => el2.inpRestoreJson.click());
+      el2.inpRestoreJson.addEventListener("change", () => {
+        const file = el2.inpRestoreJson.files && el2.inpRestoreJson.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const obj = JSON.parse(r.result);
+            if (Array.isArray(obj.alerts)) state.alerts = obj.alerts;
+            if (Array.isArray(obj.timeAlerts)) state.timeAlerts = obj.timeAlerts;
+            if (obj.journal && Array.isArray(obj.journal.rows)) state.journal = obj.journal;
+            saveAlerts();
+            saveTimeAlerts(true);
+            saveJournalMetaOnly();
+            renderAlertList();
+            renderTimeAlertList();
+            if (state.viewMode === "journal") renderJournalTable();
+            el2.ghTokenStatus.style.color = "#00E676";
+            el2.ghTokenStatus.textContent = "✓ Đã khôi phục dữ liệu từ file JSON!";
+          } catch (e) {
+            el2.ghTokenStatus.style.color = "#FF5252";
+            el2.ghTokenStatus.textContent = "✕ File JSON không hợp lệ.";
+          }
+        };
+        r.readAsText(file);
+      });
+
+      // Override saveAlerts, saveJournal, compressAndSetJournalImage to integrate IDB + Cloud Sync
+      const _origSaveAlerts = saveAlerts;
+      saveAlerts = function () {
+        _origSaveAlerts();
+        updateAllBellBadge();
+        scheduleCloudPush();
+      };
+
+      const _origSaveJournal = saveJournal;
+      saveJournal = function () {
+        saveJournalMetaOnly();
+        scheduleCloudPush();
+      };
+
+      const _origCompressImg = compressAndSetJournalImage;
+      compressAndSetJournalImage = function (rowId, fileOrBlob) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = async function () {
+            const maxW = 900;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL("image/jpeg", 0.78);
+            const row = state.journal.rows.find((r) => r.id === rowId);
+            if (row) {
+              row.image = dataUrl;
+              state.pasteTargetRowId = null;
+              await TaninImgDB.put(rowId, dataUrl);
+              saveJournalMetaOnly();
+              renderJournalTable();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(fileOrBlob);
+      };
+
+      // Hook fetchGistData to also pull Cloud state & update storage meter
+      const _origFetchGist = fetchGistData;
+      fetchGistData = async function (gistId, isInitialConnect) {
+        const ok = await _origFetchGist(gistId, isInitialConnect);
+        if (ok) pullCloudFromGistObject();
+        return ok;
+      };
+
+      // Boot V2 upgrades + 1-second Time Alert checker
+      loadGhToken();
+      loadTimeAlerts();
+      setTimeout(() => {
+        hydrateJournalImagesFromIDB();
+        if (state.gistId) pullCloudFromGistObject();
+      }, 600);
+      setInterval(checkTimeAlertsTick, 1000);
+      window.addEventListener("resize", () => {
+        if (state.viewMode === "portfolio") renderPortfolioView();
+      });
+
     })();
   </script>
 </body>
