@@ -4405,10 +4405,12 @@
           const tyL = Math.max(botTop + 10, yPeakLoad - 9);
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#080C12";
-          ctx.strokeText(loadPeakTxt, txL, tyL);
-          ctx.fillStyle = "#64748B";
+          if (state.theme !== "light") {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = (state.theme === "darkblue") ? "#06132B" : "#080C12";
+            ctx.strokeText(loadPeakTxt, txL, tyL);
+          }
+          ctx.fillStyle = (state.theme === "light") ? "#475569" : "#64748B";
           ctx.fillText(loadPeakTxt, txL, tyL);
           ctx.restore();
         }
@@ -4437,10 +4439,12 @@
           const tyE = Math.max(padTop + 10, yPeakEq - 9);
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = "#080C12";
-          ctx.strokeText(eqPeakTxt, txE, tyE);
-          ctx.fillStyle = "#64748B";
+          if (state.theme !== "light") {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = (state.theme === "darkblue") ? "#06132B" : "#080C12";
+            ctx.strokeText(eqPeakTxt, txE, tyE);
+          }
+          ctx.fillStyle = (state.theme === "light") ? "#475569" : "#64748B";
           ctx.fillText(eqPeakTxt, txE, tyE);
           ctx.restore();
         }
@@ -4448,7 +4452,11 @@
           const x = xAt(i);
           const y = yBotAt(data[i].load);
           const barH = Math.max(1, botTop + botH - y);
-          ctx.fillStyle = i === data.length - 1 ? "#00FF00" : "rgba(0, 255, 0, 0.45)";
+          ctx.fillStyle = (state.theme === "light")
+            ? (i === data.length - 1 ? "#15803D" : "rgba(21, 128, 61, 0.45)")
+            : (state.theme === "darkblue"
+              ? (i === data.length - 1 ? "#34F5C5" : "rgba(52, 245, 197, 0.45)")
+              : (i === data.length - 1 ? "#00FF00" : "rgba(0, 255, 0, 0.45)"));
           ctx.fillRect(x - barW / 2, y, barW, barH);
         }
 
@@ -5890,7 +5898,7 @@
           el2.portTableBody.innerHTML = groups.map((g) => {
             const sharePct = (g.net / denom) * 100;
             const barW = Math.min(100, Math.abs(sharePct));
-            const barColor = g.net >= 0 ? "#00E676" : "#FF5252";
+            const barColor = g.net >= 0 ? "var(--accent-profit)" : "var(--accent-loss)";
             return (
               "<tr>" +
                 '<td class="col-left pos-symbol">' + escapeHtml(g.symbol) + "</td>" +
