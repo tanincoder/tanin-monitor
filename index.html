@@ -1713,6 +1713,61 @@
       background: rgba(255, 255, 255, 0.92);
     }
 
+    
+    /* ===== V6: LIGHT THEME ANTI-GLARE GREEN & ALERT DUAL-COLUMN SUBTLE TINTS ===== */
+    body.theme-light #cardLoad,
+    body.theme-light #cardEquity {
+      --card-accent: #15803D !important;
+    }
+    body.theme-light #kpiLoad,
+    body.theme-light #kpiLoadSub,
+    body.theme-light #kpiEquity,
+    body.theme-light .val-lime {
+      color: #15803D !important;
+    }
+    body.theme-light .badge-tv {
+      background: rgba(21, 128, 61, 0.10);
+      border-color: rgba(21, 128, 61, 0.35);
+      color: #15803D;
+    }
+    body.theme-light .kpi-card.clickable-card.view-active {
+      background: #F0FDF4;
+      border-color: #15803D;
+      box-shadow: 0 0 0 1px rgba(21, 128, 61, 0.22), 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Alert Center: Subtle, sophisticated, non-gaudy distinct tints for Price vs Time columns */
+    #alertColPrice {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.085) 0%, rgba(16, 20, 30, 0.78) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.26);
+      border-top: 2px solid rgba(245, 158, 11, 0.65);
+    }
+    #alertColTime {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.085) 0%, rgba(10, 22, 28, 0.78) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      border-top: 2px solid rgba(16, 185, 129, 0.65);
+    }
+    body.theme-darkblue #alertColPrice {
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.09) 0%, rgba(10, 24, 52, 0.85) 100%);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      border-top: 2px solid rgba(255, 209, 102, 0.7);
+    }
+    body.theme-darkblue #alertColTime {
+      background: linear-gradient(180deg, rgba(52, 245, 197, 0.08) 0%, rgba(8, 28, 50, 0.85) 100%);
+      border: 1px solid rgba(52, 245, 197, 0.26);
+      border-top: 2px solid rgba(52, 245, 197, 0.65);
+    }
+    body.theme-light #alertColPrice {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, #FFFBEB 100%);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      border-top: 2px solid #D97706;
+    }
+    body.theme-light #alertColTime {
+      background: linear-gradient(180deg, rgba(21, 128, 61, 0.07) 0%, #F0FDF4 100%);
+      border: 1px solid rgba(21, 128, 61, 0.26);
+      border-top: 2px solid #15803D;
+    }
+
     /* ===== RESPONSIVE BREAKPOINTS ===== */
     @media (max-width: 1279px) {
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
@@ -7253,6 +7308,94 @@
         applyTheme(localStorage.getItem(STORAGE_THEME) || "dark");
         applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
       }, 120);
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V6: LIGHT ANTI-GLARE GREEN + PORTFOLIO CLICK-OUTSIDE RESET
+      // =========================================================================
+      // 1. Giảm chói màu xanh lime trên nền Light cho thẻ Deposit Load & các điểm nhấn
+      const _origUpdateLoadCardV6 = updateDepositLoadCard;
+      updateDepositLoadCard = function (load, margin) {
+        _origUpdateLoadCardV6(load, margin);
+        if (state.theme === "light" && load <= 5) {
+          const deepGreen = "#15803D";
+          el.kpiLoad.style.color = deepGreen;
+          el.kpiLoadSub.style.color = deepGreen;
+          el.cardLoad.style.setProperty("--card-accent", deepGreen);
+        }
+      };
+
+      const _origApplyThemeV6 = applyTheme;
+      applyTheme = function (theme) {
+        _origApplyThemeV6(theme);
+        if (state.theme === "light") {
+          COLORS.balance = "#0284C7";
+          COLORS.equity  = "#15803D";
+          COLORS.text    = "#0F172A";
+        } else if (state.theme === "darkblue") {
+          COLORS.balance = "#4FD1FF";
+          COLORS.equity  = "#34F5C5";
+          COLORS.text    = "#F0F7FF";
+        } else {
+          COLORS.balance = "#00BFFF";
+          COLORS.equity  = "#00FF00";
+          COLORS.text    = "#FFFFFF";
+        }
+        updateKpiCards();
+        if (state.viewMode === "chart") drawChart();
+      };
+
+      // 2. Bấm ra ngoài khoảng trống hoặc đổi bộ lọc -> tự động trả Bar & Donut về bình thường
+      function resetPortfolioSelections() {
+        let changed = false;
+        if (state.selectedPortSym !== null) {
+          state.selectedPortSym = null;
+          el4.portBarScroll.querySelectorAll(".pbar-row.is-selected").forEach((r) => r.classList.remove("is-selected"));
+          changed = true;
+        }
+        if (state.selectedDonutIdx !== -1) {
+          state.selectedDonutIdx = -1;
+          drawPortDonut(lastDonutGroups, lastDonutNet);
+          changed = true;
+        }
+        return changed;
+      }
+
+      // Click bất kỳ đâu trên trang ngoài thanh Bar hoặc ngoài miếng bánh Donut -> tự nhả chọn
+      document.addEventListener("click", (e) => {
+        if (state.viewMode !== "portfolio") return;
+        const clickedBar = e.target.closest(".pbar-row");
+        const clickedDonutCanvas = (e.target === el2.portDonutCanvas);
+
+        if (!clickedBar && state.selectedPortSym !== null) {
+          state.selectedPortSym = null;
+          el4.portBarScroll.querySelectorAll(".pbar-row.is-selected").forEach((r) => r.classList.remove("is-selected"));
+        }
+        if (!clickedDonutCanvas && state.selectedDonutIdx !== -1) {
+          state.selectedDonutIdx = -1;
+          drawPortDonut(lastDonutGroups, lastDonutNet);
+        }
+      });
+
+      // Click vào khoảng trống ngay trên canvas Donut (ngoài miếng bánh) -> cũng tự nhả chọn
+      el2.portDonutCanvas.addEventListener("click", (e) => {
+        const idx = hitTestDonut(e.clientX, e.clientY);
+        if (idx < 0 && state.selectedDonutIdx !== -1) {
+          state.selectedDonutIdx = -1;
+          drawPortDonut(lastDonutGroups, lastDonutNet);
+        }
+      });
+
+      // Đổi bộ lọc phạm vi / khung thời gian / ngày tháng -> tự nhả chọn
+      [el3.portScopeGroup, el2.portTfGroup].forEach((grp) => {
+        if (grp) grp.addEventListener("click", () => resetPortfolioSelections());
+      });
+      [el2.portDateFrom, el2.portDateTo].forEach((inp) => {
+        if (inp) inp.addEventListener("change", () => resetPortfolioSelections());
+      });
+
+      // Áp dụng lại màu chuẩn cho theme đang lưu
+      applyTheme(state.theme);
 
     })();
   </script>
