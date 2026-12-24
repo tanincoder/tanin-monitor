@@ -2720,8 +2720,11 @@
         el.countdownBadge.textContent = "Đang đồng bộ...";
 
         try {
+          const reqHeaders = { "Accept": "application/vnd.github+json" };
+          const savedTok = (state.ghToken || localStorage.getItem("tanin_gh_pat_v1") || "").trim();
+          if (savedTok) reqHeaders["Authorization"] = "Bearer " + savedTok;
           const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId) + "?t=" + Date.now(), {
-            headers: { "Accept": "application/vnd.github+json" },
+            headers: reqHeaders,
             cache: "no-store"
           });
 
