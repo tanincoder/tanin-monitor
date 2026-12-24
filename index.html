@@ -769,6 +769,17 @@
     }
     .pos-table tbody tr:nth-child(even) { background: #111927; }
     .pos-table tbody tr:hover { background: rgba(0, 191, 255, 0.13); }
+    .pos-table tbody tr { cursor: pointer; }
+    .pos-table tbody tr.row-selected {
+      background: rgba(0, 191, 255, 0.22) !important;
+      box-shadow: inset 3px 0 0 var(--accent-balance);
+    }
+    body.theme-darkblue .pos-table tbody tr.row-selected {
+      background: rgba(79, 209, 255, 0.24) !important;
+    }
+    body.theme-light .pos-table tbody tr.row-selected {
+      background: rgba(2, 132, 199, 0.15) !important;
+    }
     .pos-table tbody td { padding: 9px 11px; text-align: right; color: var(--text-primary); }
 
     .pos-table tbody td.val-blue, .pos-sum-item strong.val-blue { color: var(--accent-balance); }
@@ -4393,7 +4404,7 @@
           const xPeakLoad = xAt(maxLoadIdx);
           ctx.save();
           ctx.setLineDash([3, 4]);
-          ctx.strokeStyle = peakLoadColor;
+          ctx.strokeStyle = COLORS.equity;
           ctx.globalAlpha = 0.55;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -7619,6 +7630,27 @@
         }
         cancelEditTimeAlert();
       }, true);
+
+      // =========================================================================
+      // ===== NÂNG CẤP V8.1: GIỮ MÀU DÒNG ĐƯỢC CHỌN TRONG BẢNG LỆNH (3 TAB)  ====
+      // =========================================================================
+      function clearSelectedOrderRow() {
+        el.posTableBody.querySelectorAll("tr.row-selected").forEach((r) => r.classList.remove("row-selected"));
+      }
+
+      el.posTableBody.addEventListener("click", (e) => {
+        const row = e.target.closest("tr");
+        if (!row || row.querySelector(".pos-empty-cell")) return;
+        clearSelectedOrderRow();
+        row.classList.add("row-selected");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (state.viewMode !== "positions") return;
+        if (!e.target.closest("#posTableBody tr")) {
+          clearSelectedOrderRow();
+        }
+      });
 
     })();
   </script>
