@@ -4247,7 +4247,7 @@
           const isTodayEv = isFinite(evMs) && evMs >= todayStartMs && evMs <= todayEndMs;
           const isPast = isFinite(evMs) && (evMs < todayStartMs || (isTodayEv && !isHoliday && evMs < nowMs));
 
-          const rowClass = isTodayEv ? (isPast ? "ff-row-upcoming ff-row-past" : "ff-row-upcoming") : (isPast ? "ff-row-past" : "");
+          const rowClass = isPast ? "ff-row-past" : (isTodayEv ? "ff-row-upcoming" : "");
           const impactBadge = isHoliday
             ? '<span class="ff-impact-holiday">⚪ NGHỈ LỄ</span>'
             : '<span class="ff-impact-red">🔴 TIN ĐỎ</span>';
