@@ -2369,6 +2369,71 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
 
+
+    /* ===== V13: LÀM NỔI BẬT NỀN CÁC Ô THÁNG HIỆN HỮU VS THÁNG KHÁC ===== */
+    .lunar-cell {
+      background: #1B273A;
+      border-color: #2E4260;
+    }
+    .lunar-cell:hover {
+      background: #23334D;
+    }
+    .lunar-cell.other-month {
+      background: #090E17 !important;
+      border-color: rgba(31, 41, 55, 0.4) !important;
+      opacity: 0.32 !important;
+    }
+    .lunar-mini-cell {
+      background: #182336;
+      border-color: rgba(46, 66, 96, 0.55);
+    }
+    .lunar-mini-cell.other-month {
+      background: transparent !important;
+      border-color: transparent !important;
+      opacity: 0.22 !important;
+    }
+
+    body.theme-darkblue .lunar-cell {
+      background: #143266;
+      border-color: #3465B5;
+    }
+    body.theme-darkblue .lunar-cell:hover {
+      background: #1B4182;
+    }
+    body.theme-darkblue .lunar-cell.other-month {
+      background: #061229 !important;
+      border-color: rgba(29, 63, 122, 0.35) !important;
+      opacity: 0.32 !important;
+    }
+    body.theme-darkblue .lunar-mini-cell {
+      background: #112B59;
+      border-color: rgba(52, 101, 181, 0.5);
+    }
+
+    body.theme-light .lunar-cell {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    body.theme-light .lunar-cell:hover {
+      background: #EFF6FF;
+    }
+    body.theme-light .lunar-cell.other-month {
+      background: #E2E8F0 !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: none !important;
+      opacity: 0.42 !important;
+    }
+    body.theme-light .lunar-mini-cell {
+      background: #FFFFFF;
+      border-color: #E2E8F0;
+    }
+    body.theme-light .lunar-mini-cell.other-month {
+      background: #F1F5F9 !important;
+      border-color: transparent !important;
+      opacity: 0.35 !important;
+    }
+
   </style>
 </head>
 <body>
