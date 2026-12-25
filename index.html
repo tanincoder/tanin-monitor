@@ -780,6 +780,293 @@
     body.theme-light .pos-table tbody tr.row-selected {
       background: rgba(2, 132, 199, 0.15) !important;
     }
+
+    /* ===== V9: LỊCH ÂM DƯƠNG TRONG TRUNG TÂM CẢNH BÁO ===== */
+    .alert-section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .alert-section-divider::before,
+    .alert-section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-active);
+      opacity: 0.55;
+    }
+    .lunar-cal-box {
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid rgba(0, 191, 255, 0.28);
+      border-top: 2px solid var(--accent-balance);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    body.theme-darkblue .lunar-cal-box {
+      background: rgba(8, 24, 54, 0.82);
+      border-color: rgba(79, 209, 255, 0.3);
+    }
+    body.theme-light .lunar-cal-box {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      border-top-color: #0284C7;
+    }
+    .lunar-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lunar-cal-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lunar-cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lunar-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .lunar-dow {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 4px 0;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .lunar-dow.sun { color: var(--accent-loss); }
+    .lunar-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 6px 5px 5px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+      position: relative;
+    }
+    .lunar-cell:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-balance);
+    }
+    .lunar-cell.other-month { opacity: 0.36; }
+    .lunar-cell.is-today {
+      border-color: var(--accent-profit);
+      box-shadow: 0 0 0 1px rgba(0, 230, 118, 0.35);
+      background: rgba(0, 230, 118, 0.08);
+    }
+    .lunar-cell.is-selected {
+      border-color: var(--accent-balance);
+      background: rgba(0, 191, 255, 0.16);
+      box-shadow: 0 0 0 1px rgba(0, 191, 255, 0.45);
+    }
+    .lunar-cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .lunar-solar-num {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .lunar-cell.is-sun .lunar-solar-num,
+    .lunar-cell.is-holiday .lunar-solar-num { color: var(--accent-loss); }
+    .lunar-hol-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-loss);
+      flex-shrink: 0;
+    }
+    .lunar-hol-dot.lunar-fest { background: var(--accent-warn); }
+    .lunar-sub-txt {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-align: right;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lunar-sub-txt.is-lunar-key {
+      color: var(--accent-warn);
+      font-weight: 700;
+    }
+    .lunar-hol-tag {
+      font-size: 9px;
+      color: var(--accent-loss);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .lunar-detail-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .lunar-detail-info {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    /* ===== V9: FOREX FACTORY + FTMO UPDATES (2-TIER SCROLLABLE STAGE) ===== */
+    .ff-stage {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #2A3649 #080C12;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+    .ff-stage::-webkit-scrollbar { width: 7px; }
+    .ff-stage::-webkit-scrollbar-track { background: #080C12; }
+    .ff-stage::-webkit-scrollbar-thumb { background: #2A3649; border-radius: 4px; }
+    .ff-block-panel {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border-active);
+      flex-shrink: 0;
+    }
+    .ff-block-panel .pos-table-scroll {
+      height: 310px;
+      max-height: 360px;
+      flex: none;
+    }
+    .ftmo-block-panel {
+      display: flex;
+      flex-direction: column;
+      margin: 0 10px 6px;
+      border: 1px solid var(--border-active);
+      border-top: 2px solid var(--accent-balance);
+      border-radius: 8px;
+      background: var(--bg-card);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .ftmo-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      background: rgba(0, 191, 255, 0.07);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .ftmo-head-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ftmo-scroll-body {
+      height: 300px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: #2A3649 transparent;
+    }
+    .ftmo-scroll-body::-webkit-scrollbar { width: 6px; }
+    .ftmo-scroll-body::-webkit-scrollbar-thumb { background: #2A3649; border-radius: 4px; }
+    .ftmo-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-balance);
+      border-radius: 7px;
+      padding: 10px 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ftmo-card:hover {
+      border-color: var(--accent-balance);
+      background: var(--bg-card-hover);
+    }
+    .ftmo-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .ftmo-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: rgba(0, 191, 255, 0.14);
+      border: 1px solid rgba(0, 191, 255, 0.35);
+      color: var(--accent-balance);
+    }
+    .ftmo-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .ftmo-card-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .ftmo-card-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-balance);
+      text-decoration: none;
+    }
+    .ftmo-card-link:hover { text-decoration: underline; }
     .pos-table tbody td { padding: 9px 11px; text-align: right; color: var(--text-primary); }
 
     .pos-table tbody td.val-blue, .pos-sum-item strong.val-blue { color: var(--accent-balance); }
@@ -2167,31 +2454,47 @@
         </div>
       </div>
 
-      <!-- ===== VÙNG 4: LỊCH KINH TẾ FOREX FACTORY ===== -->
+      <!-- ===== VÙNG 4: LỊCH KINH TẾ FOREX FACTORY + FTMO TRADING UPDATES ===== -->
       <div class="stage-panel ff-stage hidden" id="ffStage">
-        <div class="pos-table-scroll">
-          <table class="pos-table">
-            <thead>
-              <tr>
-                <th class="col-left">Thứ • Ngày/Tháng/Năm (GMT+7)</th>
-                <th class="col-center">Tiền tệ</th>
-                <th class="col-center">Mức độ</th>
-                <th class="col-left">Sự kiện kinh tế</th>
-                <th>Dự báo (Forecast)</th>
-                <th>Kỳ trước (Previous)</th>
-              </tr>
-            </thead>
-            <tbody id="ffTableBody"></tbody>
-          </table>
+        <div class="ff-block-panel">
+          <div class="pos-table-scroll">
+            <table class="pos-table">
+              <thead>
+                <tr>
+                  <th class="col-left">Thứ • Ngày/Tháng/Năm (GMT+7)</th>
+                  <th class="col-center">Tiền tệ</th>
+                  <th class="col-center">Mức độ</th>
+                  <th class="col-left">Sự kiện kinh tế</th>
+                  <th>Dự báo (Forecast)</th>
+                  <th>Kỳ trước (Previous)</th>
+                </tr>
+              </thead>
+              <tbody id="ffTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pos-summary-bar">
+            <div class="pos-sum-group">
+              <span class="pos-sum-item">Khoảng thời gian:<strong id="ffRangeLabel" style="color:#00BFFF;">Tuần này (T2–CN)</strong></span>
+              <span class="pos-sum-item">Bộ lọc chuẩn:<strong style="color:#FF6B6B;">Chỉ Tin Đỏ (High) &amp; Nghỉ lễ</strong></span>
+            </div>
+            <div class="pos-sum-group">
+              <span class="pos-sum-item">Hiển thị:<strong id="ffCountBadge">0 sự kiện</strong></span>
+            </div>
+          </div>
         </div>
-        <div class="pos-summary-bar">
-          <div class="pos-sum-group">
-            <span class="pos-sum-item">Khoảng thời gian:<strong id="ffRangeLabel" style="color:#00BFFF;">Tuần này (T2–CN)</strong></span>
-            <span class="pos-sum-item">Bộ lọc chuẩn:<strong style="color:#FF6B6B;">Chỉ Tin Đỏ (High) &amp; Nghỉ lễ</strong></span>
+
+        <div class="ftmo-block-panel" id="ftmoBlockPanel">
+          <div class="ftmo-head-bar">
+            <div class="ftmo-head-title">
+              <span>🏦 Lịch cập nhật giao dịch FTMO (CFDs Trading Updates)</span>
+              <span class="ff-source-badge" id="ftmoSourceBadge">Đang sẵn sàng...</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" id="btnRefreshFtmo" class="icon-btn" title="Tải lại tin FTMO Trading Updates">↻ Tải lại FTMO</button>
+              <a href="https://ftmo.com/vi/trading-updates/" target="_blank" rel="noopener" class="icon-btn" style="text-decoration:none;border-color:var(--accent-balance);color:var(--accent-balance);">🌐 Mở trang FTMO</a>
+            </div>
           </div>
-          <div class="pos-sum-group">
-            <span class="pos-sum-item">Hiển thị:<strong id="ffCountBadge">0 sự kiện</strong></span>
-          </div>
+          <div class="ftmo-scroll-body" id="ftmoListBody"></div>
         </div>
       </div>
 
@@ -2570,6 +2873,27 @@
         </div>
       </div>
 
+      <div class="alert-section-divider">📅 Tầng 2 • Lịch Dương &amp; Âm Lịch Việt Nam (Chuẩn Thiên Văn • Không Quảng Cáo)</div>
+      <div class="lunar-cal-box" id="lunarCalBox">
+        <div class="lunar-cal-head">
+          <div class="lunar-cal-title">
+            <span id="lunarCalMonthLabel">Tháng 12 / 2026</span>
+            <span class="ff-source-badge" id="lunarYearCanChi" style="font-size:10px;">Năm Bính Ngọ</span>
+          </div>
+          <div class="lunar-cal-nav">
+            <button type="button" class="icon-btn" id="btnLunarPrev" title="Tháng trước">◀</button>
+            <button type="button" class="icon-btn" id="btnLunarToday" style="border-color:var(--accent-profit);color:var(--accent-profit);">Hôm nay</button>
+            <button type="button" class="icon-btn" id="btnLunarNext" title="Tháng sau">▶</button>
+          </div>
+        </div>
+        <div class="lunar-cal-grid" id="lunarCalGrid"></div>
+        <div class="lunar-detail-bar" id="lunarDetailBar">
+          <div class="lunar-detail-info" id="lunarDetailInfo">Bấm vào một ngày trên lịch để xem chi tiết Dương / Âm lịch.</div>
+          <button type="button" class="icon-btn" id="btnLunarPickToTime" style="border-color:var(--accent-profit);color:var(--accent-profit);font-size:11px;padding:4px 9px;">⏰ Điền vào Lịch nhắc</button>
+        </div>
+      </div>
+
+      <div class="alert-section-divider">📱 Tầng 3 • Cấu Hình Gửi Thông Báo Về iPhone 8 Plus (Telegram Bot)</div>
       <div class="tg-box">
         <div class="tg-box-head">
           <span>📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)</span>
@@ -4439,7 +4763,7 @@
           ctx.save();
           ctx.setLineDash([3, 4]);
           ctx.strokeStyle = COLORS.equity;
-          ctx.globalAlpha = 0.63;
+          ctx.globalAlpha = 0.55;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(xPeakEq, yPeakEq);
@@ -7637,20 +7961,360 @@
       function clearSelectedOrderRow() {
         el.posTableBody.querySelectorAll("tr.row-selected").forEach((r) => r.classList.remove("row-selected"));
       }
-
       el.posTableBody.addEventListener("click", (e) => {
         const row = e.target.closest("tr");
         if (!row || row.querySelector(".pos-empty-cell")) return;
         clearSelectedOrderRow();
         row.classList.add("row-selected");
       });
-
       document.addEventListener("click", (e) => {
         if (state.viewMode !== "positions") return;
-        if (!e.target.closest("#posTableBody tr")) {
-          clearSelectedOrderRow();
-        }
+        if (!e.target.closest("#posTableBody tr")) clearSelectedOrderRow();
       });
+
+      // =========================================================================
+      // ===== NÂNG CẤP V9: LỊCH ÂM DƯƠNG VIỆT NAM (THUẬT TOÁN HỒ NGỌC ĐỨC)   ====
+      // =========================================================================
+      const LunarVN = (function () {
+        const PI = Math.PI;
+        const INT = Math.floor;
+        function jdFromDate(dd, mm, yy) {
+          const a = INT((14 - mm) / 12);
+          const y = yy + 4800 - a;
+          const m = mm + 12 * a - 3;
+          let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+          if (jd < 2299161) jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+          return jd;
+        }
+        function getNewMoonDay(k, timeZone) {
+          const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
+          let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+          Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+          const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+          const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+          const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+          let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+          C1 -= 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+          C1 -= 0.0004 * Math.sin(dr * 3 * Mpr);
+          C1 += 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+          C1 -= 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+          C1 -= 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+          C1 += 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+          const deltat = T < -11
+            ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+            : -0.000278 + 0.000265 * T + 0.000262 * T2;
+          return INT(Jd1 + C1 - deltat + 0.5 + timeZone / 24);
+        }
+        function getSunLongitude(jdn, timeZone) {
+          const T = (jdn - 2451545.5 - timeZone / 24) / 36525, T2 = T * T, dr = PI / 180;
+          const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+          const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+          let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+          DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+          let L = (L0 + DL) * dr;
+          L -= PI * 2 * INT(L / (PI * 2));
+          return INT(L / PI * 6);
+        }
+        function getLunarMonth11(yy, timeZone) {
+          const off = jdFromDate(31, 12, yy) - 2415021;
+          const k = INT(off / 29.530588853);
+          let nm = getNewMoonDay(k, timeZone);
+          if (getSunLongitude(nm, timeZone) >= 9) nm = getNewMoonDay(k - 1, timeZone);
+          return nm;
+        }
+        function getLeapMonthOffset(a11, timeZone) {
+          const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+          let last = 0, i = 1, arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+          do {
+            last = arc; i++;
+            arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+          } while (arc !== last && i < 14);
+          return i - 1;
+        }
+        function convertSolar2Lunar(dd, mm, yy, timeZone) {
+          const tz = timeZone || 7;
+          const dayNumber = jdFromDate(dd, mm, yy);
+          const k = INT((dayNumber - 2415021.076998695) / 29.530588853);
+          let monthStart = getNewMoonDay(k + 1, tz);
+          if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+          let a11 = getLunarMonth11(yy, tz), b11 = a11, lunarYear;
+          if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, tz); }
+          else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, tz); }
+          const lunarDay = dayNumber - monthStart + 1;
+          const diff = INT((monthStart - a11) / 29);
+          let lunarLeap = 0, lunarMonth = diff + 11;
+          if (b11 - a11 > 365) {
+            const leapMonthDiff = getLeapMonthOffset(a11, tz);
+            if (diff >= leapMonthDiff) {
+              lunarMonth = diff + 10;
+              if (diff === leapMonthDiff) lunarLeap = 1;
+            }
+          }
+          if (lunarMonth > 12) lunarMonth -= 12;
+          if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+          return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap };
+        }
+        const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+        const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+        function yearCanChi(y) { return CAN[(y + 6) % 10] + " " + CHI[(y + 8) % 12]; }
+        return { convertSolar2Lunar, yearCanChi };
+      })();
+
+      const SOLAR_HOLIDAYS = {
+        "1-1": "Tết Dương lịch",
+        "30-4": "Giải phóng 30/4",
+        "1-5": "Quốc tế LĐ",
+        "2-9": "Quốc khánh 2/9",
+        "24-12": "Đêm Noel",
+        "25-12": "Giáng sinh"
+      };
+      const LUNAR_HOLIDAYS = {
+        "1-1": "Mùng 1 Tết",
+        "2-1": "Mùng 2 Tết",
+        "3-1": "Mùng 3 Tết",
+        "15-1": "Rằm Tháng Giêng",
+        "10-3": "Giỗ Tổ Hùng Vương",
+        "15-7": "Lễ Vu Lan",
+        "15-8": "Tết Trung Thu",
+        "23-12": "Ông Công Ông Táo"
+      };
+
+      const lunarState = {
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        selectedDate: new Date()
+      };
+
+      const elLunar = {
+        monthLabel: document.getElementById("lunarCalMonthLabel"),
+        yearCanChi: document.getElementById("lunarYearCanChi"),
+        grid:       document.getElementById("lunarCalGrid"),
+        detailInfo: document.getElementById("lunarDetailInfo"),
+        btnPrev:    document.getElementById("btnLunarPrev"),
+        btnToday:   document.getElementById("btnLunarToday"),
+        btnNext:    document.getElementById("btnLunarNext"),
+        btnPick:    document.getElementById("btnLunarPickToTime")
+      };
+
+      function renderLunarDetail(d) {
+        const l = LunarVN.convertSolar2Lunar(d.getDate(), d.getMonth() + 1, d.getFullYear(), 7);
+        const sKey = d.getDate() + "-" + (d.getMonth() + 1);
+        const lKey = l.day + "-" + l.month;
+        const hols = [];
+        if (SOLAR_HOLIDAYS[sKey]) hols.push("🔴 " + SOLAR_HOLIDAYS[sKey]);
+        if (!l.leap && LUNAR_HOLIDAYS[lKey]) hols.push("🏮 " + LUNAR_HOLIDAYS[lKey]);
+        const dows = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+        elLunar.detailInfo.innerHTML =
+          '<span><strong>' + dows[d.getDay()] + ', ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + '</strong></span>' +
+          '<span style="color:var(--accent-warn);">🌙 Âm lịch: ' + l.day + '/' + l.month + (l.leap ? ' (Nhuận)' : '') + '/' + l.year + ' (' + LunarVN.yearCanChi(l.year) + ')</span>' +
+          (hols.length ? '<span style="color:var(--accent-loss);font-weight:700;">' + hols.join(" • ") + '</span>' : '');
+      }
+
+      function renderLunarCalendar() {
+        const y = lunarState.year, m = lunarState.month;
+        elLunar.monthLabel.textContent = "Tháng " + pad2(m + 1) + " / " + y;
+        const midLunar = LunarVN.convertSolar2Lunar(15, m + 1, y, 7);
+        elLunar.yearCanChi.textContent = "Năm " + LunarVN.yearCanChi(midLunar.year);
+
+        const dows = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+        let htmlGrid = dows.map((d, idx) => '<div class="lunar-dow' + (idx === 6 ? ' sun' : '') + '">' + d + '</div>').join("");
+
+        const firstDay = new Date(y, m, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const startDate = new Date(y, m, 1 - startOffset);
+        const today = new Date();
+
+        for (let i = 0; i < 42; i++) {
+          const cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const isOther = cur.getMonth() !== m;
+          const isToday = cur.getDate() === today.getDate() && cur.getMonth() === today.getMonth() && cur.getFullYear() === today.getFullYear();
+          const isSel = lunarState.selectedDate &&
+            cur.getDate() === lunarState.selectedDate.getDate() &&
+            cur.getMonth() === lunarState.selectedDate.getMonth() &&
+            cur.getFullYear() === lunarState.selectedDate.getFullYear();
+          const isSun = cur.getDay() === 0;
+
+          const l = LunarVN.convertSolar2Lunar(cur.getDate(), cur.getMonth() + 1, cur.getFullYear(), 7);
+          const sKey = cur.getDate() + "-" + (cur.getMonth() + 1);
+          const lKey = l.day + "-" + l.month;
+          const sHol = SOLAR_HOLIDAYS[sKey] || "";
+          const lHol = (!l.leap && LUNAR_HOLIDAYS[lKey]) ? LUNAR_HOLIDAYS[lKey] : "";
+          const isHol = Boolean(sHol || lHol);
+          const isLunarKey = (l.day === 1 || l.day === 15);
+          const lunarTxt = (l.day === 1) ? (l.day + "/" + l.month + (l.leap ? "N" : "")) : String(l.day);
+
+          const cls = [
+            "lunar-cell",
+            isOther ? "other-month" : "",
+            isToday ? "is-today" : "",
+            isSel ? "is-selected" : "",
+            isSun ? "is-sun" : "",
+            isHol ? "is-holiday" : ""
+          ].filter(Boolean).join(" ");
+
+          const dotHtml = sHol
+            ? '<span class="lunar-hol-dot" title="' + escapeHtml(sHol) + '"></span>'
+            : (lHol ? '<span class="lunar-hol-dot lunar-fest" title="' + escapeHtml(lHol) + '"></span>' : '');
+
+          const tagHtml = (sHol || lHol) ? '<div class="lunar-hol-tag">' + escapeHtml(sHol || lHol) + '</div>' : '';
+
+          htmlGrid +=
+            '<div class="' + cls + '" data-ldate="' + cur.getFullYear() + '-' + pad2(cur.getMonth() + 1) + '-' + pad2(cur.getDate()) + '">' +
+              '<div class="lunar-cell-top"><span class="lunar-solar-num">' + cur.getDate() + '</span>' + dotHtml + '</div>' +
+              tagHtml +
+              '<div class="lunar-sub-txt' + (isLunarKey ? ' is-lunar-key' : '') + '">' + lunarTxt + '</div>' +
+            '</div>';
+        }
+        elLunar.grid.innerHTML = htmlGrid;
+        if (lunarState.selectedDate) renderLunarDetail(lunarState.selectedDate);
+      }
+
+      elLunar.btnPrev.addEventListener("click", () => {
+        lunarState.month -= 1;
+        if (lunarState.month < 0) { lunarState.month = 11; lunarState.year -= 1; }
+        renderLunarCalendar();
+      });
+      elLunar.btnNext.addEventListener("click", () => {
+        lunarState.month += 1;
+        if (lunarState.month > 11) { lunarState.month = 0; lunarState.year += 1; }
+        renderLunarCalendar();
+      });
+      elLunar.btnToday.addEventListener("click", () => {
+        const now = new Date();
+        lunarState.year = now.getFullYear();
+        lunarState.month = now.getMonth();
+        lunarState.selectedDate = now;
+        renderLunarCalendar();
+      });
+      elLunar.grid.addEventListener("click", (e) => {
+        const cell = e.target.closest(".lunar-cell");
+        if (!cell || !cell.dataset.ldate) return;
+        const parts = cell.dataset.ldate.split("-");
+        lunarState.selectedDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (lunarState.selectedDate.getMonth() !== lunarState.month) {
+          lunarState.month = lunarState.selectedDate.getMonth();
+          lunarState.year = lunarState.selectedDate.getFullYear();
+        }
+        renderLunarCalendar();
+      });
+      elLunar.btnPick.addEventListener("click", () => {
+        const d = lunarState.selectedDate || new Date();
+        const curTime = (el2.inpTimeTarget.value || "").split("T")[1] || "08:30";
+        el2.inpTimeTarget.value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + curTime;
+        el2.inpTimeTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+        showAlertToast("📅 Đã chọn ngày", "Đã điền ngày " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear() + " vào ô Thời gian hẹn.", "");
+      });
+      el.btnAlerts.addEventListener("click", () => renderLunarCalendar());
+
+      // =========================================================================
+      // ===== NÂNG CẤP V9: LỊCH CẬP NHẬT GIAO DỊCH FTMO (TRADING UPDATES)    ====
+      // =========================================================================
+      const CURATED_FTMO_UPDATES = [
+        {
+          date: "23/12/2026",
+          tag: "CFDs • Giáng sinh & Năm mới",
+          title: "Thông tin cập nhật – 23/12/2026: Điều chỉnh giờ giao dịch Lễ Giáng Sinh & Đêm Giao Thừa",
+          desc: "Áp dụng từ Thứ Năm 24/12/2026 đến Thứ Hai 04/01/2027 (giờ MetaTrader GMT+2). Các mã CFD Kim loại (XAUUSD, XAGUSD), Chỉ số (US30, US100, US500, GER40) và Cổ phiếu Mỹ đóng cửa sớm ngày 24/12, nghỉ trọn ngày 25/12 & 01/01/2027. Lưu ý spread có thể giãn rộng trong phiên thanh khoản mỏng.",
+          url: "https://ftmo.com/vi/trading-updates/"
+        },
+        {
+          date: "25/12/2026",
+          tag: "Thị trường đóng cửa",
+          title: "Lịch nghỉ Lễ Giáng Sinh (Christmas Day — 25/12/2026)",
+          desc: "Toàn bộ thị trường Forex, Metals, Indices và US/EU Stocks CFD đóng cửa cả ngày. Thị trường mở cửa trở lại vào sáng Thứ Hai 28/12/2026 (hoặc phiên Á tùy sản phẩm).",
+          url: "https://ftmo.com/vi/trading-updates/"
+        },
+        {
+          date: "31/12/2026 – 01/01/2027",
+          tag: "Đêm Giao Thừa & Năm mới",
+          title: "Điều chỉnh khung giờ Tết Dương Lịch 2027 (New Year's Day)",
+          desc: "Ngày 31/12/2026 một số chỉ số Châu Âu (GER40, UK100) đóng cửa sớm. Ngày 01/01/2027 thị trường CFD nghỉ trọn ngày và giao dịch bình thường trở lại từ 04/01/2027.",
+          url: "https://ftmo.com/vi/trading-updates/"
+        }
+      ];
+
+      const elFtmo = {
+        badge:   document.getElementById("ftmoSourceBadge"),
+        body:    document.getElementById("ftmoListBody"),
+        btnRef:  document.getElementById("btnRefreshFtmo")
+      };
+
+      function renderFtmoList(items) {
+        if (!items || !items.length) {
+          elFtmo.body.innerHTML = '<div style="text-align:center;padding:30px;color:var(--text-muted);font-size:12px;">Chưa có bản tin FTMO nào.</div>';
+          return;
+        }
+        elFtmo.body.innerHTML = items.map((it) => (
+          '<div class="ftmo-card">' +
+            '<div class="ftmo-card-meta">' +
+              '<span class="ftmo-badge">' + escapeHtml(it.tag || "CFDs Update") + '</span>' +
+              '<span>' + escapeHtml(it.date || "") + '</span>' +
+            '</div>' +
+            '<div class="ftmo-card-title">' + escapeHtml(it.title || "") + '</div>' +
+            '<div class="ftmo-card-desc">' + escapeHtml(it.desc || "") + '</div>' +
+            '<a class="ftmo-card-link" href="' + escapeHtml(it.url || "https://ftmo.com/vi/trading-updates/") + '" target="_blank" rel="noopener">Đọc chi tiết trên FTMO ↗</a>' +
+          '</div>'
+        )).join("");
+      }
+
+      async function loadFtmoUpdates() {
+        elFtmo.badge.textContent = "Đang tải FTMO...";
+        elFtmo.badge.style.color = "var(--accent-balance)";
+        const target = "https://ftmo.com/vi/trading-updates/";
+        const proxies = [
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
+          "https://corsproxy.io/?" + encodeURIComponent(target)
+        ];
+        let parsed = [];
+        for (let i = 0; i < proxies.length; i++) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 5000);
+            const resp = await fetch(proxies[i], { signal: ctrl.signal, cache: "no-store" });
+            clearTimeout(tid);
+            if (!resp.ok) continue;
+            const text = await resp.text();
+            const doc = new DOMParser().parseFromString(text, "text/html");
+            const articles = doc.querySelectorAll("article, .post, .trading-update-item");
+            articles.forEach((art) => {
+              const h = art.querySelector("h1, h2, h3, h4");
+              const p = art.querySelector("p");
+              const a = art.querySelector("a[href]");
+              if (h && h.textContent.trim().length > 6) {
+                parsed.push({
+                  date: "FTMO Live",
+                  tag: "CFDs Trading Update",
+                  title: h.textContent.trim(),
+                  desc: p ? p.textContent.trim().slice(0, 260) : "Xem chi tiết lịch điều chỉnh giờ giao dịch CFD trên trang chủ FTMO.",
+                  url: a ? a.href : target
+                });
+              }
+            });
+            if (parsed.length > 0) break;
+          } catch (e) {}
+        }
+
+        if (parsed.length > 0) {
+          elFtmo.badge.textContent = "● Live FTMO Updates (" + parsed.length + ")";
+          elFtmo.badge.style.color = "#00E676";
+          renderFtmoList(parsed.slice(0, 12));
+        } else {
+          elFtmo.badge.textContent = "● Bản tin chuẩn CFD (Mở FTMO để xem live)";
+          elFtmo.badge.style.color = "var(--accent-warn)";
+          renderFtmoList(CURATED_FTMO_UPDATES);
+        }
+      }
+
+      elFtmo.btnRef.addEventListener("click", () => loadFtmoUpdates());
+      let ftmoLoadedOnce = false;
+      const _origApplyViewV9 = applyViewMode;
+      applyViewMode = function (mode) {
+        _origApplyViewV9(mode);
+        if (mode === "forexfactory" && !ftmoLoadedOnce) {
+          ftmoLoadedOnce = true;
+          loadFtmoUpdates();
+        }
+      };
 
     })();
   </script>
