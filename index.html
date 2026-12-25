@@ -2113,6 +2113,204 @@
       .storage-meter { font-size: 9.5px; padding: 2px 6px; }
       .footer-bar { font-size: 10px; gap: 6px; }
     }
+
+    /* ===== V10: FREEZE TOP BAR + 6 KPI CARDS (NHƯ EXCEL) ===== */
+    .sticky-header-zone {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 200;
+      background: var(--bg-base);
+      padding-bottom: 8px;
+      margin-bottom: -8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ===== V10: PASSWORD EYE TOGGLE (TELEGRAM TOKEN / CHAT ID) ===== */
+    .pw-eye-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .pw-eye-wrap .alert-input {
+      width: 100%;
+      padding-right: 36px;
+    }
+    .pw-eye-btn {
+      position: absolute;
+      right: 5px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .pw-eye-btn:hover {
+      color: var(--accent-balance);
+      background: rgba(0, 191, 255, 0.1);
+    }
+
+    /* ===== V10: LỊCH ÂM DƯƠNG — CHẾ ĐỘ THÁNG / QUÝ / NĂM ===== */
+    .lunar-mode-group {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .lunar-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lunar-mode-btn:hover { color: var(--text-primary); }
+    .lunar-mode-btn.active {
+      background: var(--accent-balance);
+      color: #061018;
+    }
+    .lunar-select {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius-sm);
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .lunar-multi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .lunar-multi-grid.mode-year {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .lunar-mini-month {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px;
+    }
+    .lunar-mini-head {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-balance);
+      text-align: center;
+      margin-bottom: 5px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+    .lunar-mini-head:hover { text-decoration: underline; }
+    .lunar-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .lunar-mini-dow {
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 2px;
+      font-family: var(--font-mono);
+    }
+    .lunar-mini-dow.sun { color: var(--accent-loss); }
+    .lunar-mini-cell {
+      border-radius: 4px;
+      padding: 2px 1px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      line-height: 1.15;
+    }
+    .lunar-mini-cell:hover { background: rgba(0, 191, 255, 0.14); border-color: var(--accent-balance); }
+    .lunar-mini-cell.other-month { opacity: 0.25; }
+    .lunar-mini-cell.is-today { border-color: var(--accent-profit); background: rgba(0, 230, 118, 0.12); }
+    .lunar-mini-cell.is-selected { border-color: var(--accent-balance); background: rgba(0, 191, 255, 0.22); }
+    .lunar-mini-s {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+    .lunar-mini-cell.is-sun .lunar-mini-s,
+    .lunar-mini-cell.is-holiday .lunar-mini-s { color: var(--accent-loss); }
+    .lunar-mini-l {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+    .lunar-mini-l.is-lunar-key { color: var(--accent-warn); font-weight: 700; }
+
+    /* ===== V10: FULL-HEIGHT FF + FTMO STAGE (2 KHỐI CAO BẰNG TRỌN KHUNG NHÌN) ===== */
+    .stage-panel {
+      height: calc(100vh - 228px) !important;
+      max-height: none !important;
+    }
+    .ff-stage {
+      gap: 0 !important;
+      padding-bottom: 0 !important;
+      scroll-behavior: smooth;
+    }
+    .ff-block-panel {
+      height: 100%;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 2px solid var(--accent-balance);
+    }
+    .ff-block-panel .pos-table-scroll {
+      height: auto !important;
+      max-height: none !important;
+      flex: 1 1 auto !important;
+    }
+    .ftmo-block-panel {
+      height: 100%;
+      min-height: 100%;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      display: flex;
+      flex-direction: column;
+    }
+    .ftmo-scroll-body {
+      height: auto !important;
+      flex: 1 1 auto !important;
+    }
+
+    @media (max-width: 767px) {
+      .lunar-multi-grid,
+      .lunar-multi-grid.mode-year {
+        grid-template-columns: 1fr;
+      }
+      .stage-panel {
+        height: 460px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2155,6 +2353,7 @@
 
   <!-- ===== GIAO DIỆN CHÍNH ===== -->
   <div id="appWrap" class="app-wrap hidden">
+    <div class="sticky-header-zone">
     <header class="top-bar">
       <div class="top-left">
         <div class="brand-icon">
@@ -2248,6 +2447,7 @@
         </div>
       </div>
     </section>
+    </div>
 
     <!-- KHUNG NỘI DUNG CHÍNH: 5 CHẾ ĐỘ (ĐỒ THỊ TK | TRADINGVIEW | XEM LỆNH | FOREX FACTORY | NHẬT KÝ) -->
     <section class="chart-shell">
@@ -2759,6 +2959,7 @@
         <button type="button" class="alert-tab-btn" data-atab="time">⏰ Theo Thời Gian</button>
       </div>
 
+      <div class="alert-section-divider" style="margin-top:2px;">🔔 Tầng 1 • Cảnh Báo Giá &amp; Lịch Hẹn Thời Gian</div>
       <div class="alert-dual-grid">
         <!-- CỘT TRÁI: CẢNH BÁO GIÁ (PRICE ALERTS) -->
         <div class="alert-col" id="alertColPrice">
@@ -2873,7 +3074,7 @@
         </div>
       </div>
 
-      <div class="alert-section-divider">📅 Tầng 2 • Lịch Dương &amp; Âm Lịch Việt Nam (Chuẩn Thiên Văn • Không Quảng Cáo)</div>
+      <div class="alert-section-divider">📅 Tầng 2 • Lịch Dương &amp; Âm</div>
       <div class="lunar-cal-box" id="lunarCalBox">
         <div class="lunar-cal-head">
           <div class="lunar-cal-title">
@@ -2881,9 +3082,16 @@
             <span class="ff-source-badge" id="lunarYearCanChi" style="font-size:10px;">Năm Bính Ngọ</span>
           </div>
           <div class="lunar-cal-nav">
-            <button type="button" class="icon-btn" id="btnLunarPrev" title="Tháng trước">◀</button>
+            <div class="lunar-mode-group" id="lunarModeGroup">
+              <button type="button" class="lunar-mode-btn active" data-lmode="month">Tháng</button>
+              <button type="button" class="lunar-mode-btn" data-lmode="quarter">Quý (3T)</button>
+              <button type="button" class="lunar-mode-btn" data-lmode="year">Năm (12T)</button>
+            </div>
+            <select id="selLunarMonth" class="lunar-select" title="Chọn nhanh tháng"></select>
+            <select id="selLunarYear" class="lunar-select" title="Chọn nhanh năm"></select>
+            <button type="button" class="icon-btn" id="btnLunarPrev" title="Lùi">◀</button>
             <button type="button" class="icon-btn" id="btnLunarToday" style="border-color:var(--accent-profit);color:var(--accent-profit);">Hôm nay</button>
-            <button type="button" class="icon-btn" id="btnLunarNext" title="Tháng sau">▶</button>
+            <button type="button" class="icon-btn" id="btnLunarNext" title="Tiến">▶</button>
           </div>
         </div>
         <div class="lunar-cal-grid" id="lunarCalGrid"></div>
@@ -2904,11 +3112,17 @@
         <div class="alert-form-grid" style="margin-bottom:8px;">
           <div class="alert-field">
             <label for="inpTgToken">Telegram Bot Token</label>
-            <input id="inpTgToken" class="alert-input" type="text" placeholder="123456:ABC-DEF..." />
+            <div class="pw-eye-wrap">
+              <input id="inpTgToken" class="alert-input" type="password" placeholder="123456:ABC-DEF..." autocomplete="off" />
+              <button type="button" class="pw-eye-btn" data-eye-target="inpTgToken" title="Hiện / Ẩn mã (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+            </div>
           </div>
           <div class="alert-field">
             <label for="inpTgChatId">Telegram Chat ID</label>
-            <input id="inpTgChatId" class="alert-input" type="text" placeholder="VD: 987654321" />
+            <div class="pw-eye-wrap">
+              <input id="inpTgChatId" class="alert-input" type="password" placeholder="VD: 987654321" autocomplete="off" />
+              <button type="button" class="pw-eye-btn" data-eye-target="inpTgChatId" title="Hiện / Ẩn mã (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+            </div>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -8315,6 +8529,212 @@
           loadFtmoUpdates();
         }
       };
+
+      // =========================================================================
+      // ===== NÂNG CẤP V10: MẮT ẨN/HIỆN TELEGRAM (TỰ ẨN 15S) + LỊCH QUÝ/NĂM  ====
+      // =========================================================================
+      const SVG_EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      const SVG_EYE_ON  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const eyeTimers = {};
+
+      function hideAllSensitiveInputs() {
+        document.querySelectorAll(".pw-eye-btn").forEach((btn) => {
+          const inp = document.getElementById(btn.dataset.eyeTarget);
+          if (inp) inp.type = "password";
+          btn.innerHTML = SVG_EYE_OFF;
+          btn.style.color = "";
+        });
+        Object.keys(eyeTimers).forEach((k) => { clearTimeout(eyeTimers[k]); delete eyeTimers[k]; });
+      }
+
+      document.querySelectorAll(".pw-eye-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tid = btn.dataset.eyeTarget;
+          const inp = document.getElementById(tid);
+          if (!inp) return;
+          if (inp.type === "password") {
+            inp.type = "text";
+            btn.innerHTML = SVG_EYE_ON;
+            btn.style.color = "var(--accent-balance)";
+            if (eyeTimers[tid]) clearTimeout(eyeTimers[tid]);
+            eyeTimers[tid] = setTimeout(() => {
+              inp.type = "password";
+              btn.innerHTML = SVG_EYE_OFF;
+              btn.style.color = "";
+            }, 15000);
+          } else {
+            inp.type = "password";
+            btn.innerHTML = SVG_EYE_OFF;
+            btn.style.color = "";
+            if (eyeTimers[tid]) clearTimeout(eyeTimers[tid]);
+          }
+        });
+      });
+
+      [el.btnCloseAlertsModal, el.btnDoneAlertsModal].forEach((b) => {
+        if (b) b.addEventListener("click", hideAllSensitiveInputs);
+      });
+      el.alertsModal.addEventListener("click", (e) => {
+        if (e.target === el.alertsModal) hideAllSensitiveInputs();
+      });
+
+      // ----- LỊCH ÂM DƯƠNG: THÁNG / QUÝ (3T) / NĂM (12T) + DROPDOWN -----
+      lunarState.viewMode = "month"; // "month" | "quarter" | "year"
+      const elLunarV10 = {
+        modeGroup: document.getElementById("lunarModeGroup"),
+        selMonth:  document.getElementById("selLunarMonth"),
+        selYear:   document.getElementById("selLunarYear")
+      };
+
+      // Populate Month & Year dropdowns
+      (function initLunarDropdowns() {
+        let mOpts = "";
+        for (let i = 0; i < 12; i++) mOpts += '<option value="' + i + '">Tháng ' + pad2(i + 1) + '</option>';
+        elLunarV10.selMonth.innerHTML = mOpts;
+        const curY = new Date().getFullYear();
+        let yOpts = "";
+        for (let y = curY - 5; y <= curY + 10; y++) yOpts += '<option value="' + y + '">' + y + '</option>';
+        elLunarV10.selYear.innerHTML = yOpts;
+      })();
+
+      function buildMiniMonthHtml(y, m) {
+        const dows = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+        const firstDay = new Date(y, m, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const startDate = new Date(y, m, 1 - startOffset);
+        const today = new Date();
+        let cells = dows.map((d, idx) => '<div class="lunar-mini-dow' + (idx === 6 ? ' sun' : '') + '">' + d + '</div>').join("");
+
+        for (let i = 0; i < 42; i++) {
+          const cur = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const isOther = cur.getMonth() !== m;
+          const isToday = cur.getDate() === today.getDate() && cur.getMonth() === today.getMonth() && cur.getFullYear() === today.getFullYear();
+          const isSel = lunarState.selectedDate &&
+            cur.getDate() === lunarState.selectedDate.getDate() &&
+            cur.getMonth() === lunarState.selectedDate.getMonth() &&
+            cur.getFullYear() === lunarState.selectedDate.getFullYear();
+          const isSun = cur.getDay() === 0;
+          const l = LunarVN.convertSolar2Lunar(cur.getDate(), cur.getMonth() + 1, cur.getFullYear(), 7);
+          const sHol = SOLAR_HOLIDAYS[cur.getDate() + "-" + (cur.getMonth() + 1)] || "";
+          const lHol = (!l.leap && LUNAR_HOLIDAYS[l.day + "-" + l.month]) ? LUNAR_HOLIDAYS[l.day + "-" + l.month] : "";
+          const isHol = Boolean(sHol || lHol);
+          const isLunarKey = (l.day === 1 || l.day === 15);
+          const lTxt = (l.day === 1) ? (l.day + "/" + l.month) : String(l.day);
+
+          const cls = [
+            "lunar-mini-cell",
+            isOther ? "other-month" : "",
+            isToday ? "is-today" : "",
+            isSel ? "is-selected" : "",
+            isSun ? "is-sun" : "",
+            isHol ? "is-holiday" : ""
+          ].filter(Boolean).join(" ");
+
+          cells +=
+            '<div class="' + cls + '" data-ldate="' + cur.getFullYear() + '-' + pad2(cur.getMonth() + 1) + '-' + pad2(cur.getDate()) + '">' +
+              '<span class="lunar-mini-s">' + cur.getDate() + '</span>' +
+              '<span class="lunar-mini-l' + (isLunarKey ? ' is-lunar-key' : '') + '">' + lTxt + '</span>' +
+            '</div>';
+        }
+        return (
+          '<div class="lunar-mini-month">' +
+            '<div class="lunar-mini-head" data-jump-month="' + m + '">Tháng ' + pad2(m + 1) + '/' + y + '</div>' +
+            '<div class="lunar-mini-grid">' + cells + '</div>' +
+          '</div>'
+        );
+      }
+
+      const _origRenderLunarCal = renderLunarCalendar;
+      renderLunarCalendar = function () {
+        elLunarV10.selMonth.value = String(lunarState.month);
+        elLunarV10.selYear.value = String(lunarState.year);
+        elLunarV10.modeGroup.querySelectorAll(".lunar-mode-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lmode === lunarState.viewMode);
+        });
+
+        if (lunarState.viewMode === "month") {
+          elLunar.grid.className = "lunar-cal-grid";
+          _origRenderLunarCal();
+          return;
+        }
+
+        const y = lunarState.year;
+        const midLunar = LunarVN.convertSolar2Lunar(15, 6, y, 7);
+        elLunar.yearCanChi.textContent = "Năm " + LunarVN.yearCanChi(midLunar.year);
+
+        if (lunarState.viewMode === "quarter") {
+          const q = Math.floor(lunarState.month / 3);
+          elLunar.monthLabel.textContent = "Quý " + (q + 1) + " / " + y;
+          elLunar.grid.className = "lunar-multi-grid";
+          let out = "";
+          for (let m = q * 3; m < q * 3 + 3; m++) out += buildMiniMonthHtml(y, m);
+          elLunar.grid.innerHTML = out;
+        } else {
+          elLunar.monthLabel.textContent = "Cả Năm " + y;
+          elLunar.grid.className = "lunar-multi-grid mode-year";
+          let out = "";
+          for (let m = 0; m < 12; m++) out += buildMiniMonthHtml(y, m);
+          elLunar.grid.innerHTML = out;
+        }
+        if (lunarState.selectedDate) renderLunarDetail(lunarState.selectedDate);
+      };
+
+      elLunarV10.modeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".lunar-mode-btn");
+        if (!btn) return;
+        lunarState.viewMode = btn.dataset.lmode;
+        renderLunarCalendar();
+      });
+      elLunarV10.selMonth.addEventListener("change", () => {
+        lunarState.month = Number(elLunarV10.selMonth.value);
+        renderLunarCalendar();
+      });
+      elLunarV10.selYear.addEventListener("change", () => {
+        lunarState.year = Number(elLunarV10.selYear.value);
+        renderLunarCalendar();
+      });
+
+      // Override Prev/Next for Quarter & Year modes (capture phase)
+      elLunar.btnPrev.addEventListener("click", (e) => {
+        if (lunarState.viewMode === "month") return;
+        e.stopImmediatePropagation();
+        if (lunarState.viewMode === "quarter") {
+          lunarState.month -= 3;
+          if (lunarState.month < 0) { lunarState.month += 12; lunarState.year -= 1; }
+        } else {
+          lunarState.year -= 1;
+        }
+        renderLunarCalendar();
+      }, true);
+
+      elLunar.btnNext.addEventListener("click", (e) => {
+        if (lunarState.viewMode === "month") return;
+        e.stopImmediatePropagation();
+        if (lunarState.viewMode === "quarter") {
+          lunarState.month += 3;
+          if (lunarState.month > 11) { lunarState.month -= 12; lunarState.year += 1; }
+        } else {
+          lunarState.year += 1;
+        }
+        renderLunarCalendar();
+      }, true);
+
+      // Click on mini-cell or mini-month header
+      elLunar.grid.addEventListener("click", (e) => {
+        const jumpHead = e.target.closest("[data-jump-month]");
+        if (jumpHead) {
+          lunarState.month = Number(jumpHead.dataset.jumpMonth);
+          lunarState.viewMode = "month";
+          renderLunarCalendar();
+          return;
+        }
+        const mCell = e.target.closest(".lunar-mini-cell");
+        if (mCell && mCell.dataset.ldate) {
+          const parts = mCell.dataset.ldate.split("-");
+          lunarState.selectedDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          renderLunarCalendar();
+        }
+      });
 
     })();
   </script>
