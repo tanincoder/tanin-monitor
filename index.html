@@ -2434,6 +2434,21 @@
       opacity: 0.35 !important;
     }
 
+  
+    /* ===== V14: GIỮ MÀU CHỌN DÒNG/THẺ (PORTFOLIO, FOREX FACTORY, FTMO, JOURNAL) ===== */
+    .ftmo-card { cursor: pointer; }
+    .ftmo-card.card-selected {
+      background: rgba(0, 191, 255, 0.20) !important;
+      border-color: var(--accent-balance) !important;
+      box-shadow: inset 3px 0 0 var(--accent-balance);
+    }
+    body.theme-darkblue .ftmo-card.card-selected {
+      background: rgba(79, 209, 255, 0.22) !important;
+    }
+    body.theme-light .ftmo-card.card-selected {
+      background: rgba(2, 132, 199, 0.14) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -8895,6 +8910,83 @@
           }
         };
       }
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V14: GIỮ MÀU DÒNG/THẺ KHI TÍCH (PORTFOLIO, FF/FTMO, JOURNAL)
+      // =========================================================================
+      (function initV14PersistentSelection() {
+        const portTbody = document.getElementById("portTableBody");
+        const ffTbody   = document.getElementById("ffTableBody");
+        const ftmoBody  = document.getElementById("ftmoListBody");
+        const jTbody    = document.getElementById("journalTableBody");
+
+        function clearRows(container) {
+          if (!container) return;
+          container.querySelectorAll("tr.row-selected").forEach((r) => r.classList.remove("row-selected"));
+        }
+        function clearFtmoCards() {
+          if (!ftmoBody) return;
+          ftmoBody.querySelectorAll(".ftmo-card.card-selected").forEach((c) => c.classList.remove("card-selected"));
+        }
+
+        // 1. Portfolio Summary table
+        if (portTbody) {
+          portTbody.addEventListener("click", (e) => {
+            const row = e.target.closest("tr");
+            if (!row || row.querySelector(".pos-empty-cell") || row.querySelector("td[colspan]")) return;
+            clearRows(portTbody);
+            row.classList.add("row-selected");
+          });
+        }
+
+        // 2. Forex Factory table & FTMO cards
+        if (ffTbody) {
+          ffTbody.addEventListener("click", (e) => {
+            const row = e.target.closest("tr");
+            if (!row || row.querySelector(".pos-empty-cell") || row.querySelector("td[colspan]")) return;
+            clearRows(ffTbody);
+            clearFtmoCards();
+            row.classList.add("row-selected");
+          });
+        }
+        if (ftmoBody) {
+          ftmoBody.addEventListener("click", (e) => {
+            const card = e.target.closest(".ftmo-card");
+            if (!card) return;
+            clearRows(ffTbody);
+            clearFtmoCards();
+            card.classList.add("card-selected");
+          });
+        }
+
+        // 3. Trading Journal table (chỉ giữ sáng khi tích khoảng trống; bấm vào ô chức năng sẽ tắt)
+        if (jTbody) {
+          jTbody.addEventListener("click", (e) => {
+            const row = e.target.closest("tr");
+            if (!row || row.querySelector(".pos-empty-cell") || row.querySelector("td[colspan]")) return;
+            const hitControl = e.target.closest("input, select, textarea, button, a, .j-thumb-wrap, .j-img-actions, .j-row-actions");
+            if (hitControl) {
+              clearRows(jTbody);
+              return;
+            }
+            clearRows(jTbody);
+            row.classList.add("row-selected");
+          });
+        }
+
+        // Click ra ngoài vùng tương ứng -> tự động tắt màu chọn
+        document.addEventListener("click", (e) => {
+          if (state.viewMode === "portfolio") {
+            if (!e.target.closest("#portTableBody tr")) clearRows(portTbody);
+          } else if (state.viewMode === "forexfactory") {
+            if (!e.target.closest("#ffTableBody tr")) clearRows(ffTbody);
+            if (!e.target.closest("#ftmoListBody .ftmo-card")) clearFtmoCards();
+          } else if (state.viewMode === "journal") {
+            if (!e.target.closest("#journalTableBody tr")) clearRows(jTbody);
+          }
+        });
+      })();
 
     })();
   </script>
