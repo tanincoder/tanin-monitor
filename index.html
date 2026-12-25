@@ -2311,6 +2311,64 @@
       }
     }
 
+
+    /* ===== V11: TÁCH TẦNG RÕ RÀNG & DROPDOWN QUÝ ===== */
+    .lunar-q-select {
+      border: none !important;
+      background: transparent !important;
+      color: var(--text-secondary) !important;
+      padding: 3px 6px !important;
+      font-family: var(--font-sans) !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      border-radius: 4px !important;
+    }
+    .lunar-q-select.active {
+      background: var(--accent-balance) !important;
+      color: #061018 !important;
+    }
+    .lunar-q-select option {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    /* Khoảng trống & thanh phân tầng nổi bật trong Trung tâm Cảnh báo */
+    .alert-section-divider {
+      margin: 28px 0 14px !important;
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: rgba(0, 191, 255, 0.08);
+      border: 1px solid rgba(0, 191, 255, 0.25);
+      color: var(--accent-balance) !important;
+      font-size: 11.5px !important;
+      letter-spacing: 0.7px;
+    }
+    .alert-section-divider::before,
+    .alert-section-divider::after {
+      display: none !important;
+    }
+
+    /* Khoảng trống rõ ràng giữa Lịch Forex Factory và Lịch FTMO */
+    .ff-stage {
+      gap: 26px !important;
+      padding-bottom: 18px !important;
+      background: var(--bg-base) !important;
+    }
+    .ff-block-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      border-radius: 8px;
+      overflow: hidden;
+      border-bottom: 2px solid var(--accent-warn) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .ftmo-block-panel {
+      border: 1px solid var(--border-active) !important;
+      border-top: 2px solid var(--accent-balance) !important;
+      border-radius: 8px !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
   </style>
 </head>
 <body>
@@ -3084,7 +3142,13 @@
           <div class="lunar-cal-nav">
             <div class="lunar-mode-group" id="lunarModeGroup">
               <button type="button" class="lunar-mode-btn active" data-lmode="month">Tháng</button>
-              <button type="button" class="lunar-mode-btn" data-lmode="quarter">Quý (3T)</button>
+              <select id="selLunarQuarter" class="lunar-select lunar-q-select" title="Chọn xem theo Quý (3 tháng)">
+                <option value="">Quý ▾</option>
+                <option value="0">Q1 (T1–T3)</option>
+                <option value="1">Q2 (T4–T6)</option>
+                <option value="2">Q3 (T7–T9)</option>
+                <option value="3">Q4 (T10–T12)</option>
+              </select>
               <button type="button" class="lunar-mode-btn" data-lmode="year">Năm (12T)</button>
             </div>
             <select id="selLunarMonth" class="lunar-select" title="Chọn nhanh tháng"></select>
@@ -4176,10 +4240,14 @@
           const imp = String(ev.impact || "").toLowerCase();
           const isHoliday = imp === "holiday";
           const evMs = new Date(ev.date).getTime();
-          const isPast = isFinite(evMs) && !isHoliday && evMs < nowMs;
-          const isUpcoming = isFinite(evMs) && !isPast && (evMs - nowMs) < 36 * 3600 * 1000;
+          const evDate = new Date(ev.date);
+          const nowD = new Date(nowMs);
+          const todayStartMs = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 0, 0, 0, 0).getTime();
+          const todayEndMs   = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), 23, 59, 59, 999).getTime();
+          const isTodayEv = isFinite(evMs) && evMs >= todayStartMs && evMs <= todayEndMs;
+          const isPast = isFinite(evMs) && (evMs < todayStartMs || (isTodayEv && !isHoliday && evMs < nowMs));
 
-          const rowClass = isPast ? "ff-row-past" : (isUpcoming ? "ff-row-upcoming" : "");
+          const rowClass = isTodayEv ? (isPast ? "ff-row-upcoming ff-row-past" : "ff-row-upcoming") : (isPast ? "ff-row-past" : "");
           const impactBadge = isHoliday
             ? '<span class="ff-impact-holiday">⚪ NGHỈ LỄ</span>'
             : '<span class="ff-impact-red">🔴 TIN ĐỎ</span>';
@@ -8735,6 +8803,33 @@
           renderLunarCalendar();
         }
       });
+
+      // =========================================================================
+      // ===== NÂNG CẤP V11: DROPDOWN CHỌN QUÝ Q1-Q4                          ====
+      // =========================================================================
+      const selLunarQuarter = document.getElementById("selLunarQuarter");
+      if (selLunarQuarter) {
+        selLunarQuarter.addEventListener("change", () => {
+          if (selLunarQuarter.value === "") return;
+          const qIdx = Number(selLunarQuarter.value);
+          lunarState.viewMode = "quarter";
+          lunarState.month = qIdx * 3;
+          renderLunarCalendar();
+        });
+
+        const _origRenderLunarV11 = renderLunarCalendar;
+        renderLunarCalendar = function () {
+          _origRenderLunarV11();
+          if (lunarState.viewMode === "quarter") {
+            const q = Math.floor(lunarState.month / 3);
+            selLunarQuarter.value = String(q);
+            selLunarQuarter.classList.add("active");
+          } else {
+            selLunarQuarter.value = "";
+            selLunarQuarter.classList.remove("active");
+          }
+        };
+      }
 
     })();
   </script>
