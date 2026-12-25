@@ -4665,12 +4665,24 @@
       }
 
       function checkLivePriceAlerts(liveObj) {
-        if (!liveObj || !Array.isArray(liveObj.positions) || !state.alerts.length) return;
+        if (!liveObj || !state.alerts.length) return;
         const priceMap = {};
-        for (let i = 0; i < liveObj.positions.length; i++) {
-          const p = liveObj.positions[i];
-          if (p && p.symbol && isFinite(p.price_current)) {
-            priceMap[String(p.symbol).toUpperCase()] = Number(p.price_current);
+        // 1. Doc toan bo gia tu Market Watch (EA v1.05+)
+        if (liveObj.market_prices && typeof liveObj.market_prices === "object") {
+          Object.keys(liveObj.market_prices).forEach((sym) => {
+            const val = Number(liveObj.market_prices[sym]);
+            if (isFinite(val) && val > 0) {
+              priceMap[String(sym).toUpperCase()] = val;
+            }
+          });
+        }
+        // 2. Bo sung / uu tien gia tu lenh dang mo (tuong thich ca EA cu)
+        if (Array.isArray(liveObj.positions)) {
+          for (let i = 0; i < liveObj.positions.length; i++) {
+            const p = liveObj.positions[i];
+            if (p && p.symbol && isFinite(p.price_current)) {
+              priceMap[String(p.symbol).toUpperCase()] = Number(p.price_current);
+            }
           }
         }
         state.alerts.forEach((a) => {
