@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Tanin Coder" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -2491,6 +2492,23 @@
     .pbar-row:hover .pbar-fill,
     .pbar-row.is-selected .pbar-fill {
       height: 12px !important;
+    }
+
+
+    /* ===== V17: OFFLINE-FIRST PWA STATUS STYLES ===== */
+    .status-pill.offline {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.45);
+      color: var(--text-secondary);
+    }
+    .status-pill.offline .pulse-dot {
+      animation: none;
+      box-shadow: none;
+    }
+    .cloud-pill.pending {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--accent-warn);
     }
 
   </style>
@@ -9568,6 +9586,273 @@
       try {
         applyFont(localStorage.getItem(STORAGE_FONT) || "default");
       } catch (e) {}
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V17: OFFLINE-FIRST PWA + SNAPSHOT + AUTO-SYNC ON ONLINE ==
+      // =========================================================================
+      const STORAGE_SNAPSHOT     = "tanin_offline_snapshot_v1";
+      const STORAGE_PENDING_SYNC = "tanin_pending_cloud_sync_v1";
+      const STORAGE_FF_CACHE     = "tanin_ff_cache_v1";
+
+      state.pendingCloudSync = false;
+      state.isOfflineMode = !navigator.onLine;
+      state.snapshotSavedAt = 0;
+
+      try {
+        state.pendingCloudSync = localStorage.getItem(STORAGE_PENDING_SYNC) === "1";
+      } catch (e) {}
+
+      function markPendingCloudSync(isPending) {
+        state.pendingCloudSync = !!isPending;
+        try {
+          if (state.pendingCloudSync) localStorage.setItem(STORAGE_PENDING_SYNC, "1");
+          else localStorage.removeItem(STORAGE_PENDING_SYNC);
+        } catch (e) {}
+        refreshOfflineCloudPill();
+      }
+
+      function refreshOfflineCloudPill() {
+        const pill = el2.cloudStatusPill;
+        if (!pill) return;
+        pill.classList.remove("pending");
+        if (!navigator.onLine) {
+          if (state.pendingCloudSync) {
+            pill.classList.add("pending");
+            pill.classList.remove("offline");
+            pill.textContent = (state.lang === "en") ? "☁ Offline • Pending sync" : "☁ Offline • Chờ đồng bộ";
+          } else {
+            pill.classList.add("offline");
+            pill.textContent = (state.lang === "en") ? "☁ Offline (Local saved)" : "☁ Offline (Lưu cục bộ)";
+          }
+        } else if (state.pendingCloudSync && state.ghToken) {
+          pill.classList.add("pending");
+          pill.classList.remove("offline");
+          pill.textContent = (state.lang === "en") ? "☁ Pending cloud sync..." : "☁ Đang chờ đẩy Mây...";
+        }
+      }
+
+      // Lưu 1 bản chụp duy nhất (tự ghi đè bản cũ -> KHÔNG bao giờ phình dung lượng máy)
+      function saveOfflineSnapshot() {
+        try {
+          if (!state.rawCsv && !state.live) return;
+          const payload = {
+            savedAt: Date.now(),
+            rawCsv: state.rawCsv || "",
+            live: state.live || null,
+            deals: Array.isArray(state.deals) ? state.deals : []
+          };
+          localStorage.setItem(STORAGE_SNAPSHOT, JSON.stringify(payload));
+          state.snapshotSavedAt = payload.savedAt;
+        } catch (e) {
+          // Dự phòng nếu bộ nhớ hạn chế: chỉ giữ 300 dòng history gần nhất
+          try {
+            const lines = (state.rawCsv || "").split(/\r?\n/);
+            const trimmedCsv = lines.length > 301 ? (lines[0] + "\n" + lines.slice(-300).join("\n")) : (state.rawCsv || "");
+            const payload = {
+              savedAt: Date.now(),
+              rawCsv: trimmedCsv,
+              live: state.live || null,
+              deals: Array.isArray(state.deals) ? state.deals.slice(-200) : []
+            };
+            localStorage.setItem(STORAGE_SNAPSHOT, JSON.stringify(payload));
+            state.snapshotSavedAt = payload.savedAt;
+          } catch (e2) {}
+        }
+      }
+
+      function loadOfflineSnapshot() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SNAPSHOT);
+          if (!raw) return false;
+          const snap = JSON.parse(raw);
+          if (!snap || (!snap.rawCsv && !snap.live)) return false;
+
+          state.rawCsv = snap.rawCsv || "";
+          state.live = snap.live || null;
+          state.deals = Array.isArray(snap.deals) ? snap.deals : [];
+          state.snapshotSavedAt = Number(snap.savedAt || 0);
+
+          const pts = parseCsv(state.rawCsv);
+          if (state.live && isFinite(state.live.balance) && isFinite(state.live.equity)) {
+            const liveDate = parseMT5Time(state.live.updated);
+            if (liveDate) {
+              const lastPt = pts.length ? pts[pts.length - 1] : null;
+              if (!lastPt || liveDate.getTime() > lastPt.ts) {
+                pts.push({
+                  rawTime: state.live.updated.slice(0, 16),
+                  date: liveDate,
+                  ts: liveDate.getTime(),
+                  balance: Number(state.live.balance),
+                  equity: Number(state.live.equity),
+                  load: Number(state.live.deposit_load || 0)
+                });
+              }
+            }
+          }
+          state.allPoints = pts;
+          applyTimeframe();
+          updateKpiCards();
+
+          el.statusPill.className = "status-pill offline";
+          el.statusText.textContent = "OFFLINE";
+
+          const d = state.snapshotSavedAt ? new Date(state.snapshotSavedAt) : null;
+          const tStr = d ? (pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + " " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1)) : "--";
+          el.footerLeft.textContent = (state.lang === "en")
+            ? ("Offline Mode • Snapshot: " + tStr)
+            : ("Chế độ Offline • Bản lưu lúc " + tStr);
+
+          if (state.viewMode === "positions") renderPositionsTable();
+          else if (state.viewMode === "portfolio") renderPortfolioView();
+          else if (state.viewMode === "chart") drawChart();
+
+          refreshOfflineCloudPill();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Hook scheduleCloudPush: đánh dấu pending ngay cả khi mất mạng
+      const _origScheduleCloudPushV17 = scheduleCloudPush;
+      scheduleCloudPush = function () {
+        if (state.ghToken && state.gistId) {
+          markPendingCloudSync(true);
+        }
+        if (!navigator.onLine) {
+          refreshOfflineCloudPill();
+          return;
+        }
+        _origScheduleCloudPushV17();
+      };
+
+      // Hook pushCloudState: xóa cờ pending khi đẩy lên Mây thành công
+      const _origPushCloudStateV17 = pushCloudState;
+      pushCloudState = async function (showToastMsg) {
+        if (!navigator.onLine) {
+          if (state.ghToken && state.gistId) markPendingCloudSync(true);
+          refreshOfflineCloudPill();
+          return false;
+        }
+        const ok = await _origPushCloudStateV17(showToastMsg);
+        if (ok) {
+          markPendingCloudSync(false);
+        } else if (state.ghToken && state.gistId) {
+          markPendingCloudSync(true);
+        }
+        return ok;
+      };
+
+      // Hook pullCloudFromGistObject: nếu đang có dữ liệu sửa lúc Offline -> đẩy lên Mây TRƯỚC để không bị ghi đè ngược
+      const _origPullCloudV17 = pullCloudFromGistObject;
+      pullCloudFromGistObject = async function () {
+        if (!navigator.onLine) {
+          refreshOfflineCloudPill();
+          return;
+        }
+        if (state.pendingCloudSync && state.ghToken && state.gistId) {
+          await pushCloudState(false);
+        }
+        await _origPullCloudV17();
+        saveOfflineSnapshot();
+      };
+
+      // Hook fetchGistData: online -> lưu snapshot mới; offline/lỗi mạng -> nạp ngay snapshot cục bộ
+      const _origFetchGistV17 = fetchGistData;
+      fetchGistData = async function (gistId, isInitialConnect) {
+        if (!navigator.onLine) {
+          state.isOfflineMode = true;
+          const loaded = loadOfflineSnapshot();
+          if (loaded) {
+            el.countdownBadge.textContent = "OFFLINE";
+            return false;
+          }
+        }
+        const ok = await _origFetchGistV17(gistId, isInitialConnect);
+        if (ok) {
+          state.isOfflineMode = false;
+          saveOfflineSnapshot();
+          refreshOfflineCloudPill();
+        } else if (!navigator.onLine || state.allPoints.length === 0) {
+          loadOfflineSnapshot();
+        }
+        return ok;
+      };
+
+      // Hook loadForexFactoryCalendar: lưu cache cục bộ để xem được cả khi Offline
+      const _origLoadFFV17 = loadForexFactoryCalendar;
+      loadForexFactoryCalendar = async function () {
+        if (!navigator.onLine) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(STORAGE_FF_CACHE) || "null");
+            if (Array.isArray(cached) && cached.length > 0) {
+              state.ffEvents = cached;
+              state.ffLoaded = true;
+              el.ffSourceBadge.textContent = (state.lang === "en") ? "● Offline Cached Calendar" : "● Lịch lưu Offline";
+              renderForexFactoryTable();
+              return;
+            }
+          } catch (e) {}
+        }
+        await _origLoadFFV17();
+        try {
+          if (Array.isArray(state.ffEvents) && state.ffEvents.length > 0) {
+            localStorage.setItem(STORAGE_FF_CACHE, JSON.stringify(state.ffEvents.slice(0, 120)));
+          }
+        } catch (e) {}
+      };
+
+      // Tự động đồng bộ ngay khi điện thoại / máy tính có mạng trở lại
+      async function handleReconnectAutoSync() {
+        state.isOfflineMode = false;
+        refreshOfflineCloudPill();
+        if (state.pendingCloudSync && state.ghToken && state.gistId) {
+          const pushed = await pushCloudState(false);
+          if (pushed) {
+            showAlertToast(
+              state.lang === "en" ? "☁ Auto-Synced to Cloud" : "☁ Đã tự động đồng bộ Mây",
+              state.lang === "en"
+                ? "Your offline edits (Journal / Alerts) have been uploaded to Secret Gist."
+                : "Các thay đổi lúc Offline (Nhật ký / Cảnh báo) đã được tự động đẩy lên Secret Gist!",
+              ""
+            );
+          }
+        }
+        if (state.gistId) {
+          fetchGistData(state.gistId, false);
+        }
+      }
+
+      window.addEventListener("online", () => {
+        handleReconnectAutoSync();
+      });
+
+      window.addEventListener("offline", () => {
+        state.isOfflineMode = true;
+        el.statusPill.className = "status-pill offline";
+        el.statusText.textContent = "OFFLINE";
+        el.countdownBadge.textContent = "OFFLINE";
+        refreshOfflineCloudPill();
+      });
+
+      // Khi mở App lần đầu: nếu đang Offline -> nạp snapshot ngay lập tức; nếu Online + có cờ pending -> đẩy ngay
+      setTimeout(() => {
+        if (!navigator.onLine) {
+          loadOfflineSnapshot();
+          el.countdownBadge.textContent = "OFFLINE";
+        } else if (state.pendingCloudSync && state.ghToken && state.gistId) {
+          handleReconnectAutoSync();
+        }
+        refreshOfflineCloudPill();
+      }, 350);
+
+      // Đăng ký Service Worker (PWA Offline Shell)
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
 
     })();
   </script>
