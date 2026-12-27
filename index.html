@@ -2632,6 +2632,56 @@
       background: rgba(2, 132, 199, 0.15) !important;
     }
 
+
+    /* ===== V17.2: TẦNG 1 FULL CHIỀU CAO CÂN BẰNG 2 CỘT + ZEBRA STRIPING RÕ NÉT ===== */
+    @media (min-width: 768px) {
+      .alert-dual-grid {
+        align-items: stretch !important;
+      }
+      .alert-col {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: calc(88vh - 155px) !important;
+      }
+      .alert-col .alert-list {
+        flex: 1 1 auto !important;
+        max-height: none !important;
+        min-height: 220px !important;
+      }
+    }
+
+    /* Tăng độ tương phản Zebra Striping (Dòng lẻ tối - Dòng chẵn sáng rõ hơn) */
+    #alertList .alert-item:nth-child(odd),
+    #timeAlertList .alert-item:nth-child(odd) {
+      background: #080D16 !important;
+      border-color: rgba(51, 65, 85, 0.55) !important;
+    }
+    #alertList .alert-item:nth-child(even),
+    #timeAlertList .alert-item:nth-child(even) {
+      background: #1B2940 !important;
+      border-color: rgba(100, 116, 139, 0.72) !important;
+    }
+    body.theme-darkblue #alertList .alert-item:nth-child(odd),
+    body.theme-darkblue #timeAlertList .alert-item:nth-child(odd) {
+      background: #06132B !important;
+      border-color: rgba(45, 92, 168, 0.50) !important;
+    }
+    body.theme-darkblue #alertList .alert-item:nth-child(even),
+    body.theme-darkblue #timeAlertList .alert-item:nth-child(even) {
+      background: #163872 !important;
+      border-color: rgba(79, 209, 255, 0.42) !important;
+    }
+    body.theme-light #alertList .alert-item:nth-child(odd),
+    body.theme-light #timeAlertList .alert-item:nth-child(odd) {
+      background: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+    }
+    body.theme-light #alertList .alert-item:nth-child(even),
+    body.theme-light #timeAlertList .alert-item:nth-child(even) {
+      background: #E2E8F0 !important;
+      border-color: #94A3B8 !important;
+    }
+
   </style>
 </head>
 <body>
