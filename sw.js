@@ -1,5 +1,5 @@
-// Tanin Coder Monitor — Service Worker V17 (Offline-First PWA)
-const CACHE_NAME = "tanin-monitor-v17";
+// Tanin Coder Monitor — Service Worker V17.1 (Offline-First PWA)
+const CACHE_NAME = "tanin-monitor-v17-1";
 const APP_SHELL = [
   "./",
   "./index.html",
