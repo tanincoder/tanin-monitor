@@ -2978,9 +2978,9 @@
       <div class="setting-row">
         <span data-i18n="lbl_lang">Ngôn ngữ (Language)</span>
         <select id="selLang">
-          <option value="mixed">Mixed (Việt + Anh)</option>
-          <option value="vi">Tiếng Việt (Thuần Việt)</option>
-          <option value="en">English (Pure English)</option>
+          <option value="mixed">Mixed (VN + EN)</option>
+          <option value="vi">Vietnamese (VN)</option>
+          <option value="en">English (EN)</option>
         </select>
       </div>
 
@@ -3729,7 +3729,7 @@
         if (state.isFetching) return false;
         state.isFetching = true;
         el.btnRefresh.disabled = true;
-        el.countdownBadge.textContent = "Đang đồng bộ...";
+        el.countdownBadge.textContent = state.lang === "en" ? "Syncing..." : "Đang đồng bộ...";
 
         try {
           const reqHeaders = { "Accept": "application/vnd.github+json" };
@@ -3839,18 +3839,19 @@
       }
 
       function updateCountdownLabel() {
+        const isEn = state.lang === "en";
         if (state.isFetching) {
-          el.countdownBadge.textContent = "Đang đồng bộ...";
+          el.countdownBadge.textContent = isEn ? "Syncing..." : "Đang đồng bộ...";
           return;
         }
         if (prefs.autoRefreshSec <= 0 || !state.nextSyncMs) {
-          el.countdownBadge.textContent = "Tải thủ công";
+          el.countdownBadge.textContent = isEn ? "Manual sync" : "Tải thủ công";
           return;
         }
         const remSec = Math.max(0, Math.ceil((state.nextSyncMs - Date.now()) / 1000));
         const mm = Math.floor(remSec / 60);
         const ss = remSec % 60;
-        el.countdownBadge.textContent = "Tự tải sau " + pad2(mm) + ":" + pad2(ss);
+        el.countdownBadge.textContent = (isEn ? "Auto-sync in " : "Tự tải sau ") + pad2(mm) + ":" + pad2(ss);
       }
 
       function startCountdownLoop() {
@@ -4110,7 +4111,7 @@
           timezone: "Asia/Ho_Chi_Minh",
           theme: "dark",
           style: "1",
-          locale: "vi_VN",
+          locale: state.lang === "en" ? "en" : "vi_VN",
           backgroundColor: "#080C12",
           gridColor: "rgba(255, 255, 255, 0.05)",
           allow_symbol_change: true,
@@ -4950,7 +4951,7 @@
           ctx.font = "600 13px " + getComputedStyle(document.body).fontFamily;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(state.isFetching ? "Đang tải dữ liệu từ GitHub Secret Gist..." : "Chưa có dữ liệu lịch sử trong history.csv", w / 2, h / 2);
+          ctx.fillText(state.isFetching ? (state.lang === "en" ? "Loading data from GitHub Secret Gist..." : "Đang tải dữ liệu từ GitHub Secret Gist...") : (state.lang === "en" ? "No historical data in history.csv" : "Chưa có dữ liệu lịch sử trong history.csv"), w / 2, h / 2);
           return;
         }
 
@@ -5094,7 +5095,7 @@
         // 3. Con số Đỉnh từng chạm (tự đổi màu theo ngưỡng an toàn)
         ctx.fillStyle = peakLoadColor;
         ctx.font = (isMobile ? "700 10px " : "700 11px ") + "ui-monospace, Consolas, monospace";
-        ctx.fillText("Đỉnh: " + maxLoad.toFixed(2) + "%", padLeft + wBase + wSep, labelY);
+        ctx.fillText((state.lang === "en" ? "Peak: " : "Đỉnh: ") + maxLoad.toFixed(2) + "%", padLeft + wBase + wSep, labelY);
 
         // 4. Đường nét đứt + chữ Đỉnh canh trái ngay cột Deposit Load cao nhất (màu xám #64748B)
         if (maxLoad > 0) {
@@ -5113,7 +5114,7 @@
 
           // Vẽ chữ "Đỉnh: X.XX%" canh trái ngay trên đỉnh cột cao nhất
           ctx.save();
-          const loadPeakTxt = "Đỉnh: " + maxLoad.toFixed(2) + "%";
+          const loadPeakTxt = (state.lang === "en" ? "Peak: " : "Đỉnh: ") + maxLoad.toFixed(2) + "%";
           ctx.font = (isMobile ? "700 9.5px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
           const twL = ctx.measureText(loadPeakTxt).width;
           const txL = Math.max(padLeft + 2, Math.min(padLeft + plotW - twL - 4, xPeakLoad));
@@ -5147,7 +5148,7 @@
 
           // Vẽ chữ "Đỉnh: $..." canh trái ngay trên đỉnh Equity cao nhất
           ctx.save();
-          const eqPeakTxt = "Đỉnh: " + fmtMoney(maxEq, false);
+          const eqPeakTxt = (state.lang === "en" ? "Peak: " : "Đỉnh: ") + fmtMoney(maxEq, false);
           ctx.font = (isMobile ? "700 9.5px " : "700 10.5px ") + "ui-monospace, Consolas, monospace";
           const twE = ctx.measureText(eqPeakTxt).width;
           const txE = Math.max(padLeft + 2, Math.min(padLeft + plotW - twE - 4, xPeakEq));
@@ -6538,14 +6539,14 @@
           c.fillStyle = "#64748B";
           c.font = "600 12px sans-serif";
           c.textAlign = "center";
-          c.fillText("Chưa có mã lợi nhuận dương", w / 2, h / 2);
+          c.fillText(state.lang === "en" ? "No profitable symbols yet" : "Chưa có mã lợi nhuận dương", w / 2, h / 2);
           return;
         }
 
         let posGroups = rawPos.slice(0, 5);
         if (rawPos.length > 5) {
           const restNet = rawPos.slice(5).reduce((s, g) => s + g.net, 0);
-          posGroups.push({ symbol: "Khác", net: restNet, isOther: true });
+          posGroups.push({ symbol: state.lang === "en" ? "Others" : "Khác", net: restNet, isOther: true });
         }
 
         const palette = ["#00E676", "#00BFFF", "#F59E0B", "#A78BFA", "#34D399", "#64748B"];
@@ -7494,9 +7495,9 @@
         const txtMain = isLight ? "#0F172A" : "#E2E8F0";
 
         const items = [
-          { label: "Tổng Lãi (+)", val: sumPos, color: isLight ? "#15803D" : "#00E676", text: "+$" + sumPos.toFixed(2) },
-          { label: "Tổng Lỗ (-)",  val: sumNeg, color: isLight ? "#DC2626" : "#FF5252", text: "-$" + sumNeg.toFixed(2) },
-          { label: "Thực thu Net",  val: Math.abs(totalNet), color: totalNet >= 0 ? (isLight ? "#0284C7" : "#00BFFF") : "#FF5252", text: (totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(2) }
+          { label: state.lang === "en" ? "Gross Profit (+)" : "Tổng Lãi (+)", val: sumPos, color: isLight ? "#15803D" : "#00E676", text: "+$" + sumPos.toFixed(2) },
+          { label: state.lang === "en" ? "Gross Loss (-)" : "Tổng Lỗ (-)",  val: sumNeg, color: isLight ? "#DC2626" : "#FF5252", text: "-$" + sumNeg.toFixed(2) },
+          { label: state.lang === "en" ? "Net Realized" : "Thực thu Net",  val: Math.abs(totalNet), color: totalNet >= 0 ? (isLight ? "#0284C7" : "#00BFFF") : "#FF5252", text: (totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(2) }
         ];
 
         const padL = 94, padR = 84, padT = 16, rowH = (h - 24) / 3;
@@ -7548,7 +7549,7 @@
           c.fillStyle = "#64748B";
           c.font = "600 12px sans-serif";
           c.textAlign = "center";
-          c.fillText("Chưa có mã lợi nhuận dương", w / 2, h / 2);
+          c.fillText(state.lang === "en" ? "No profitable symbols yet" : "Chưa có mã lợi nhuận dương", w / 2, h / 2);
           state.donutSlices = [];
           return;
         }
@@ -7556,7 +7557,7 @@
         let posGroups = rawPos.slice(0, 5);
         if (rawPos.length > 5) {
           const restNet = rawPos.slice(5).reduce((s, g) => s + g.net, 0);
-          posGroups.push({ symbol: "Khác", net: restNet, isOther: true });
+          posGroups.push({ symbol: state.lang === "en" ? "Others" : "Khác", net: restNet, isOther: true });
         }
 
         const isLight = state.theme === "light";
@@ -7892,8 +7893,8 @@
         ["Light (Sáng trắng)", "Light (White)"],
         ["Ngôn ngữ (Language)", "Language"],
         ["Mixed (Việt + Anh)", "Mixed (VN + EN)"],
-        ["Tiếng Việt (Thuần Việt)", "Vietnamese (Pure VN)"],
-        ["English (Pure English)", "English (Pure English)"],
+        ["Vietnamese (VN)", "Vietnamese (VN)"],
+        ["English (EN)", "English (EN)"],
         ["Độ đậm vùng loang Balance", "Balance Area Opacity"],
         ["Độ mờ lưới TradingView", "Grid Opacity"],
         ["Độ dày nét vẽ", "Line Thickness"],
@@ -8999,6 +9000,257 @@
           }
         });
       })();
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V16: QUÉT SẠCH 100% TIẾNG VIỆT KHI CHỌN ENGLISH (EN)  ====
+      // =========================================================================
+      const V16_EXTRA_EN_PAIRS = [
+        // 2-Way Cloud Sync split text nodes (around <strong> and <code>)
+        ["Dán ", "Paste "],
+        [" (chỉ cần tick quyền ", " (only needs "],
+        [") để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về iPhone đúng giờ!", " scope) to auto-sync Price Alerts, Time Reminders & Journal to Secret Gist. Set a reminder on PC1, and PC2 will still push Telegram to iPhone on time!"],
+        // Lock screen split text nodes
+        ["Kết nối riêng tư • Darwinex Zero Live", "Private Connection • Darwinex Zero Live"],
+        [" (hoặc nguyên đường link Secret Gist) của anh vào ô bên dưới.", " (or full Secret Gist link) below."],
+        ["Mã kết nối chỉ lưu cục bộ trên trình duyệt thiết bị này, không gửi đi đâu khác.", "Your connection ID is stored locally in this browser only."],
+        ["Mã kết nối (Secret Gist ID hoặc Link)", "Connection Key (Secret Gist ID or Link)"],
+        ["KẾT NỐI & MỞ ĐỒ THỊ", "CONNECT & OPEN CHART"],
+        ["Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, iPhone).", "Only needed once per device (PC1, PC2, iPhone)."],
+        // Password modal
+        ["Danh sách lệnh đang mở được bảo vệ riêng tư. Nhập mật khẩu (6–50 ký tự) để mở khóa.", "Open positions are password-protected. Enter password (6–50 chars) to unlock."],
+        ["Ghi nhớ trên thiết bị này (không hỏi lại)", "Remember on this device (do not ask again)"],
+        // Fav symbols modal
+        ["✎ Tùy chỉnh mã yêu thích TradingView", "✎ Customize TradingView Favorites"],
+        ["Nhập mã TradingView (ví dụ: ", "Enter TradingView symbol (e.g., "],
+        [" hoặc chỉ cần gõ ", " or simply type "],
+        ["+ Thêm", "+ Add"],
+        // Storage modal split text nodes
+        ["Ảnh Nhật ký và File đính kèm (Excel/Ảnh) được lưu an toàn trong bộ nhớ ", "Journal images & attachments (Excel/Images) are stored safely in "],
+        [" trên máy tính này (không tốn dung lượng GitHub). Anh có thể xóa bớt từng file cũ bất cứ lúc nào.", " on this device (uses zero GitHub storage). You can delete old files anytime."],
+        ["Đang dùng:", "Used:"],
+        ["tệp cục bộ)", "local files)"],
+        ["Bộ nhớ cục bộ đang trống sạch (0 tệp).", "Local storage is completely empty (0 files)."],
+        ["Dung lượng:", "Size:"],
+        ["🗑 Xóa", "🗑 Delete"],
+        ["File lịch nhắc", "Reminder file"],
+        ["Ảnh Nhật ký", "Journal image"],
+        ["Đang đo...", "Measuring..."],
+        // Chart tooltip
+        ["Thả nổi", "Floating"],
+        // Alert Center 3 tiers & Lunar Calendar (V8-V11)
+        ["🔔 Tầng 1 • Cảnh Báo Giá & Lịch Hẹn Thời Gian", "🔔 Tier 1 • Price Alerts & Time Reminders"],
+        ["📅 Tầng 2 • Lịch Dương & Âm", "📅 Tier 2 • Solar & Lunar Calendar"],
+        ["📱 Tầng 3 • Cấu Hình Gửi Thông Báo Về iPhone 8 Plus (Telegram Bot)", "📱 Tier 3 • iPhone Push Notification Settings (Telegram Bot)"],
+        ["✕ Hủy", "✕ Cancel"],
+        ["💾 Lưu thay đổi", "💾 Save Changes"],
+        ["(đã lưu)", "(saved)"],
+        ["(Nghỉ ", "(Every "],
+        ["p)", "m)"],
+        ["Quý ▾", "Quarter ▾"],
+        ["Q1 (T1–T3)", "Q1 (Jan–Mar)"],
+        ["Q2 (T4–T6)", "Q2 (Apr–Jun)"],
+        ["Q3 (T7–T9)", "Q3 (Jul–Sep)"],
+        ["Q4 (T10–T12)", "Q4 (Oct–Dec)"],
+        ["Năm (12T)", "Year (12M)"],
+        ["Tháng ", "Month "],
+        ["Quý ", "Quarter "],
+        ["Cả Năm ", "Full Year "],
+        ["Năm ", "Year "],
+        ["Bấm vào một ngày trên lịch để xem chi tiết Dương / Âm lịch.", "Click any date on the calendar to view Solar / Lunar details."],
+        ["⏰ Điền vào Lịch nhắc", "⏰ Fill into Reminder"],
+        ["🌙 Âm lịch:", "🌙 Lunar:"],
+        ["(Nhuận)", "(Leap)"],
+        ["Chủ Nhật", "Sunday"],
+        ["Thứ 2", "Monday"],
+        ["Thứ 3", "Tuesday"],
+        ["Thứ 4", "Wednesday"],
+        ["Thứ 5", "Thursday"],
+        ["Thứ 6", "Friday"],
+        ["Thứ 7", "Saturday"],
+        // Forex Factory & FTMO Updates
+        ["🏦 Lịch cập nhật giao dịch FTMO (CFDs Trading Updates)", "🏦 FTMO Trading Updates (CFDs Schedule)"],
+        ["Đang sẵn sàng...", "Ready..."],
+        ["Đang tải FTMO...", "Loading FTMO..."],
+        ["↻ Tải lại FTMO", "↻ Reload FTMO"],
+        ["🌐 Mở trang FTMO", "🌐 Open FTMO"],
+        ["Đọc chi tiết trên FTMO ↗", "Read details on FTMO ↗"],
+        ["● Bản tin chuẩn CFD (Mở FTMO để xem live)", "● Standard CFD Bulletins (Open FTMO for live)"],
+        ["Chưa có bản tin FTMO nào.", "No FTMO updates available."],
+        ["Đang tải Forex Factory...", "Loading Forex Factory..."],
+        ["Đang kết nối dữ liệu Forex Factory...", "Connecting to Forex Factory data..."],
+        ["● Lịch chuẩn (GMT+7)", "● Standard Calendar (GMT+7)"],
+        ["• Cả ngày", "• All Day"],
+        ["⚪ NGHỈ LỄ", "⚪ HOLIDAY"],
+        ["🔴 TIN ĐỎ", "🔴 HIGH"],
+        ["Không có sự kiện Tin Đỏ hoặc Nghỉ lễ nào trong khoảng", "No High Impact or Holiday events in"],
+        // Orders & Portfolio empty/status messages
+        ["Hiện tại không có lệnh nào đang mở (0 lệnh).", "No open positions currently (0 orders)."],
+        ["Hiện tại không có lệnh chờ (Pending Orders: 0).", "No pending orders currently (0)."],
+        ["Không có lệnh đã đóng nào trong khoảng thời gian đã chọn.", "No closed deals in the selected time range."],
+        ["Không có dữ liệu sản phẩm trong khoảng thời gian đã chọn.", "No symbol data in the selected time range."],
+        ["Chưa có dữ liệu sản phẩm", "No symbol data yet"],
+        ["● Chưa có file deals.csv từ MT5", "● No deals.csv from MT5 yet"],
+        ["— Chờ deals.csv", "— Waiting for deals.csv"],
+        ["lệnh)", "orders)"],
+        // Journal tips & options
+        ["Mẹo: Bấm ", "Tip: Click "],
+        [" ở dòng bất kỳ rồi nhấn ", " on any row, then press "],
+        [" để dán ảnh chụp chart.", " to paste a chart screenshot."],
+        ["Chưa có ghi chép nào. Bấm ", "No journal entries yet. Click "],
+        [" để ghi nhật ký giao dịch ngay.", " to log a trade."],
+        ["Tuân thủ 100%", "100% Disciplined"],
+        ["Bình tĩnh", "Calm"],
+        ["Cần rút KN", "Needs Review"],
+        ["Cần rút kinh nghiệm", "Needs Review"],
+        ["FOMO / Vi phạm", "FOMO / Rule Break"],
+        // Footer
+        ["GitHub Secret Gist • Đồng bộ tự động", "GitHub Secret Gist • Auto-Sync"],
+        ["☁ Đang đẩy lên Mây...", "☁ Pushing to Cloud..."],
+        ["☁ Lỗi đẩy Mây", "☁ Cloud Push Error"]
+      ];
+
+      // Append V16 pairs into FULL_EN_PAIRS
+      V16_EXTRA_EN_PAIRS.forEach((p) => FULL_EN_PAIRS.push(p));
+
+      // Tooltip (title) & Placeholder EN dictionary
+      const EN_ATTR_MAP = {
+        "Nhịp chớp 2.6 giây": "2.6s live pulse",
+        "Cảnh báo giá chạm mốc & Push về iPhone 8 Plus": "Price Alerts, Time Reminders & iPhone Push",
+        "Cài đặt hiển thị & kết nối": "Display & Connection Settings",
+        "Bấm để mở đồ thị giá thực TradingView": "Click to open TradingView Live Chart",
+        "Bấm để xem danh sách lệnh đang mở (bảo vệ bằng mật khẩu)": "Click to view Open Positions (password protected)",
+        "Bấm để xem lịch kinh tế Forex Factory (Tin Đỏ & Nghỉ lễ)": "Click to view Forex Factory Calendar (High Impact & Holidays)",
+        "Bấm để mở Nhật ký giao dịch (Trading Journal)": "Click to open Trading Journal",
+        "Bấm để mở Bảng tổng hợp Danh mục (Portfolio Summary)": "Click to open Portfolio Summary",
+        "Thêm hoặc xóa mã yêu thích": "Add or remove favorite symbols",
+        "Chọn trạng thái lệnh": "Select order status",
+        "Chọn khoảng thời gian xem lịch": "Select calendar time range",
+        "Lọc theo đồng tiền": "Filter by currency",
+        "Tải lại lịch kinh tế": "Reload economic calendar",
+        "Mở lịch tháng gốc trên Forex Factory": "Open monthly calendar on Forex Factory",
+        "Thêm 1 dòng mới vào đầu bảng": "Add a new row at the top",
+        "Chèn thêm cột tùy chỉnh mới": "Insert a new custom column",
+        "Xuất nhật ký ra file CSV": "Export journal to CSV",
+        "Chọn phạm vi dữ liệu danh mục": "Select portfolio data scope",
+        "Từ ngày": "From date",
+        "Đến ngày": "To date",
+        "Bấm để sắp xếp A→Z / Z→A": "Click to sort A→Z / Z→A",
+        "Bấm để sắp xếp Cũ→Mới / Mới→Cũ": "Click to sort Oldest→Newest / Newest→Oldest",
+        "Tải lại tin FTMO Trading Updates": "Reload FTMO Trading Updates",
+        "Xếp từ Lãi cao nhất xuống Lỗ sâu nhất": "Sort by Net P&L (High to Low)",
+        "Xếp theo tên A→Z": "Sort by Symbol A→Z",
+        "Sắp xếp A→Z / Z→A": "Sort A→Z / Z→A",
+        "Sắp xếp theo Lãi ròng": "Sort by Net P&L",
+        "Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và iPhone": "2-Way Cloud Sync status across PC1, PC2 & iPhone",
+        "Bấm để xem & dọn dẹp file/ảnh lưu cục bộ (IndexedDB)": "Click to view & clean local files/images (IndexedDB)",
+        "Tải dữ liệu mới nhất": "Refresh latest data",
+        "Hủy chỉnh sửa": "Cancel editing",
+        "Chọn xem theo Quý (3 tháng)": "View by Quarter (3 months)",
+        "Chọn nhanh tháng": "Quick select month",
+        "Chọn nhanh năm": "Quick select year",
+        "Lùi": "Previous",
+        "Tiến": "Next",
+        "Hiện / Ẩn mã (tự ẩn sau 15 giây)": "Show / Hide key (auto-hides after 15s)",
+        "Xóa mã này": "Remove this symbol",
+        "Xóa cột này": "Delete this column",
+        "Xóa ảnh": "Delete image",
+        "Bấm rồi nhấn Ctrl+V để dán ảnh": "Click then press Ctrl+V to paste image",
+        "Chọn file ảnh từ máy": "Upload image from device",
+        "Chèn dòng phía trên": "Insert row above",
+        "Chèn dòng phía dưới": "Insert row below",
+        "Xóa dòng này": "Delete this row",
+        "Bắn thử cảnh báo và tăng bộ đếm": "Test alert and increment counter",
+        "Chỉnh sửa cảnh báo này": "Edit this alert",
+        "Xóa cảnh báo": "Delete alert",
+        "Bắn thử lịch nhắc": "Test reminder",
+        "Chỉnh sửa lịch nhắc & file đính kèm": "Edit reminder & attachment",
+        "Xóa lịch nhắc": "Delete reminder",
+        "Bấm để xem ảnh hoặc tải file về": "Click to view image or download file",
+        // Placeholders
+        "Ví dụ: 3a06d45f26d4162975...": "e.g., 3a06d45f26d4162975...",
+        "Nhập mật khẩu...": "Enter password...",
+        "Ví dụ: OANDA:GBPAUD hoặc BTCUSD": "e.g., OANDA:GBPAUD or BTCUSD",
+        "VD: XAUUSD": "e.g., XAUUSD",
+        "VD: 3300": "e.g., 3300",
+        "VD: Vàng chạm cản 3300": "e.g., Gold hits 3300 resistance",
+        "VD: Tiệc sinh nhật / XAUUSD": "e.g., Meeting / XAUUSD",
+        "VD: Sinh nhật lúc 5h chiều nha!": "e.g., Review portfolio at 5 PM!",
+        "VD: 987654321": "e.g., 987654321",
+        "Lý do vào lệnh, bài học...": "Entry reason, lessons learned..."
+      };
+
+      const origTitleMap = new WeakMap();
+      const origPlaceholderMap = new WeakMap();
+
+      function translateAttrValue(raw, lang) {
+        if (!raw || lang !== "en") return raw;
+        if (EN_ATTR_MAP[raw]) return EN_ATTR_MAP[raw];
+        if (raw.startsWith("Đặt lại số lần báo về 0/")) return raw.replace("Đặt lại số lần báo về ", "Reset counter to ");
+        if (raw.startsWith("Đặt lại về 0/")) return raw.replace("Đặt lại về ", "Reset to ");
+        return translateString(raw, "en");
+      }
+
+      const _origSweepV16 = sweepTranslateDOM;
+      sweepTranslateDOM = function (lang) {
+        _origSweepV16(lang);
+        // Sweep all title & placeholder attributes
+        document.querySelectorAll("[title]").forEach((node) => {
+          if (!origTitleMap.has(node)) origTitleMap.set(node, node.getAttribute("title"));
+          const base = origTitleMap.get(node);
+          const next = (lang === "en") ? translateAttrValue(base, "en") : base;
+          if (node.getAttribute("title") !== next) node.setAttribute("title", next);
+        });
+        document.querySelectorAll("[placeholder]").forEach((node) => {
+          if (!origPlaceholderMap.has(node)) origPlaceholderMap.set(node, node.getAttribute("placeholder"));
+          const base = origPlaceholderMap.get(node);
+          const next = (lang === "en") ? translateAttrValue(base, "en") : base;
+          if (node.getAttribute("placeholder") !== next) node.setAttribute("placeholder", next);
+        });
+      };
+
+      // Hook applyLanguage to also redraw Canvas & reload TradingView locale
+      const _origApplyLangV16 = applyLanguage;
+      applyLanguage = function (lang) {
+        _origApplyLangV16(lang);
+        if (state.viewMode === "chart") drawChart();
+        if (state.viewMode === "tradingview" && state.tvInitialized) {
+          initOrUpdateTradingView(state.tvSymbol);
+        }
+        renderLunarCalendar();
+        if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+      };
+
+      // Hook dynamic renderers so EN stays 100% clean after every dynamic update
+      const _origRenderFFV16 = renderForexFactoryTable;
+      renderForexFactoryTable = function () { _origRenderFFV16(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+
+      const _origRenderFtmoV16 = renderFtmoList;
+      renderFtmoList = function (items) { _origRenderFtmoV16(items); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+
+      const _origRenderJournalV16 = renderJournalTable;
+      renderJournalTable = function () { _origRenderJournalV16(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+
+      const _origRenderLunarV16 = renderLunarCalendar;
+      renderLunarCalendar = function () { _origRenderLunarV16(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+
+      const _origRenderStorageV16 = renderStorageModal;
+      renderStorageModal = async function () { await _origRenderStorageV16(); if (state.lang !== "mixed") sweepTranslateDOM(state.lang); };
+
+      const _origShowToastV16 = showAlertToast;
+      showAlertToast = function (title, bodyText, counterText) {
+        if (state.lang === "en") {
+          title = translateString(title, "en");
+          bodyText = translateString(bodyText, "en");
+          counterText = translateString(counterText, "en");
+        }
+        _origShowToastV16(title, bodyText, counterText);
+      };
+
+      // Re-apply saved language with V16 engine
+      setTimeout(() => {
+        applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
+      }, 250);
 
     })();
   </script>
