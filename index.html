@@ -2682,6 +2682,72 @@
       border-color: #94A3B8 !important;
     }
 
+
+    /* ===== V17.3: FIX TRÀN CÁNH PHẢI TAB THỜI GIAN & MỞ RỘNG BẢNG SYMBOL PORTFOLIO TRÊN MOBILE ===== */
+    @media (max-width: 767px) {
+      /* 1. Chống tràn ngang hoàn toàn cho Alert Modal & tab Theo Thời Gian (đặc biệt input datetime-local trên iOS) */
+      .alert-dual-grid,
+      .alert-col,
+      .alert-form-grid,
+      .alert-field {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .alert-col {
+        padding: 10px 9px !important;
+        overflow: hidden !important;
+      }
+      .alert-col-title {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+        white-space: normal !important;
+        line-height: 1.35 !important;
+      }
+      .alert-field label {
+        white-space: normal !important;
+        line-height: 1.3 !important;
+      }
+      .alert-input,
+      .alert-select {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        font-size: 12px !important;
+      }
+      input[type="datetime-local"].alert-input {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      #alertList .alert-item,
+      #timeAlertList .alert-item {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      #alertList .alert-item-actions,
+      #timeAlertList .alert-item-actions {
+        flex-wrap: wrap !important;
+      }
+
+      /* 2. Mở rộng khung Portfolio Summary trên mobile để bảng 35 Symbol kéo lên xuống thoải mái */
+      #portfolioStage.stage-panel {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #portfolioStage .pos-table-scroll {
+        min-height: 280px !important;
+        max-height: 440px !important;
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2717,7 +2783,7 @@
       <button id="btnConnect" class="btn-connect">KẾT NỐI &amp; MỞ ĐỒ THỊ</button>
 
       <div class="lock-note">
-        Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, iPhone).
+        Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, Điện thoại).
       </div>
     </div>
   </div>
@@ -2746,7 +2812,7 @@
         <div class="meta-chip" id="chipUpdated">--:--:--</div>
         <div class="meta-chip hide-mobile" id="chipPositions">0 lệnh (0.00 Vol)</div>
         <div class="meta-chip countdown-chip" id="countdownBadge">Tự tải sau --:--</div>
-        <button id="btnAlerts" class="icon-btn bell-btn" title="Cảnh báo giá chạm mốc &amp; Push về iPhone 8 Plus">
+        <button id="btnAlerts" class="icon-btn bell-btn" title="Cảnh báo giá chạm mốc &amp; Push về Điện thoại">
           🔔<span id="bellCountBadge" class="bell-count-badge">1</span>
         </button>
         <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
@@ -3157,7 +3223,7 @@
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
-        <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và iPhone">☁ Mây: Chưa gắn Token</span>
+        <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
       <div class="footer-right-group" style="flex-wrap:wrap;">
         <div class="storage-meter" id="storageMeter" style="cursor:pointer;" title="Bấm để xem &amp; dọn dẹp file/ảnh lưu cục bộ (IndexedDB)">
@@ -3280,10 +3346,10 @@
 
       <div class="tg-box" style="margin-top:8px;margin-bottom:8px;">
         <div class="tg-box-head">
-          <span>☁ Đồng bộ Mây 2 chiều (Máy 1 ↔ Máy 2 ↔ iPhone)</span>
+          <span>☁ Đồng bộ Mây 2 chiều (Máy 1 ↔ Máy 2 ↔ Mobile)</span>
         </div>
         <p class="tg-desc">
-          Dán <strong>GitHub Personal Access Token</strong> (chỉ cần tick quyền <code>gist</code>) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về iPhone đúng giờ!
+          Dán <strong>GitHub Personal Access Token</strong> (chỉ cần tick quyền <code>gist</code>) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về Điện thoại đúng giờ!
         </p>
         <div style="display:flex;gap:6px;margin-bottom:6px;">
           <input id="inpGhToken" class="alert-input" style="flex:1;" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
@@ -3334,7 +3400,7 @@
   <div id="alertsModal" class="modal-backdrop hidden">
     <div class="modal-box alert-modal-box alert-modal-wide">
       <div class="modal-head">
-        <h3>🔔 Trung tâm Cảnh báo (Giá &amp; Lịch hẹn Thời gian • iPhone Push)</h3>
+        <h3>🔔 Trung tâm Cảnh báo (Giá &amp; Lịch hẹn Thời gian • Mobile Push)</h3>
         <button id="btnCloseAlertsModal" class="icon-btn">✕</button>
       </div>
 
@@ -3491,13 +3557,13 @@
         </div>
       </div>
 
-      <div class="alert-section-divider">📱 Tầng 3 • Cấu Hình Gửi Thông Báo Về iPhone 8 Plus (Telegram Bot)</div>
+      <div class="alert-section-divider">📱 Tầng 3 • Cấu Hình Gửi Thông Báo Về Điện Thoại (Telegram Bot)</div>
       <div class="tg-box">
         <div class="tg-box-head">
-          <span>📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)</span>
+          <span>📱 Gửi thông báo về Điện thoại (qua Telegram Bot — dùng chung cả 2 cột)</span>
         </div>
         <p class="tg-desc">
-          Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token &amp; Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.
+          Vì điện thoại tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token &amp; Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.
         </p>
         <div class="alert-form-grid" style="margin-bottom:8px;">
           <div class="alert-field">
@@ -5994,8 +6060,8 @@
           return;
         }
         el.tgStatus.style.color = "#00BFFF";
-        el.tgStatus.textContent = "Đang gửi tin nhắn thử tới iPhone 8 Plus...";
-        const res = await sendTelegramPush("🔔 TANIN CODER MONITOR — Test kết nối iPhone 8 Plus thành công! [Đã báo 1/5]");
+        el.tgStatus.textContent = "Đang gửi tin nhắn thử tới Điện thoại...";
+        const res = await sendTelegramPush("🔔 TANIN CODER MONITOR — Test kết nối Điện thoại thành công! [Đã báo 1/5]");
         if (res.ok) {
           el.tgStatus.style.color = "#00E676";
           el.tgStatus.textContent = "✓ Đã gửi tin nhắn Telegram thành công!";
@@ -8162,8 +8228,8 @@
         ["🔒 Khóa lại mục Xem lệnh", "🔒 Lock Orders Tab"],
         ["Tải file CSV về máy", "Download CSV History"],
         ["⬇ Xuất history.csv", "⬇ Export history.csv"],
-        ["☁ Đồng bộ Mây 2 chiều (Máy 1 ↔ Máy 2 ↔ iPhone)", "☁ 2-Way Cloud Sync (PC1 ↔ PC2 ↔ iPhone)"],
-        ["Dán GitHub Personal Access Token (chỉ cần tick quyền gist) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về iPhone đúng giờ!", "Paste your GitHub Personal Access Token (with gist scope) to auto-sync Price Alerts, Time Reminders, and Journal to your Secret Gist."],
+        ["☁ Đồng bộ Mây 2 chiều (Máy 1 ↔ Máy 2 ↔ Mobile)", "☁ 2-Way Cloud Sync (PC1 ↔ PC2 ↔ Mobile)"],
+        ["Dán GitHub Personal Access Token (chỉ cần tick quyền gist) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về Điện thoại đúng giờ!", "Paste your GitHub Personal Access Token (with gist scope) to auto-sync Price Alerts, Time Reminders, and Journal to your Secret Gist."],
         ["💾 Lưu Token", "💾 Save Token"],
         ["☁ Đồng bộ Mây ngay", "☁ Sync Cloud Now"],
         ["⬇ Sao lưu JSON", "⬇ Backup JSON"],
@@ -8172,7 +8238,7 @@
         ["↺ Mặc định", "↺ Default"],
         ["Lưu & Đóng", "Save & Close"],
         // Alerts Modal
-        ["🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian • iPhone Push)", "🔔 Alert Center (Price & Time Reminders • iPhone Push)"],
+        ["🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian • Mobile Push)", "🔔 Alert Center (Price & Time Reminders • Mobile Push)"],
         ["📈 Theo Giá", "📈 Price Alerts"],
         ["⏰ Theo Thời Gian", "⏰ Time Reminders"],
         ["📈 Cảnh báo giá (Price Alerts)", "📈 Price Alerts"],
@@ -8205,8 +8271,8 @@
         ["✕ Bỏ file", "✕ Clear"],
         ["+ Thêm lịch nhắc", "+ Add Reminder"],
         ["Danh sách lịch nhắc thời gian", "Scheduled Reminders"],
-        ["📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)", "📱 Push Notifications to iPhone (Telegram Bot — Shared)"],
-        ["Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token & Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.", "Enter your Telegram Bot Token & Chat ID to receive instant push notifications even when your phone screen is locked."],
+        ["📱 Gửi thông báo về Điện thoại (qua Telegram Bot — dùng chung cả 2 cột)", "📱 Push Notifications to Mobile (Telegram Bot — Shared)"],
+        ["Vì điện thoại tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token & Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.", "Enter your Telegram Bot Token & Chat ID to receive instant push notifications even when your phone screen is locked."],
         ["💾 Lưu cấu hình", "💾 Save Config"],
         ["🚀 Test gửi Telegram", "🚀 Test Telegram"],
         ["Đóng", "Close"],
@@ -8262,10 +8328,10 @@
         ["Ngôn ngữ (Language)", "Ngôn ngữ"],
         ["Khoảng cách lề phải / Chart Shift", "Khoảng cách lề phải"],
         ["Đổi Gist ID", "Đổi mã kết nối"],
-        ["🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian • iPhone Push)", "🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian)"],
+        ["🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian • Mobile Push)", "🔔 Trung tâm Cảnh báo (Giá & Lịch hẹn Thời gian)"],
         ["📈 Cảnh báo giá (Price Alerts)", "📈 Cảnh báo giá"],
         ["Mã tài sản (Symbol)", "Mã tài sản"],
-        ["📱 Gửi thông báo về iPhone 8 Plus (qua Telegram Bot — dùng chung cả 2 cột)", "📱 Gửi thông báo về điện thoại (qua Telegram)"],
+        ["📱 Gửi thông báo về Điện thoại (qua Telegram Bot — dùng chung cả 2 cột)", "📱 Gửi thông báo về điện thoại (qua Telegram)"],
         ["🚀 Test gửi Telegram", "🚀 Thử gửi Telegram"],
         ["Sync lúc", "Đồng bộ lúc"],
         ["☁ Mây: Đã sync", "☁ Mây: Đã đồng bộ"]
@@ -9290,14 +9356,14 @@
         // 2-Way Cloud Sync split text nodes (around <strong> and <code>)
         ["Dán ", "Paste "],
         [" (chỉ cần tick quyền ", " (only needs "],
-        [") để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về iPhone đúng giờ!", " scope) to auto-sync Price Alerts, Time Reminders & Journal to Secret Gist. Set a reminder on PC1, and PC2 will still push Telegram to iPhone on time!"],
+        [") để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về Điện thoại đúng giờ!", " scope) to auto-sync Price Alerts, Time Reminders & Journal to Secret Gist. Set a reminder on PC1, and PC2 will still push Telegram to Mobile on time!"],
         // Lock screen split text nodes
         ["Kết nối riêng tư • Darwinex Zero Live", "Private Connection • Darwinex Zero Live"],
         [" (hoặc nguyên đường link Secret Gist) của anh vào ô bên dưới.", " (or full Secret Gist link) below."],
         ["Mã kết nối chỉ lưu cục bộ trên trình duyệt thiết bị này, không gửi đi đâu khác.", "Your connection ID is stored locally in this browser only."],
         ["Mã kết nối (Secret Gist ID hoặc Link)", "Connection Key (Secret Gist ID or Link)"],
         ["KẾT NỐI & MỞ ĐỒ THỊ", "CONNECT & OPEN CHART"],
-        ["Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, iPhone).", "Only needed once per device (PC1, PC2, iPhone)."],
+        ["Chỉ cần nhập 1 lần duy nhất cho mỗi thiết bị (Máy 1, Máy 2, Điện thoại).", "Only needed once per device (PC1, PC2, Mobile)."],
         // Password modal
         ["Danh sách lệnh đang mở được bảo vệ riêng tư. Nhập mật khẩu (6–50 ký tự) để mở khóa.", "Open positions are password-protected. Enter password (6–50 chars) to unlock."],
         ["Ghi nhớ trên thiết bị này (không hỏi lại)", "Remember on this device (do not ask again)"],
@@ -9322,7 +9388,7 @@
         // Alert Center 3 tiers & Lunar Calendar (V8-V11)
         ["🔔 Tầng 1 • Cảnh Báo Giá & Lịch Hẹn Thời Gian", "🔔 Tier 1 • Price Alerts & Time Reminders"],
         ["📅 Tầng 2 • Lịch Dương & Âm", "📅 Tier 2 • Solar & Lunar Calendar"],
-        ["📱 Tầng 3 • Cấu Hình Gửi Thông Báo Về iPhone 8 Plus (Telegram Bot)", "📱 Tier 3 • iPhone Push Notification Settings (Telegram Bot)"],
+        ["📱 Tầng 3 • Cấu Hình Gửi Thông Báo Về Điện Thoại (Telegram Bot)", "📱 Tier 3 • Mobile Push Notification Settings (Telegram Bot)"],
         ["✕ Hủy", "✕ Cancel"],
         ["💾 Lưu thay đổi", "💾 Save Changes"],
         ["(đã lưu)", "(saved)"],
@@ -9396,7 +9462,7 @@
       // Tooltip (title) & Placeholder EN dictionary
       const EN_ATTR_MAP = {
         "Nhịp chớp 2.6 giây": "2.6s live pulse",
-        "Cảnh báo giá chạm mốc & Push về iPhone 8 Plus": "Price Alerts, Time Reminders & iPhone Push",
+        "Cảnh báo giá chạm mốc & Push về Điện thoại": "Price Alerts, Time Reminders & Mobile Push",
         "Cài đặt hiển thị & kết nối": "Display & Connection Settings",
         "Bấm để mở đồ thị giá thực TradingView": "Click to open TradingView Live Chart",
         "Bấm để xem danh sách lệnh đang mở (bảo vệ bằng mật khẩu)": "Click to view Open Positions (password protected)",
@@ -9424,7 +9490,7 @@
         "Xếp theo tên A→Z": "Sort by Symbol A→Z",
         "Sắp xếp A→Z / Z→A": "Sort A→Z / Z→A",
         "Sắp xếp theo Lãi ròng": "Sort by Net P&L",
-        "Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và iPhone": "2-Way Cloud Sync status across PC1, PC2 & iPhone",
+        "Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại": "2-Way Cloud Sync status across PC1, PC2 & iPhone",
         "Bấm để xem & dọn dẹp file/ảnh lưu cục bộ (IndexedDB)": "Click to view & clean local files/images (IndexedDB)",
         "Tải dữ liệu mới nhất": "Refresh latest data",
         "Hủy chỉnh sửa": "Cancel editing",
@@ -9677,7 +9743,7 @@
 
       // V16.4: Bổ sung dịch lễ Âm/Dương lịch & mô tả Telegram Tier 3
       const V16_4_ADDITIONS = [
-        ["Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token & Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.", "Since iOS on iPhone 8 Plus mutes browser audio when the screen is locked, enter your Telegram Bot Token & Chat ID to receive instant push notifications anytime."],
+        ["Vì điện thoại tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token & Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.", "Since mobile devices mute browser audio when the screen is locked, enter your Telegram Bot Token & Chat ID to receive instant push notifications anytime."],
         ["Âm thanh cảnh báo", "Alert Sound"],
         ["Tết Dương lịch", "New Year's Day"],
         ["Giải phóng 30/4", "Reunification Day"],
