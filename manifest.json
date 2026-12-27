@@ -1,0 +1,18 @@
+{
+  "name": "Tanin Coder Monitor",
+  "short_name": "Tanin Monitor",
+  "description": "Live Darwinex Zero & MT5 Algorithmic Portfolio Monitor (Offline-First PWA)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%230B0F17'/%3E%3Crect x='8' y='8' width='176' height='176' rx='32' fill='none' stroke='%2300BFFF' stroke-width='6'/%3E%3Cpolyline points='28,100 62,100 80,148 112,44 134,100 164,100' fill='none' stroke='%2300E676' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
