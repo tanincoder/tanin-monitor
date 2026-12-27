@@ -2263,10 +2263,14 @@
     }
     .lunar-mini-l.is-lunar-key { color: var(--accent-warn); font-weight: 700; }
 
-    /* ===== V10: FULL-HEIGHT FF + FTMO STAGE (2 KHỐI CAO BẰNG TRỌN KHUNG NHÌN) ===== */
+    /* ===== V10 + V16.1: CÂN ĐỐI CHIỀU CAO ĐỂ CTRL - THU PHÓNG ĐỒNG BỘ 2 CHIỀU ===== */
     .stage-panel {
-      height: calc(100vh - 228px) !important;
-      max-height: none !important;
+      height: calc(100vh - 262px);
+      max-height: 740px;
+    }
+    #ffStage.stage-panel {
+      height: calc(100vh - 228px);
+      max-height: none;
     }
     .ff-stage {
       gap: 0 !important;
@@ -3811,7 +3815,7 @@
           }
 
           const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-          el.footerLeft.textContent = "GitHub Secret Gist • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + " • Sync lúc " + nowStr;
+          el.footerLeft.textContent = "GitHub Secret Gist • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + (state.lang === "en" ? " • Synced at " : " • Sync lúc ") + nowStr;
           return true;
         } catch (err) {
           scheduleNextSync();
@@ -6078,7 +6082,7 @@
         const pct = Math.min(100, Math.max(2, (totalUsed / quotaBytes) * 100));
         el2.storageBarFill.style.width = pct.toFixed(1) + "%";
         el2.storageBarFill.style.background = pct > 80 ? "#FF5252" : (pct > 50 ? "#F59E0B" : "#00E676");
-        el2.storageMeterText.textContent = "Mây: " + fmtBytes(state.cloudBytes) + " • Ảnh: " + fmtBytes(state.idbBytes) + " / " + fmtBytes(quotaBytes);
+        el2.storageMeterText.textContent = (state.lang === "en" ? "Cloud: " : "Mây: ") + fmtBytes(state.cloudBytes) + (state.lang === "en" ? " • Local: " : " • Ảnh: ") + fmtBytes(state.idbBytes) + " / " + fmtBytes(quotaBytes);
       }
 
       // Di chuyển ảnh cũ từ localStorage sang IndexedDB nếu có
@@ -6112,7 +6116,7 @@
 
       // ----- B. ĐỒNG BỘ MÂY 2 CHIỀU QUA GITHUB SECRET GIST (tanin_cloud.json) -----
       function updateCloudPill(text, isOnline) {
-        el2.cloudStatusPill.textContent = text;
+        el2.cloudStatusPill.textContent = (state.lang === "en" && typeof translateString === "function") ? translateString(text, "en") : text;
         el2.cloudStatusPill.classList.toggle("offline", !isOnline);
       }
 
@@ -9246,6 +9250,20 @@
         }
         _origShowToastV16(title, bodyText, counterText);
       };
+
+
+      // MutationObserver: Tự động bắt mọi cập nhật bất đồng bộ (mạng trả về sau 1-2s) để không bao giờ nhảy ngược về tiếng Việt
+      let _moTimer = null;
+      const _i18nObserver = new MutationObserver(() => {
+        if (state.lang === "mixed") return;
+        if (_moTimer) clearTimeout(_moTimer);
+        _moTimer = setTimeout(() => {
+          _i18nObserver.disconnect();
+          sweepTranslateDOM(state.lang);
+          _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }, 40);
+      });
+      _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 
       // Re-apply saved language with V16 engine
       setTimeout(() => {
