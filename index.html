@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Tanin Coder" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>TANIN CODER MONITOR — Live Darwinex Zero</title>
   <style>
     :root {
@@ -2454,107 +2457,40 @@
     }
 
 
-    /* ===== V16.4: THANH PROGRESS GÓC VUÔNG NHỌN + HIỆU ỨNG PHÂN ĐOẠN 3D ===== */
+    /* ===== V16.4 + V16.6: THANH PROGRESS GÓC VUÔNG NHỌN + MÀU ĐƠN SẮC ĐỒNG BỘ BUY / SELL ===== */
     .port-share-cell {
       min-width: 176px !important;
     }
     .port-share-track {
       width: 96px !important;
-      height: 9px !important;
+      height: 8px !important;
       border-radius: 0 !important;
       background: #141C2B !important;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.20);
     }
     body.theme-light .port-share-track {
       background: #E2E8F0 !important;
       border-color: #CBD5E1;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
     }
     .port-share-fill {
       border-radius: 0 !important;
       height: 100% !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
     }
     .port-share-fill.bar-3d-pos,
     .pbar-fill.bar-3d-pos {
-      background: repeating-linear-gradient(
-        90deg,
-        #00BFFF 0px,
-        #00BFFF 10px,
-        #008CC2 10px,
-        #008CC2 13px,
-        #4DD2FF 13px,
-        #4DD2FF 22px,
-        #007AA8 22px,
-        #007AA8 25px
-      ) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.38);
-    }
-    body.theme-darkblue .port-share-fill.bar-3d-pos,
-    body.theme-darkblue .pbar-fill.bar-3d-pos {
-      background: repeating-linear-gradient(
-        90deg,
-        #4FD1FF 0px,
-        #4FD1FF 10px,
-        #1CA3DB 10px,
-        #1CA3DB 13px,
-        #80E0FF 13px,
-        #80E0FF 22px,
-        #1488B8 22px,
-        #1488B8 25px
-      ) !important;
+      background: var(--accent-balance) !important;
     }
     .port-share-fill.bar-3d-neg,
     .pbar-fill.bar-3d-neg {
-      background: repeating-linear-gradient(
-        90deg,
-        #FF5252 0px,
-        #FF5252 10px,
-        #C62828 10px,
-        #C62828 13px,
-        #FF7A7A 13px,
-        #FF7A7A 22px,
-        #B71C1C 22px,
-        #B71C1C 25px
-      ) !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
-    }
-    body.theme-light .port-share-fill.bar-3d-pos,
-    body.theme-light .pbar-fill.bar-3d-pos {
-      background: repeating-linear-gradient(
-        90deg,
-        #0284C7 0px,
-        #0284C7 10px,
-        #0369A1 10px,
-        #0369A1 13px,
-        #38BDF8 13px,
-        #38BDF8 22px,
-        #075985 22px,
-        #075985 25px
-      ) !important;
-    }
-    body.theme-light .port-share-fill.bar-3d-neg,
-    body.theme-light .pbar-fill.bar-3d-neg {
-      background: repeating-linear-gradient(
-        90deg,
-        #DC2626 0px,
-        #DC2626 10px,
-        #991B1B 10px,
-        #991B1B 13px,
-        #EF4444 13px,
-        #EF4444 22px,
-        #7F1D1D 22px,
-        #7F1D1D 25px
-      ) !important;
+      background: var(--accent-loss) !important;
     }
     .pbar-fill {
       border-radius: 0 !important;
-      height: 11px !important;
+      height: 10px !important;
     }
     .pbar-row:hover .pbar-fill,
     .pbar-row.is-selected .pbar-fill {
-      height: 13px !important;
+      height: 12px !important;
     }
 
   </style>
@@ -3091,6 +3027,17 @@
           <option value="mixed">Mixed (VN + EN)</option>
           <option value="vi">Vietnamese (VN)</option>
           <option value="en">English (EN)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <span data-i18n="lbl_font">Phông chữ (Font)</span>
+        <select id="selFont">
+          <option value="default">System UI / Segoe UI (Default)</option>
+          <option value="inter">Inter (Fintech Quant)</option>
+          <option value="roboto">Roboto (Modern Clean)</option>
+          <option value="ibmplex">IBM Plex Sans (Institutional)</option>
+          <option value="jakarta">Plus Jakarta Sans (Modern Sleek)</option>
         </select>
       </div>
 
@@ -6444,7 +6391,7 @@
                   (a.title ? '<span>• ' + escapeHtml(a.title) + '</span>' : '') +
                   '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
                 '</div>' +
-                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + ' (Nghỉ ' + (a.intervalMin || 1) + 'p)</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + (state.lang === 'en' ? (' (Every ' + (a.intervalMin || 1) + 'm)') : (' (Nghỉ ' + (a.intervalMin || 1) + 'p)')) + '</div>' +
               '</div>' +
               '<div class="alert-item-actions">' +
                 '<button class="j-mini-btn" data-toggle-talert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
@@ -7183,7 +7130,7 @@
                   (a.title ? '<span>• ' + escapeHtml(a.title) + '</span>' : '') +
                   '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
                 '</div>' +
-                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + ' (Nghỉ ' + (a.intervalMin || 1) + 'p)</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + (state.lang === 'en' ? (' (Every ' + (a.intervalMin || 1) + 'm)') : (' (Nghỉ ' + (a.intervalMin || 1) + 'p)')) + '</div>' +
                 (fileTag ? '<div>' + fileTag + '</div>' : '') +
               '</div>' +
               '<div class="alert-item-actions">' +
@@ -8610,7 +8557,7 @@
         const y = lunarState.year, m = lunarState.month;
         elLunar.monthLabel.textContent = "Tháng " + pad2(m + 1) + " / " + y;
         const midLunar = LunarVN.convertSolar2Lunar(15, m + 1, y, 7);
-        elLunar.yearCanChi.textContent = "Năm " + LunarVN.yearCanChi(midLunar.year);
+        elLunar.yearCanChi.textContent = (state.lang === "en" ? "Year " : "Năm ") + LunarVN.yearCanChi(midLunar.year);
 
         const dows = (state.lang === "en") ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
         let htmlGrid = dows.map((d, idx) => '<div class="lunar-dow' + (idx === 6 ? ' sun' : '') + '">' + d + '</div>').join("");
@@ -8966,7 +8913,7 @@
 
         const y = lunarState.year;
         const midLunar = LunarVN.convertSolar2Lunar(15, 6, y, 7);
-        elLunar.yearCanChi.textContent = "Năm " + LunarVN.yearCanChi(midLunar.year);
+        elLunar.yearCanChi.textContent = (state.lang === "en" ? "Year " : "Năm ") + LunarVN.yearCanChi(midLunar.year);
 
         if (lunarState.viewMode === "quarter") {
           const q = Math.floor(lunarState.month / 3);
@@ -9191,7 +9138,6 @@
         ["💾 Lưu thay đổi", "💾 Save Changes"],
         ["(đã lưu)", "(saved)"],
         ["(Nghỉ ", "(Every "],
-        ["p)", "m)"],
         ["Quý ▾", "Quarter ▾"],
         ["Q1 (T1–T3)", "Q1 (Jan–Mar)"],
         ["Q2 (T4–T6)", "Q2 (Apr–Jun)"],
@@ -9563,6 +9509,65 @@
         SORTED_EN_PAIRS.push([k, v]);
       });
       SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V16.6: CHỌN PHÔNG CHỮ TOÀN GIAO DIỆN (5 FONT CHUẨN)   ====
+      // =========================================================================
+      const STORAGE_FONT = "tanin_font_v1";
+      const FONT_PRESETS = {
+        default: {
+          sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif',
+          mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace'
+        },
+        inter: {
+          sans: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          mono: '"JetBrains Mono", ui-monospace, Consolas, monospace'
+        },
+        roboto: {
+          sans: '"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          mono: '"Roboto Mono", ui-monospace, Consolas, monospace'
+        },
+        ibmplex: {
+          sans: '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          mono: '"IBM Plex Mono", ui-monospace, Consolas, monospace'
+        },
+        jakarta: {
+          sans: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          mono: '"JetBrains Mono", ui-monospace, Consolas, monospace'
+        }
+      };
+
+      const selFont = document.getElementById("selFont");
+      function applyFont(fontKey) {
+        const key = FONT_PRESETS[fontKey] ? fontKey : "default";
+        state.font = key;
+        const preset = FONT_PRESETS[key];
+        document.documentElement.style.setProperty("--font-sans", preset.sans);
+        document.documentElement.style.setProperty("--font-mono", preset.mono);
+        if (selFont) selFont.value = key;
+        try { localStorage.setItem(STORAGE_FONT, key); } catch (e) {}
+        if (state.viewMode === "chart") drawChart();
+        if (state.viewMode === "portfolio") renderPortfolioView();
+      }
+
+      if (selFont) {
+        selFont.addEventListener("change", () => applyFont(selFont.value));
+      }
+      if (el.btnResetSettings) {
+        el.btnResetSettings.addEventListener("click", () => applyFont("default"));
+      }
+
+      // Add Font label to EN & VI dictionaries
+      SORTED_EN_PAIRS.push(["Phông chữ (Font)", "Font Family"]);
+      SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
+      SORTED_VI_PAIRS.push(["Phông chữ (Font)", "Phông chữ"]);
+      SORTED_VI_PAIRS.sort((a, b) => b[0].length - a[0].length);
+
+      // Boot saved font
+      try {
+        applyFont(localStorage.getItem(STORAGE_FONT) || "default");
+      } catch (e) {}
 
     })();
   </script>
