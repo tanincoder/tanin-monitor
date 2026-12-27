@@ -2624,6 +2624,8 @@
           <div class="chart-title">TradingView Live • Giá thị trường thực</div>
           <div class="tv-symbol-pills" id="tvSymbolPills"></div>
           <button id="btnEditFavSymbols" class="tv-edit-btn" title="Thêm hoặc xóa mã yêu thích">✎ Tùy chỉnh</button>
+          <button id="btnReloadTv" class="tv-edit-btn" title="Tải lại biểu đồ TradingView khi bị xoay vòng chậm">↻ Tải lại TV</button>
+          <button id="btnOpenFullTv" class="tv-edit-btn" style="border-color:rgba(0,255,0,0.45);color:var(--accent-equity);background:rgba(0,255,0,0.08);" title="Mở mã hiện tại trên trang chủ TradingView để vẽ và lưu vĩnh viễn">↗ Full TV</button>
         </div>
         <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị</button>
       </div>
@@ -2925,7 +2927,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="footerLeft">GitHub Secret Gist • Đồng bộ tự động</span>
+        <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và iPhone">☁ Mây: Chưa gắn Token</span>
       </div>
       <div class="footer-right-group" style="flex-wrap:wrap;">
@@ -3815,7 +3817,7 @@
           }
 
           const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-          el.footerLeft.textContent = "GitHub Secret Gist • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + (state.lang === "en" ? " • Synced at " : " • Sync lúc ") + nowStr;
+          el.footerLeft.textContent = "Data Feed • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + (state.lang === "en" ? " • Synced at " : " • Sync lúc ") + nowStr;
           return true;
         } catch (err) {
           scheduleNextSync();
@@ -7804,6 +7806,8 @@
         ["Đồ thị tài khoản • Balance / Equity", "Account Chart • Balance / Equity"],
         ["TradingView Live • Giá thị trường thực", "TradingView Live • Market Price"],
         ["✎ Tùy chỉnh", "✎ Customize"],
+        ["↻ Tải lại TV", "↻ Reload TV"],
+        ["↗ Full TV", "↗ Open Full TV"],
         ["◀ Quay lại Đồ thị", "◀ Back to Chart"],
         ["Lệnh đang mở • Open Positions", "Open Positions"],
         ["Lệnh đang chờ • Pending Orders", "Pending Orders"],
@@ -9109,7 +9113,7 @@
         ["Cần rút kinh nghiệm", "Needs Review"],
         ["FOMO / Vi phạm", "FOMO / Rule Break"],
         // Footer
-        ["GitHub Secret Gist • Đồng bộ tự động", "GitHub Secret Gist • Auto-Sync"],
+        ["Data Feed • Đồng bộ tự động", "Data Feed • Auto-Sync"],
         ["☁ Đang đẩy lên Mây...", "☁ Pushing to Cloud..."],
         ["☁ Lỗi đẩy Mây", "☁ Cloud Push Error"]
       ];
@@ -9128,6 +9132,8 @@
         "Bấm để mở Nhật ký giao dịch (Trading Journal)": "Click to open Trading Journal",
         "Bấm để mở Bảng tổng hợp Danh mục (Portfolio Summary)": "Click to open Portfolio Summary",
         "Thêm hoặc xóa mã yêu thích": "Add or remove favorite symbols",
+        "Tải lại biểu đồ TradingView khi bị xoay vòng chậm": "Reload TradingView chart if loading stalls",
+        "Mở mã hiện tại trên trang chủ TradingView để vẽ và lưu vĩnh viễn": "Open current symbol on TradingView.com to draw & save permanently",
         "Chọn trạng thái lệnh": "Select order status",
         "Chọn khoảng thời gian xem lịch": "Select calendar time range",
         "Lọc theo đồng tiền": "Filter by currency",
@@ -9269,6 +9275,22 @@
       setTimeout(() => {
         applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
       }, 250);
+
+
+      // V16.2: Nút Tải lại TV & Mở Full TradingView
+      const btnReloadTv = document.getElementById("btnReloadTv");
+      if (btnReloadTv) {
+        btnReloadTv.addEventListener("click", () => {
+          initOrUpdateTradingView(state.tvSymbol);
+        });
+      }
+      const btnOpenFullTv = document.getElementById("btnOpenFullTv");
+      if (btnOpenFullTv) {
+        btnOpenFullTv.addEventListener("click", () => {
+          const sym = encodeURIComponent(state.tvSymbol || "OANDA:XAUUSD");
+          window.open("https://www.tradingview.com/chart/?symbol=" + sym, "_blank", "noopener");
+        });
+      }
 
     })();
   </script>
