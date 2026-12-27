@@ -2453,6 +2453,110 @@
       background: rgba(2, 132, 199, 0.14) !important;
     }
 
+
+    /* ===== V16.4: THANH PROGRESS GÓC VUÔNG NHỌN + HIỆU ỨNG PHÂN ĐOẠN 3D ===== */
+    .port-share-cell {
+      min-width: 176px !important;
+    }
+    .port-share-track {
+      width: 96px !important;
+      height: 9px !important;
+      border-radius: 0 !important;
+      background: #141C2B !important;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    body.theme-light .port-share-track {
+      background: #E2E8F0 !important;
+      border-color: #CBD5E1;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+    .port-share-fill {
+      border-radius: 0 !important;
+      height: 100% !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .port-share-fill.bar-3d-pos,
+    .pbar-fill.bar-3d-pos {
+      background: repeating-linear-gradient(
+        90deg,
+        #00BFFF 0px,
+        #00BFFF 10px,
+        #008CC2 10px,
+        #008CC2 13px,
+        #4DD2FF 13px,
+        #4DD2FF 22px,
+        #007AA8 22px,
+        #007AA8 25px
+      ) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.38);
+    }
+    body.theme-darkblue .port-share-fill.bar-3d-pos,
+    body.theme-darkblue .pbar-fill.bar-3d-pos {
+      background: repeating-linear-gradient(
+        90deg,
+        #4FD1FF 0px,
+        #4FD1FF 10px,
+        #1CA3DB 10px,
+        #1CA3DB 13px,
+        #80E0FF 13px,
+        #80E0FF 22px,
+        #1488B8 22px,
+        #1488B8 25px
+      ) !important;
+    }
+    .port-share-fill.bar-3d-neg,
+    .pbar-fill.bar-3d-neg {
+      background: repeating-linear-gradient(
+        90deg,
+        #FF5252 0px,
+        #FF5252 10px,
+        #C62828 10px,
+        #C62828 13px,
+        #FF7A7A 13px,
+        #FF7A7A 22px,
+        #B71C1C 22px,
+        #B71C1C 25px
+      ) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+    }
+    body.theme-light .port-share-fill.bar-3d-pos,
+    body.theme-light .pbar-fill.bar-3d-pos {
+      background: repeating-linear-gradient(
+        90deg,
+        #0284C7 0px,
+        #0284C7 10px,
+        #0369A1 10px,
+        #0369A1 13px,
+        #38BDF8 13px,
+        #38BDF8 22px,
+        #075985 22px,
+        #075985 25px
+      ) !important;
+    }
+    body.theme-light .port-share-fill.bar-3d-neg,
+    body.theme-light .pbar-fill.bar-3d-neg {
+      background: repeating-linear-gradient(
+        90deg,
+        #DC2626 0px,
+        #DC2626 10px,
+        #991B1B 10px,
+        #991B1B 13px,
+        #EF4444 13px,
+        #EF4444 22px,
+        #7F1D1D 22px,
+        #7F1D1D 25px
+      ) !important;
+    }
+    .pbar-fill {
+      border-radius: 0 !important;
+      height: 11px !important;
+    }
+    .pbar-row:hover .pbar-fill,
+    .pbar-row.is-selected .pbar-fill {
+      height: 13px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3706,7 +3810,7 @@
         el.rngLineW.value = String(prefs.lineWidth);
         el.lblLineW.textContent = Number(prefs.lineWidth).toFixed(1) + "px";
         el.rngRightShift.value = String(prefs.rightShiftBars);
-        el.lblRightShift.textContent = prefs.rightShiftBars + " thanh";
+        el.lblRightShift.textContent = prefs.rightShiftBars + (state.lang === "en" ? " bars" : " thanh");
         el.selGlow.value = prefs.glow ? "on" : "off";
         el.selRefresh.value = String(prefs.autoRefreshSec);
       }
@@ -4283,9 +4387,11 @@
       function fmtFFDateVN(isoStr, isHoliday) {
         const d = new Date(isoStr);
         if (isNaN(d.getTime())) return String(isoStr || "--");
-        const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+        const days = state.lang === "en"
+          ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+          : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
         const datePart = days[d.getDay()] + " " + pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
-        if (isHoliday) return datePart + " • Cả ngày";
+        if (isHoliday) return datePart + (state.lang === "en" ? " • All Day" : " • Cả ngày");
         return datePart + " • " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
       }
 
@@ -5841,7 +5947,7 @@
       });
       el.rngRightShift.addEventListener("input", () => {
         prefs.rightShiftBars = Number(el.rngRightShift.value);
-        el.lblRightShift.textContent = prefs.rightShiftBars + " thanh";
+        el.lblRightShift.textContent = prefs.rightShiftBars + (state.lang === "en" ? " bars" : " thanh");
         savePrefs();
         drawChart();
       });
@@ -6657,7 +6763,7 @@
                 '<td class="' + posMoneyClass(g.comm) + '">' + fmtPosMoney(g.comm) + "</td>" +
                 '<td class="' + posMoneyClass(g.swap) + '">' + fmtPosMoney(g.swap) + "</td>" +
                 '<td class="' + posMoneyClass(g.net) + '" style="font-weight:700;">' + fmtPosMoney(g.net) + "</td>" +
-                '<td><div class="port-share-cell"><div class="port-share-track"><div class="port-share-fill" style="width:' + barW.toFixed(1) + '%;background:' + barColor + ';"></div></div><span class="port-share-val ' + posMoneyClass(g.net) + '">' + (sharePct >= 0 ? "+" : "-") + Math.abs(sharePct).toFixed(2) + '%</span></div></td>' +
+                '<td><div class="port-share-cell"><div class="port-share-track"><div class="port-share-fill ' + (g.net >= 0 ? "bar-3d-pos" : "bar-3d-neg") + '" style="width:' + barW.toFixed(1) + '%;"></div></div><span class="port-share-val ' + posMoneyClass(g.net) + '">' + (sharePct >= 0 ? "+" : "-") + Math.abs(sharePct).toFixed(2) + '%</span></div></td>' +
               "</tr>"
             );
           }).join("");
@@ -7442,13 +7548,13 @@
           const share = (g.net / denom) * 100;
           const sel = state.selectedPortSym === g.symbol ? " is-selected" : "";
           const fillStyle = isPos
-            ? ("left:50%;width:" + wPct.toFixed(1) + "%;background:var(--accent-profit);")
+            ? ("left:50%;width:" + wPct.toFixed(1) + "%;background:var(--accent-balance);")
             : ("right:50%;width:" + wPct.toFixed(1) + "%;background:var(--accent-loss);");
-          const valColor = isPos ? "var(--accent-profit)" : "var(--accent-loss)";
+          const valColor = isPos ? "var(--accent-balance)" : "var(--accent-loss)";
           return (
             '<div class="pbar-row' + sel + '" data-pbsym="' + escapeHtml(g.symbol) + '" title="' + escapeHtml(g.symbol) + ': ' + fmtPosMoney(g.net) + ' (' + (share >= 0 ? "+" : "") + share.toFixed(2) + '%)">' +
               '<span class="pbar-sym">' + escapeHtml(g.symbol) + '</span>' +
-              '<div class="pbar-track"><div class="pbar-zero"></div><div class="pbar-fill" style="' + fillStyle + '"></div></div>' +
+              '<div class="pbar-track"><div class="pbar-zero"></div><div class="pbar-fill ' + (isPos ? "bar-3d-pos" : "bar-3d-neg") + '" style="' + fillStyle + '"></div></div>' +
               '<span class="pbar-val" style="color:' + valColor + ';">' + (isPos ? "+$" : "-$") + Math.abs(g.net).toFixed(0) + '</span>' +
             '</div>'
           );
@@ -8048,7 +8154,7 @@
         let node;
         while ((node = walker.nextNode())) {
           const pTag = node.parentElement ? node.parentElement.tagName : "";
-          if (pTag === "SCRIPT" || pTag === "STYLE") continue;
+          if (pTag === "SCRIPT" || pTag === "STYLE" || pTag === "TEXTAREA") continue;
           const raw = node.nodeValue;
           if (!raw || !raw.trim()) continue;
           if (!origTextNodeMap.has(node)) {
@@ -8439,7 +8545,14 @@
         }
         const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
         const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
-        function yearCanChi(y) { return CAN[(y + 6) % 10] + " " + CHI[(y + 8) % 12]; }
+        const CAN_EN = ["Wood", "Wood", "Fire", "Fire", "Earth", "Earth", "Metal", "Metal", "Water", "Water"];
+        const CHI_EN = ["Rat", "Ox", "Tiger", "Cat", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
+        function yearCanChi(y) {
+          if (typeof state !== "undefined" && state.lang === "en") {
+            return CAN_EN[(y + 6) % 10] + " " + CHI_EN[(y + 8) % 12];
+          }
+          return CAN[(y + 6) % 10] + " " + CHI[(y + 8) % 12];
+        }
         return { convertSolar2Lunar, yearCanChi };
       })();
 
@@ -8499,7 +8612,7 @@
         const midLunar = LunarVN.convertSolar2Lunar(15, m + 1, y, 7);
         elLunar.yearCanChi.textContent = "Năm " + LunarVN.yearCanChi(midLunar.year);
 
-        const dows = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+        const dows = (state.lang === "en") ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
         let htmlGrid = dows.map((d, idx) => '<div class="lunar-dow' + (idx === 6 ? ' sun' : '') + '">' + d + '</div>').join("");
 
         const firstDay = new Date(y, m, 1);
@@ -8616,6 +8729,30 @@
         }
       ];
 
+      const CURATED_FTMO_UPDATES_EN = [
+        {
+          date: "23/12/2026",
+          tag: "CFDs • Christmas & New Year",
+          title: "Trading Update – 23/12/2026: Christmas & New Year's Eve Trading Hours Adjustment",
+          desc: "Effective from Thursday 24/12/2026 to Monday 04/01/2027 (MetaTrader server time GMT+2). Metals CFDs (XAUUSD, XAGUSD), Indices (US30, US100, US500, GER40), and US Equities close early on 24/12 and remain closed on 25/12 & 01/01/2027. Spreads may widen during low-liquidity holiday sessions.",
+          url: "https://ftmo.com/en/trading-updates/"
+        },
+        {
+          date: "25/12/2026",
+          tag: "Market Closure",
+          title: "Christmas Day Holiday Schedule (25/12/2026)",
+          desc: "All Forex, Metals, Indices, and US/EU Stocks CFD markets are closed all day. Markets reopen on Monday morning 28/12/2026 (or Asian session depending on instrument).",
+          url: "https://ftmo.com/en/trading-updates/"
+        },
+        {
+          date: "31/12/2026 – 01/01/2027",
+          tag: "New Year's Eve & New Year",
+          title: "New Year's Day 2027 Trading Hours Adjustment",
+          desc: "On 31/12/2026, selected European indices (GER40, UK100) close early. On 01/01/2027, CFD markets are closed all day and resume normal trading hours from 04/01/2027.",
+          url: "https://ftmo.com/en/trading-updates/"
+        }
+      ];
+
       const elFtmo = {
         badge:   document.getElementById("ftmoSourceBadge"),
         body:    document.getElementById("ftmoListBody"),
@@ -8643,7 +8780,7 @@
       async function loadFtmoUpdates() {
         elFtmo.badge.textContent = "Đang tải FTMO...";
         elFtmo.badge.style.color = "var(--accent-balance)";
-        const target = "https://ftmo.com/vi/trading-updates/";
+        const target = state.lang === "en" ? "https://ftmo.com/en/trading-updates/" : "https://ftmo.com/vi/trading-updates/";
         const proxies = [
           "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
           "https://corsproxy.io/?" + encodeURIComponent(target)
@@ -8668,7 +8805,7 @@
                   date: "FTMO Live",
                   tag: "CFDs Trading Update",
                   title: h.textContent.trim(),
-                  desc: p ? p.textContent.trim().slice(0, 260) : "Xem chi tiết lịch điều chỉnh giờ giao dịch CFD trên trang chủ FTMO.",
+                  desc: p ? p.textContent.trim().slice(0, 260) : (state.lang === "en" ? "View full CFD trading hours update on FTMO official page." : "Xem chi tiết lịch điều chỉnh giờ giao dịch CFD trên trang chủ FTMO."),
                   url: a ? a.href : target
                 });
               }
@@ -8684,7 +8821,7 @@
         } else {
           elFtmo.badge.textContent = "● Bản tin chuẩn CFD (Mở FTMO để xem live)";
           elFtmo.badge.style.color = "var(--accent-warn)";
-          renderFtmoList(CURATED_FTMO_UPDATES);
+          renderFtmoList(state.lang === "en" ? CURATED_FTMO_UPDATES_EN : CURATED_FTMO_UPDATES);
         }
       }
 
@@ -8767,7 +8904,7 @@
       })();
 
       function buildMiniMonthHtml(y, m) {
-        const dows = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+        const dows = (state.lang === "en") ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
         const firstDay = new Date(y, m, 1);
         const startOffset = (firstDay.getDay() + 6) % 7;
         const startDate = new Date(y, m, 1 - startOffset);
@@ -9291,6 +9428,141 @@
           window.open("https://www.tradingview.com/chart/?symbol=" + sym, "_blank", "noopener");
         });
       }
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V16.3: BỘ DỊCH AN TOÀN (ƯU TIÊN CỤM DÀI NHẤT TRƯỚC)   ====
+      // =========================================================================
+      const V16_3_EXACT_EN_MAP = {
+        "Đang mở": "Open",
+        "Đang chờ": "Pending",
+        "Đã đóng": "Closed",
+        "Hôm nay": "Today",
+        "Hôm qua": "Yesterday",
+        "Ngày mai": "Tomorrow",
+        "Tuần": "Week",
+        "Tháng": "Month",
+        "Tuần này": "This Week",
+        "Tuần sau": "Next Week",
+        "Tuần trước": "Last Week",
+        "Tháng này": "This Month",
+        "Tháng sau": "Next Month",
+        "Tháng trước": "Last Month",
+        "Đóng": "Close",
+        "Khác": "Others",
+        "Xong": "Done",
+        "Loại": "Side",
+        "Mức độ": "Impact",
+        "Tiền tệ": "Currency",
+        "Thao tác": "Actions",
+        "Thả nổi": "Floating",
+        "Lùi": "Previous",
+        "Tiến": "Next",
+        "Bình tĩnh": "Calm",
+        "Cần rút KN": "Needs Review"
+      };
+
+      // Các cụm ngắn dễ gây dịch nhầm giữa câu (vd: "mở" trong "Lệnh đang mở", "thanh" trong "thanh khoản", "chờ" trong "Đang chờ")
+      const V16_3_UNSAFE_SUBSTRS = new Set(["mở", "thanh", " chờ", "dòng", "Tuần", "Tháng", "Năm ", "Đóng", "Khác", "Xong", "Loại"]);
+
+      // Thêm các cụm có ngữ cảnh an toàn thay cho các từ đơn nguy hiểm
+      const V16_3_SAFE_ADDITIONS = [
+        
+        [" dòng", " rows"],
+        [" mở • ", " open • "],
+        [" chờ", " pend"],
+        ["Lệnh đang mở • Open Positions", "Open Positions"],
+        ["Lệnh đang chờ • Pending Orders", "Pending Orders"],
+        ["Lệnh đã đóng • Closed Deals", "Closed Deals"],
+        ["Hiện tại không có lệnh chờ (Pending Orders: 0).", "No pending orders currently (0)."],
+        ["Hiện tại không có lệnh nào đang mở (0 lệnh).", "No open positions currently (0)."],
+        [" ở dòng bất kỳ rồi nhấn ", " on any row, then press "],
+        ["Thứ • Ngày/Tháng/Năm (GMT+7)", "Day • Date (GMT+7)"],
+        ["Tuần này (T2–CN)", "This Week (Mon–Sun)"],
+        ["Tuần sau (T2–CN)", "Next Week (Mon–Sun)"],
+        ["Tuần trước (T2–CN)", "Last Week (Mon–Sun)"],
+        ["Tháng trước (", "Last Month ("],
+        ["Tháng này (", "This Month ("],
+        ["Tháng sau (", "Next Month ("],
+        ["Hôm qua (", "Yesterday ("],
+        ["Hôm nay (", "Today ("],
+        ["Ngày mai (", "Tomorrow ("],
+        ["Chưa nhận được danh sách chi tiết từng lệnh từ MT5.", "Detailed open positions not yet received from MT5."],
+        ["Anh hãy kiểm tra file ", "Please check "],
+        [" trên Gist hoặc đợi chu kỳ đồng bộ tiếp theo từ Máy số 2.", " on Gist or wait for the next sync cycle from PC2."],
+        ["● Lịch sử đã đóng + Lệnh đang mở", "● Closed History + Open Positions"],
+        ["● Lịch sử đã đóng (", "● Closed History ("],
+        ["● Đang mở (", "● Open ("],
+        [" mở)", " open)"],
+        [" mở", " open"]
+      ];
+
+      // Xây dựng bảng dịch EN đã lọc sạch xung đột và sắp xếp TỪ DÀI ĐẾN NGẮN
+      const SORTED_EN_PAIRS = (function () {
+        const map = new Map();
+        FULL_EN_PAIRS.forEach(([k, v]) => {
+          if (!V16_3_UNSAFE_SUBSTRS.has(k)) map.set(k, v);
+        });
+        V16_3_SAFE_ADDITIONS.forEach(([k, v]) => map.set(k, v));
+        // Riêng " chờ" chỉ dùng cho mẫu "• X mở • Y chờ", còn "Đang chờ" / "lệnh chờ" dài hơn sẽ luôn khớp trước!
+        return Array.from(map.entries()).sort((a, b) => b[0].length - a[0].length);
+      })();
+
+      const SORTED_VI_PAIRS = FULL_VI_PAIRS.slice().sort((a, b) => b[0].length - a[0].length);
+
+      translateString = function (str, lang) {
+        if (!str || lang === "mixed") return str;
+        const trimmed = str.trim();
+        if (lang === "en" && Object.prototype.hasOwnProperty.call(V16_3_EXACT_EN_MAP, trimmed)) {
+          return str.replace(trimmed, V16_3_EXACT_EN_MAP[trimmed]);
+        }
+        const pairs = (lang === "en") ? SORTED_EN_PAIRS : SORTED_VI_PAIRS;
+        let out = str;
+        for (let i = 0; i < pairs.length; i++) {
+          if (out.includes(pairs[i][0])) {
+            out = out.split(pairs[i][0]).join(pairs[i][1]);
+          }
+        }
+        return out;
+      };
+
+      // Khi đổi ngôn ngữ: cập nhật luôn link & nội dung FTMO (EN vs VI)
+      const _origApplyLangV163 = applyLanguage;
+      applyLanguage = function (lang) {
+        _origApplyLangV163(lang);
+        const ftmoExtLink = document.querySelector('#ftmoBlockPanel a[href*="ftmo.com"]');
+        if (ftmoExtLink) {
+          ftmoExtLink.href = state.lang === "en" ? "https://ftmo.com/en/trading-updates/" : "https://ftmo.com/vi/trading-updates/";
+        }
+        if (ftmoLoadedOnce) {
+          renderFtmoList(state.lang === "en" ? CURATED_FTMO_UPDATES_EN : CURATED_FTMO_UPDATES);
+        }
+      };
+
+
+      // V16.4: Bổ sung dịch lễ Âm/Dương lịch & mô tả Telegram Tier 3
+      const V16_4_ADDITIONS = [
+        ["Vì iOS trên iPhone 8 Plus tự tắt âm thanh trình duyệt khi khóa màn hình, hãy nhập Telegram Bot Token & Chat ID để nhận tin nhắn đổ chuông trực tiếp bất kể tắt màn hình.", "Since iOS on iPhone 8 Plus mutes browser audio when the screen is locked, enter your Telegram Bot Token & Chat ID to receive instant push notifications anytime."],
+        ["Âm thanh cảnh báo", "Alert Sound"],
+        ["Tết Dương lịch", "New Year's Day"],
+        ["Giải phóng 30/4", "Reunification Day"],
+        ["Quốc tế LĐ", "Labor Day"],
+        ["Quốc khánh 2/9", "National Day"],
+        ["Đêm Noel", "Christmas Eve"],
+        ["Giáng sinh", "Christmas Day"],
+        ["Mùng 1 Tết", "Lunar New Year"],
+        ["Mùng 2 Tết", "Lunar New Year (D2)"],
+        ["Mùng 3 Tết", "Lunar New Year (D3)"],
+        ["Rằm Tháng Giêng", "Lantern Festival"],
+        ["Giỗ Tổ Hùng Vương", "Hung Kings' Day"],
+        ["Lễ Vu Lan", "Vu Lan Festival"],
+        ["Tết Trung Thu", "Mid-Autumn Festival"],
+        ["Ông Công Ông Táo", "Kitchen Gods' Day"]
+      ];
+      V16_4_ADDITIONS.forEach(([k, v]) => {
+        SORTED_EN_PAIRS.push([k, v]);
+      });
+      SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
 
     })();
   </script>
