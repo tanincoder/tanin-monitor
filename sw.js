@@ -1,5 +1,5 @@
-// Tanin Coder Monitor — Service Worker (V18.1 Network-First Auto-Update)
-const CACHE_NAME = "tanin-monitor-v18.1";
+// Tanin Coder Monitor — Service Worker (V18.2 Network-First Auto-Update)
+const CACHE_NAME = "tanin-monitor-v18.2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
