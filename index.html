@@ -3451,7 +3451,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.4</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.5</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -10324,7 +10324,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.4", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.5", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -11033,7 +11033,7 @@
 
 
       // =========================================================================
-      // ===== NÂNG CẤP V18.4: STRICT BUY-BELOW / SELL-ABOVE + MT5 DEFAULT COLORS =====
+      // ===== NÂNG CẤP V18.5: B&W LIGHT CANDLES + DODGERBLUE/WHITE DARK + CLEAR PRICE LINE =====
       // =========================================================================
       const lwState = {
         chart: null,
@@ -11998,18 +11998,37 @@
           series.setData(areaData);
         } else {
           series = chart.addCandlestickSeries({
-            upColor:         "#1E90FF",
-            downColor:       "#FFFFFF",
-            borderUpColor:   "#1E90FF",
-            borderDownColor: isLight ? "#334155" : "#FFFFFF",
-            wickUpColor:     "#1E90FF",
-            wickDownColor:   isLight ? "#334155" : "#FFFFFF",
-            priceLineVisible: true,
-            priceLineStyle: dottedStyle,
+            // Nền trắng (Light): Nến tăng thân trắng viền/râu đen — Nến giảm đen tuyền
+            // Nền tối (Dark/DarkBlue): Nến tăng DodgerBlue (#1E90FF) — Nến giảm Trắng (#FFFFFF)
+            upColor:         isLight ? "#FFFFFF" : "#1E90FF",
+            downColor:       isLight ? "#000000" : "#FFFFFF",
+            borderUpColor:   isLight ? "#000000" : "#1E90FF",
+            borderDownColor: isLight ? "#000000" : "#FFFFFF",
+            wickUpColor:     isLight ? "#000000" : "#1E90FF",
+            wickDownColor:   isLight ? "#000000" : "#FFFFFF",
+            lastValueVisible: false,
+            priceLineVisible: false,
             priceFormat: { type: "price", precision: digits, minMove: minMove },
             autoscaleInfoProvider: autoScaleProvider
           });
           series.setData(bars);
+
+          // Đường giá hiện tại nét chấm chấm + Hộp giá trục phải cố định độ tương phản cao (không bao giờ tàng hình khi nến trắng)
+          const lastBarClose = bars.length ? Number(bars[bars.length - 1].close) : 0;
+          if (lastBarClose > 0) {
+            const curPriceColor = isLight ? "#0F172A" : "#1E90FF";
+            series.createPriceLine({
+              price: lastBarClose,
+              color: curPriceColor,
+              lineWidth: 1,
+              lineStyle: dottedStyle,
+              lineVisible: true,
+              axisLabelVisible: true,
+              axisLabelColor: curPriceColor,
+              axisLabelTextColor: "#FFFFFF",
+              title: ""
+            });
+          }
         }
 
         const isBuy = String(order.type || "BUY").toUpperCase().includes("BUY");
