@@ -6871,61 +6871,33 @@
 
         posGroups.forEach((g, idx) => {
           const slice = (g.net / sumPos) * Math.PI * 2;
-          const isAct = (state.selectedDonutIdx === idx || state.hoverDonutIdx === idx);
-          const rad = isAct ? (r + 5) : r;
-          const sliceColor = g.isOther ? "#64748B" : palette[idx % palette.length];
           c.beginPath();
           c.moveTo(cx, cy);
-          c.arc(cx, cy, rad, startAngle, startAngle + slice);
+          c.arc(cx, cy, r, startAngle, startAngle + slice);
           c.closePath();
-          c.fillStyle = sliceColor;
-          c.globalAlpha = (state.selectedDonutIdx >= 0 && !isAct) ? 0.45 : 1.0;
+          c.fillStyle = g.isOther ? "#64748B" : palette[idx % palette.length];
           c.fill();
-          if (isAct) {
-            c.strokeStyle = isLight ? "#0F172A" : "#FFFFFF";
-            c.lineWidth = 1.5;
-            c.stroke();
-          }
-          c.globalAlpha = 1.0;
-          state.donutSlices.push({
-            cx, cy, r, startAngle, endAngle: startAngle + slice,
-            symbol: g.symbol, net: g.net, pct: (g.net / sumPos) * 100,
-            color: sliceColor
-          });
           startAngle += slice;
         });
 
+        // Inner hole
         c.beginPath();
-        c.arc(cx, cy, r * 0.60, 0, Math.PI * 2);
-        c.fillStyle = holeBg;
+        c.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+        c.fillStyle = "#0E1522";
         c.fill();
 
-        const focusIdx = state.hoverDonutIdx >= 0 ? state.hoverDonutIdx : state.selectedDonutIdx;
+        // Center text
         c.textAlign = "center";
         c.textBaseline = "middle";
-        if (focusIdx >= 0 && state.donutSlices[focusIdx]) {
-          const sl = state.donutSlices[focusIdx];
-          c.fillStyle = sl.color;
-          c.font = "700 11.5px ui-monospace, Consolas, monospace";
-          c.fillText("+$" + sl.net.toFixed(0), cx, cy - 5);
-          c.fillStyle = isLight ? "#475569" : "#94A3B8";
-          c.font = "700 9.5px ui-monospace, Consolas, monospace";
-          c.fillText(sl.symbol + " " + sl.pct.toFixed(1) + "%", cx, cy + 9);
-          el4.donutHoverTip.textContent = sl.symbol + ": +$" + sl.net.toFixed(2) + " (" + sl.pct.toFixed(1) + "%)";
-          el4.donutHoverTip.style.color = sl.color;
-          el4.donutHoverTip.style.borderColor = sl.color;
-          el4.donutHoverTip.classList.remove("hidden");
-        } else {
-          c.fillStyle = totalNet >= 0 ? (isLight ? "#15803D" : "#00E676") : "#FF5252";
-          c.font = "700 12px ui-monospace, Consolas, monospace";
-          c.fillText((totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(0), cx, cy - 5);
-          c.fillStyle = "#94A3B8";
-          c.font = "600 9.5px sans-serif";
-          c.fillText("NET P&L", cx, cy + 9);
-          el4.donutHoverTip.classList.add("hidden");
-        }
+        c.fillStyle = totalNet >= 0 ? "#00E676" : "#FF5252";
+        c.font = "700 12px ui-monospace, Consolas, monospace";
+        c.fillText((totalNet >= 0 ? "+$" : "-$") + Math.abs(totalNet).toFixed(0), cx, cy - 5);
+        c.fillStyle = "#94A3B8";
+        c.font = "600 9.5px sans-serif";
+        c.fillText("NET P&L", cx, cy + 9);
 
-        const legX = cx + r + 18;
+        // Legend on right
+        const legX = cx + r + 16;
         const maxLeg = Math.min(6, posGroups.length);
         const lineH = Math.min(20, (h - 10) / Math.max(1, maxLeg));
         const startY = (h - lineH * maxLeg) / 2 + lineH / 2;
@@ -6936,10 +6908,9 @@
           const g = posGroups[i];
           const pct = (g.net / sumPos) * 100;
           const y = startY + i * lineH;
-          const itemColor = g.isOther ? "#64748B" : palette[i % palette.length];
-          c.fillStyle = itemColor;
+          c.fillStyle = g.isOther ? "#64748B" : palette[i % palette.length];
           c.fillRect(legX, y - 4, 8, 8);
-          c.fillStyle = (focusIdx === i) ? itemColor : legTxt;
+          c.fillStyle = "#E2E8F0";
           c.fillText(g.symbol.slice(0, 7) + " " + pct.toFixed(1) + "%", legX + 13, y);
         }
       }
