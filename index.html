@@ -8639,32 +8639,7 @@
         el.inpAlertPrice.focus();
       });
 
-      // Chặn sự kiện click của btnAddAlert bằng capture phase khi đang ở chế độ Edit
-      el.btnAddAlert.addEventListener("click", (e) => {
-        if (!state.editingPriceAlertId) return;
-        e.stopImmediatePropagation();
-        const symbol = (el.inpAlertSymbol.value || "").trim().toUpperCase();
-        const price = Number(el.inpAlertPrice.value);
-        const maxTriggers = Math.max(1, Math.min(99, parseInt(el.inpAlertMaxCount.value, 10) || 5));
-        if (!symbol || !isFinite(price) || price <= 0) {
-          showAlertToast("⚠ Thiếu thông tin", "Vui lòng nhập Mã tài sản và Mức giá mục tiêu hợp lệ.", "");
-          return;
-        }
-        const item = state.alerts.find((a) => a.id === state.editingPriceAlertId);
-        if (item) {
-          item.symbol = symbol;
-          item.cond = el.selAlertCond.value === "lte" ? "lte" : "gte";
-          item.price = price;
-          item.sound = el.selAlertSound.value;
-          item.maxTriggers = maxTriggers;
-          item.note = (el.inpAlertNote.value || "").trim();
-          if (item.triggerCount < maxTriggers) item.active = true;
-          saveAlerts();
-          renderAlertList();
-          showAlertToast("✓ Đã cập nhật", "Đã lưu thay đổi cảnh báo giá " + symbol + ".", "");
-        }
-        cancelEditPriceAlert();
-      }, true);
+      // (V17.6: Đã chuyển toàn bộ xử lý Lưu/Thêm đa file sang khối V17.5)
 
       // Click nút ✎ trên danh sách Lịch nhắc Thời gian
       el2.timeAlertList.addEventListener("click", (e) => {
@@ -8698,45 +8673,7 @@
         if (state.editingTimeAlertId) state.editingTimeClearOldFile = true;
       });
 
-      // Chặn sự kiện click của btnAddTimeAlert bằng capture phase khi đang ở chế độ Edit
-      el2.btnAddTimeAlert.addEventListener("click", async (e) => {
-        if (!state.editingTimeAlertId) return;
-        e.stopImmediatePropagation();
-        const targetTime = (el2.inpTimeTarget.value || "").trim();
-        if (!targetTime) {
-          showAlertToast("⚠ Thiếu thời gian", "Vui lòng chọn Ngày và Giờ hẹn.", "");
-          return;
-        }
-        const item = state.timeAlerts.find((a) => a.id === state.editingTimeAlertId);
-        if (item) {
-          item.title = (el2.inpTimeTitle.value || "").trim();
-          item.targetTime = targetTime;
-          item.sound = el2.selTimeSound.value;
-          item.intervalMin = Math.max(1, parseInt(el2.selTimeInterval.value, 10) || 1);
-          item.maxTriggers = Math.max(1, Math.min(99, parseInt(el2.inpTimeMaxCount.value, 10) || 5));
-          item.note = (el2.inpTimeNote.value || "").trim();
-          if (item.triggerCount < item.maxTriggers) item.active = true;
-
-          // Xử lý file đính kèm mới hoặc xóa file cũ
-          if (state.pendingTimeFile) {
-            const fid = item.fileId || ("tfile_" + item.id);
-            item.fileId = fid;
-            item.fileName = state.pendingTimeFile.name;
-            item.fileType = state.pendingTimeFile.type;
-            await TaninImgDB.putFile(fid, state.pendingTimeFile);
-          } else if (state.editingTimeClearOldFile && item.fileId) {
-            await TaninImgDB.del(item.fileId);
-            delete item.fileId;
-            delete item.fileName;
-            delete item.fileType;
-          }
-
-          saveTimeAlerts(true);
-          renderTimeAlertList();
-          showAlertToast("✓ Đã cập nhật", "Đã lưu thay đổi lịch nhắc & tệp đính kèm!", "");
-        }
-        cancelEditTimeAlert();
-      }, true);
+      // (V17.6: Đã chuyển toàn bộ xử lý Lưu/Thêm đa file sang khối V17.5)
 
       // =========================================================================
       // ===== NÂNG CẤP V8.1: GIỮ MÀU DÒNG ĐƯỢC CHỌN TRONG BẢNG LỆNH (3 TAB)  ====
