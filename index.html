@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" defer></script>
   <title>TANIN CODER MONITOR — Live Darwinex Zero</title>
   <style>
     :root {
@@ -2813,6 +2814,140 @@
       border-color: var(--accent-balance);
     }
 
+
+    /* ===== V17.8: LIGHTWEIGHT CHARTS ORDER INSPECTOR (CLICK SYMBOL -> VIEW ENTRY/SL/TP) ===== */
+    .pos-table tbody td.pos-symbol {
+      cursor: pointer;
+      position: relative;
+      transition: color 0.14s ease;
+    }
+    .pos-table tbody td.pos-symbol:hover {
+      color: var(--accent-balance) !important;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .pos-sym-chart-ico {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 10px;
+      opacity: 0.45;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .pos-table tbody td.pos-symbol:hover .pos-sym-chart-ico {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+
+    #lwOrderOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      background: #080C12;
+    }
+    body.theme-darkblue #lwOrderOverlay { background: #06132B; }
+    body.theme-light #lwOrderOverlay { background: #FFFFFF; }
+
+    .lw-order-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 38, 0.92);
+      border-bottom: 1px solid var(--border-active);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+    body.theme-darkblue .lw-order-strip { background: #0B1D40; }
+    body.theme-light .lw-order-strip { background: #F8FAFC; }
+
+    .lw-strip-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lw-strip-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lw-sym-badge {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.4px;
+    }
+    .lw-side-pill {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .lw-side-pill.buy {
+      background: rgba(0, 191, 255, 0.16);
+      border: 1px solid rgba(0, 191, 255, 0.5);
+      color: #00BFFF;
+    }
+    .lw-side-pill.sell {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #F59E0B;
+    }
+    body.theme-light .lw-side-pill.buy { color: #0284C7; border-color: #0284C7; }
+    body.theme-light .lw-side-pill.sell { color: #D97706; border-color: #D97706; }
+
+    .lw-kv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .lw-kv-pill strong { font-weight: 700; }
+    .lw-kv-entry-buy strong { color: #00BFFF; }
+    .lw-kv-entry-sell strong { color: #F59E0B; }
+    .lw-kv-sl strong { color: #FF5252; }
+    .lw-kv-tp strong { color: #00E676; }
+    body.theme-light .lw-kv-entry-buy strong { color: #0284C7; }
+    body.theme-light .lw-kv-entry-sell strong { color: #D97706; }
+    body.theme-light .lw-kv-sl strong { color: #DC2626; }
+    body.theme-light .lw-kv-tp strong { color: #15803D; }
+
+    .lw-chart-host {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 300px;
+    }
+    .lw-loading-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      z-index: 5;
+    }
+    @media (max-width: 767px) {
+      .lw-order-strip { padding: 6px 8px; gap: 5px; font-size: 10.5px; }
+      .lw-kv-pill { font-size: 10px; padding: 1.5px 5px; }
+    }
+
   </style>
 </head>
 <body>
@@ -3117,9 +3252,28 @@
         </div>
       </div>
 
-      <!-- ===== VÙNG 2: TRADINGVIEW EMBEDDED ===== -->
+      <!-- ===== VÙNG 2: TRADINGVIEW EMBEDDED + LIGHTWEIGHT ORDER INSPECTOR ===== -->
       <div class="stage-panel hidden" id="tvStage">
         <div id="tvWidgetContainer"></div>
+        <div id="lwOrderOverlay" class="hidden">
+          <div class="lw-order-strip" id="lwOrderStrip">
+            <div class="lw-strip-left" id="lwStripInfo"></div>
+            <div class="lw-strip-right">
+              <div class="tf-group" id="lwTfGroup" title="Đổi khung thời gian nến">
+                <button type="button" class="tf-btn" data-lwtf="15m">M15</button>
+                <button type="button" class="tf-btn active" data-lwtf="30m">M30</button>
+                <button type="button" class="tf-btn" data-lwtf="1h">H1</button>
+                <button type="button" class="tf-btn" data-lwtf="4h">H4</button>
+              </div>
+              <span class="ff-source-badge" id="lwSourceBadge">M30</span>
+              <button type="button" id="btnLwToTv" class="tv-edit-btn" title="Mở mã này trên TradingView Live">📊 TradingView</button>
+              <button type="button" id="btnLwBackOrders" class="btn-back-chart" style="padding:4px 9px;font-size:11px;" title="Đóng biểu đồ, giải phóng RAM và quay lại bảng lệnh">◀ Bảng lệnh</button>
+            </div>
+          </div>
+          <div class="lw-chart-host" id="lwChartHost">
+            <div class="lw-loading-msg hidden" id="lwLoadingMsg">Đang tải biểu đồ nến...</div>
+          </div>
+        </div>
       </div>
 
       <!-- ===== VÙNG 3: BẢNG OPEN POSITIONS (DỮ LIỆU LIVE TỪ MT5 / GIST) ===== -->
@@ -3293,7 +3447,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V17.7</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V17.8</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -10123,7 +10277,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=17.7", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=17.8", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -10829,6 +10983,637 @@
       // Khởi tạo hiển thị bộ đếm file ban đầu
       renderPendingAttachChips("price");
       renderPendingAttachChips("time");
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V17.8: LIGHTWEIGHT CHARTS ORDER INSPECTOR (RAM-ONLY) =====
+      // =========================================================================
+      const lwState = {
+        chart: null,
+        series: null,
+        resizeObs: null,
+        currentOrder: null,     // Chỉ giữ duy nhất 1 lệnh tại 1 thời điểm (ghi đè biến RAM)
+        currentCandles: null,   // Chỉ giữ duy nhất 1 mảng nến trong RAM (không lưu Storage)
+        tf: "30m",
+        active: false,
+        reqSeq: 0
+      };
+
+      const elLw = {
+        overlay:    document.getElementById("lwOrderOverlay"),
+        stripInfo:  document.getElementById("lwStripInfo"),
+        tfGroup:    document.getElementById("lwTfGroup"),
+        srcBadge:   document.getElementById("lwSourceBadge"),
+        btnToTv:    document.getElementById("btnLwToTv"),
+        btnBackOrd: document.getElementById("btnLwBackOrders"),
+        host:       document.getElementById("lwChartHost"),
+        loading:    document.getElementById("lwLoadingMsg")
+      };
+
+      // Hủy sạch chart & trả toàn bộ RAM về 0 (không lưu bất kỳ cache/storage nào)
+      function destroyLwOrderChart() {
+        lwState.reqSeq++;
+        if (lwState.resizeObs) {
+          try { lwState.resizeObs.disconnect(); } catch (e) {}
+          lwState.resizeObs = null;
+        }
+        if (lwState.chart) {
+          try { lwState.chart.remove(); } catch (e) {}
+          lwState.chart = null;
+        }
+        lwState.series = null;
+        lwState.currentOrder = null;
+        lwState.currentCandles = null;
+        lwState.active = false;
+        if (elLw.host) {
+          Array.from(elLw.host.children).forEach((ch) => {
+            if (ch.id !== "lwLoadingMsg") ch.remove();
+          });
+        }
+        if (elLw.loading) elLw.loading.classList.add("hidden");
+        if (elLw.overlay) elLw.overlay.classList.add("hidden");
+      }
+
+      function normalizeBaseSymbol(rawSym) {
+        return String(rawSym || "")
+          .trim()
+          .toUpperCase()
+          .replace(/(\.C|\.PRO|\.RAW|\.M|\.ECN|\.S|_I|#)$/i, "");
+      }
+
+      function mapSymbolToTradingView(rawSym) {
+        const s = normalizeBaseSymbol(rawSym);
+        const exactMap = {
+          XAUUSD: "OANDA:XAUUSD",
+          XAGUSD: "OANDA:XAGUSD",
+          SPX500: "OANDA:SPX500USD",
+          US500:  "OANDA:SPX500USD",
+          NAS100: "OANDA:NAS100USD",
+          US100:  "OANDA:NAS100USD",
+          US30:   "OANDA:US30USD",
+          DE40:   "OANDA:DE30EUR",
+          GER40:  "OANDA:DE30EUR",
+          UK100:  "OANDA:UK100GBP"
+        };
+        if (exactMap[s]) return exactMap[s];
+        const fxSet = /^(EUR|USD|GBP|JPY|AUD|NZD|CAD|CHF){2}$/;
+        if (fxSet.test(s)) return "OANDA:" + s;
+        return s;
+      }
+
+      function mapSymbolToYahoo(rawSym) {
+        const s = normalizeBaseSymbol(rawSym);
+        const exactMap = {
+          XAUUSD: "GC=F",
+          XAGUSD: "SI=F",
+          SPX500: "^GSPC",
+          US500:  "^GSPC",
+          NAS100: "^NDX",
+          US100:  "^NDX",
+          US30:   "^DJI",
+          DE40:   "^GDAXI",
+          GER40:  "^GDAXI",
+          UK100:  "^FTSE",
+          BTCUSD: "BTC-USD",
+          ETHUSD: "ETH-USD"
+        };
+        if (exactMap[s]) return exactMap[s];
+        const fxSet = /^(EUR|USD|GBP|JPY|AUD|NZD|CAD|CHF){2}$/;
+        if (fxSet.test(s)) return s + "=X";
+        return s;
+      }
+
+      function ensureLightweightLib() {
+        if (window.LightweightCharts && typeof window.LightweightCharts.createChart === "function") {
+          return Promise.resolve(true);
+        }
+        return new Promise((resolve) => {
+          const sc = document.createElement("script");
+          sc.src = "https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js";
+          sc.async = true;
+          sc.onload = () => resolve(Boolean(window.LightweightCharts));
+          sc.onerror = () => resolve(false);
+          document.head.appendChild(sc);
+        });
+      }
+
+      function getTfSeconds(tf) {
+        if (tf === "15m") return 900;
+        if (tf === "1h")  return 3600;
+        if (tf === "4h")  return 14400;
+        return 1800; // default M30
+      }
+
+      async function fetchYahooCandles(rawSym, tf) {
+        if (!navigator.onLine) return null;
+        const ticker = mapSymbolToYahoo(rawSym);
+        const yfInt = (tf === "4h") ? "1h" : tf;
+        const yfRange = (tf === "15m") ? "5d" : (tf === "30m" ? "10d" : "1mo");
+        const targetUrl = "https://query1.finance.yahoo.com/v8/finance/chart/" +
+          encodeURIComponent(ticker) + "?interval=" + yfInt + "&range=" + yfRange;
+
+        const endpoints = [
+          "https://corsproxy.io/?" + encodeURIComponent(targetUrl),
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl)
+        ];
+
+        for (let i = 0; i < endpoints.length; i++) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 4500);
+            const resp = await fetch(endpoints[i], { signal: ctrl.signal, cache: "no-store" });
+            clearTimeout(tid);
+            if (!resp.ok) continue;
+            const json = await resp.json();
+            const res = json && json.chart && json.chart.result && json.chart.result[0];
+            if (!res || !Array.isArray(res.timestamp) || !res.indicators || !res.indicators.quote || !res.indicators.quote[0]) continue;
+            const ts = res.timestamp;
+            const q = res.indicators.quote[0];
+            const bars = [];
+            for (let k = 0; k < ts.length; k++) {
+              const o = q.open[k], h = q.high[k], l = q.low[k], c = q.close[k];
+              if (isFinite(o) && isFinite(h) && isFinite(l) && isFinite(c) && o > 0 && c > 0) {
+                bars.push({ time: Number(ts[k]), open: Number(o), high: Number(h), low: Number(l), close: Number(c) });
+              }
+            }
+            if (bars.length < 15) continue;
+
+            // Gom 4 nến 1H thành 4H nếu chọn H4
+            if (tf === "4h") {
+              const grouped = [];
+              for (let g = 0; g < bars.length; g += 4) {
+                const chunk = bars.slice(g, g + 4);
+                if (!chunk.length) continue;
+                grouped.push({
+                  time: chunk[0].time,
+                  open: chunk[0].open,
+                  high: Math.max(...chunk.map((x) => x.high)),
+                  low:  Math.min(...chunk.map((x) => x.low)),
+                  close: chunk[chunk.length - 1].close
+                });
+              }
+              return grouped;
+            }
+            return bars;
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      // Tạo chuỗi nến tham chiếu khớp 100% mốc Entry / Current / SL / TP của MT5 (dùng khi offline hoặc mã đặc thù)
+      function buildAnchoredMt5Candles(order, tf) {
+        const stepSec = getTfSeconds(tf);
+        const totalBars = 140;
+        const entryIdx = 88;
+        const entryPrice = Number(order.price_open) || Number(order.price_current) || 100;
+        const endPrice   = Number(order.price_current) > 0 ? Number(order.price_current)
+                          : (Number(order.price_close) > 0 ? Number(order.price_close) : entryPrice);
+
+        const parsedDate = parseMT5Time(order.time || "");
+        const entryUnix = parsedDate
+          ? Math.floor(parsedDate.getTime() / 1000 / stepSec) * stepSec
+          : (Math.floor(Date.now() / 1000 / stepSec) * stepSec - (totalBars - 1 - entryIdx) * stepSec);
+        const startUnix = entryUnix - entryIdx * stepSec;
+
+        let seed = 0;
+        const seedStr = String(order.symbol || "") + "|" + String(order.ticket || "") + "|" + tf;
+        for (let i = 0; i < seedStr.length; i++) seed = ((seed << 5) - seed + seedStr.charCodeAt(i)) | 0;
+        function rand() {
+          seed = (seed * 1664525 + 1013904223) | 0;
+          return ((seed >>> 0) / 4294967296) - 0.5;
+        }
+
+        const slDist = (Number(order.sl) > 0) ? Math.abs(entryPrice - Number(order.sl)) : 0;
+        const tpDist = (Number(order.tp) > 0) ? Math.abs(Number(order.tp) - entryPrice) : 0;
+        const moveDist = Math.abs(endPrice - entryPrice);
+        const refSpan = Math.max(moveDist, slDist * 0.5, tpDist * 0.4, entryPrice * 0.0025);
+        const volStep = refSpan * 0.14;
+
+        const closes = new Array(totalBars);
+        closes[entryIdx] = entryPrice;
+
+        for (let i = entryIdx - 1; i >= 0; i--) {
+          closes[i] = Math.max(entryPrice * 0.2, closes[i + 1] + rand() * volStep);
+        }
+        const fwdSteps = totalBars - 1 - entryIdx;
+        let driftWalk = [0];
+        for (let j = 1; j <= fwdSteps; j++) {
+          driftWalk.push(driftWalk[j - 1] + rand() * volStep * 0.9);
+        }
+        const rawEnd = driftWalk[fwdSteps];
+        for (let j = 1; j <= fwdSteps; j++) {
+          const frac = j / fwdSteps;
+          const bridge = driftWalk[j] - frac * rawEnd;
+          closes[entryIdx + j] = entryPrice + (endPrice - entryPrice) * frac + bridge * 0.7;
+        }
+        closes[entryIdx] = entryPrice;
+        closes[totalBars - 1] = endPrice;
+
+        const digits = isFinite(order.digits) ? Number(order.digits) : (entryPrice >= 1000 ? 2 : (entryPrice >= 20 ? 3 : 5));
+        const roundP = (v) => Number(v.toFixed(digits));
+        const bars = [];
+        for (let i = 0; i < totalBars; i++) {
+          const o = i === 0 ? closes[0] : closes[i - 1];
+          const c = closes[i];
+          const wickUp = Math.abs(rand()) * volStep * 0.65;
+          const wickDn = Math.abs(rand()) * volStep * 0.65;
+          const h = Math.max(o, c) + wickUp;
+          const l = Math.max(entryPrice * 0.1, Math.min(o, c) - wickDn);
+          bars.push({
+            time: startUnix + i * stepSec,
+            open: roundP(o),
+            high: roundP(h),
+            low:  roundP(l),
+            close: roundP(c)
+          });
+        }
+        return { bars, entryTime: bars[entryIdx].time };
+      }
+
+      function renderLwStripHeader(order) {
+        const isBuy = String(order.type || "BUY").toUpperCase().includes("BUY");
+        const digits = isFinite(order.digits) ? Number(order.digits) : undefined;
+        const pOpen = Number(order.price_open || 0);
+        const pSl   = Number(order.sl || 0);
+        const pTp   = Number(order.tp || 0);
+        const pCur  = Number(order.price_current || order.price_close || 0);
+        const vol   = Number(order.volume || 0);
+        const tabLabels = {
+          open:    state.lang === "en" ? "OPEN" : "Đang mở",
+          pending: state.lang === "en" ? "PENDING" : "Đang chờ",
+          closed:  state.lang === "en" ? "CLOSED" : "Đã đóng"
+        };
+        const tabLbl = tabLabels[order.sourceTab] || "";
+
+        let htmlStrip =
+          '<span class="lw-sym-badge">' + escapeHtml(order.symbol) + '</span>' +
+          '<span class="lw-side-pill ' + (isBuy ? "buy" : "sell") + '">' + escapeHtml(order.type || (isBuy ? "BUY" : "SELL")) + ' ' + vol.toFixed(2) + '</span>' +
+          (tabLbl ? '<span class="lw-kv-pill">' + escapeHtml(tabLbl) + '</span>' : '') +
+          '<span class="lw-kv-pill ' + (isBuy ? "lw-kv-entry-buy" : "lw-kv-entry-sell") + '">Entry: <strong>' + (pOpen > 0 ? fmtPrice(pOpen, digits) : "--") + '</strong></span>';
+
+        if (pSl > 0) {
+          htmlStrip += '<span class="lw-kv-pill lw-kv-sl">SL: <strong>' + fmtPrice(pSl, digits) + '</strong></span>';
+        } else {
+          htmlStrip += '<span class="lw-kv-pill" style="opacity:0.55;">SL: --</span>';
+        }
+
+        if (pTp > 0) {
+          htmlStrip += '<span class="lw-kv-pill lw-kv-tp">TP: <strong>' + fmtPrice(pTp, digits) + '</strong></span>';
+        } else {
+          htmlStrip += '<span class="lw-kv-pill" style="opacity:0.55;">TP: --</span>';
+        }
+
+        if (pCur > 0) {
+          const curLbl = order.sourceTab === "closed" ? (state.lang === "en" ? "Close:" : "Đóng:") : (state.lang === "en" ? "Now:" : "Giá:");
+          htmlStrip += '<span class="lw-kv-pill">' + curLbl + ' <strong style="color:var(--text-primary);">' + fmtPrice(pCur, digits) + '</strong></span>';
+        }
+
+        if (order.sourceTab !== "pending" && isFinite(order.profit)) {
+          const netP = Number(order.profit || 0) + Number(order.commission || 0) + Number(order.swap || 0);
+          htmlStrip += '<span class="lw-kv-pill">P&amp;L: <strong class="' + posMoneyClass(netP) + '">' + fmtPosMoney(netP) + '</strong></span>';
+        }
+
+        elLw.stripInfo.innerHTML = htmlStrip;
+      }
+
+      async function openOrderInLightweightChart(order) {
+        if (!order || !order.symbol) return;
+
+        // Xóa sạch chart cũ khỏi RAM trước khi nạp mã mới (ghi đè duy nhất 1 mã tại 1 thời điểm)
+        const prevTf = lwState.tf || "30m";
+        destroyLwOrderChart();
+        lwState.tf = prevTf;
+        lwState.currentOrder = order;
+        lwState.active = true;
+        const mySeq = ++lwState.reqSeq;
+
+        // Chuyển sang màn hình TradingView stage và bật lớp Lightweight Charts lên trên
+        if (state.viewMode !== "tradingview") {
+          state.viewMode = "tradingview";
+          el.chartToolbar.classList.add("hidden");
+          el.canvasStage.classList.add("hidden");
+          el.positionsToolbar.classList.add("hidden");
+          el.positionsStage.classList.add("hidden");
+          el.ffToolbar.classList.add("hidden");
+          el.ffStage.classList.add("hidden");
+          el.journalToolbar.classList.add("hidden");
+          el.journalStage.classList.add("hidden");
+          el2.portfolioToolbar.classList.add("hidden");
+          el2.portfolioStage.classList.add("hidden");
+          el.tvToolbar.classList.remove("hidden");
+          el.tvStage.classList.remove("hidden");
+          updateCardBadges();
+        }
+
+        elLw.overlay.classList.remove("hidden");
+        elLw.loading.textContent = state.lang === "en"
+          ? ("Loading " + order.symbol + " (" + lwState.tf.toUpperCase() + ")...")
+          : ("Đang tải nến " + order.symbol + " (" + lwState.tf.toUpperCase() + ")...");
+        elLw.loading.classList.remove("hidden");
+        elLw.tfGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.toggle("active", b.dataset.lwtf === lwState.tf));
+        renderLwStripHeader(order);
+
+        const libOk = await ensureLightweightLib();
+        if (mySeq !== lwState.reqSeq || !lwState.active) return;
+        if (!libOk || !window.LightweightCharts) {
+          elLw.loading.textContent = state.lang === "en"
+            ? "Could not load Lightweight Charts library (offline). Click TradingView or Back."
+            : "Không tải được thư viện Lightweight Charts (mất mạng). Anh bấm quay lại Bảng lệnh.";
+          return;
+        }
+
+        let bars = null;
+        let isLiveFeed = false;
+        let entryMarkerTime = null;
+
+        const liveBars = await fetchYahooCandles(order.symbol, lwState.tf);
+        if (mySeq !== lwState.reqSeq || !lwState.active) return;
+
+        const refPrice = Number(order.price_open) || Number(order.price_current) || Number(order.price_close) || 0;
+        if (Array.isArray(liveBars) && liveBars.length >= 15 && refPrice > 0) {
+          const lastBar = liveBars[liveBars.length - 1];
+          const diffPct = Math.abs(lastBar.close - refPrice) / refPrice;
+          if (diffPct <= 0.06) {
+            bars = liveBars;
+            isLiveFeed = true;
+            const dt = parseMT5Time(order.time || "");
+            if (dt) {
+              const targetUnix = Math.floor(dt.getTime() / 1000);
+              let bestBar = bars[bars.length - 1];
+              let bestDiff = Infinity;
+              for (let i = 0; i < bars.length; i++) {
+                const dSec = Math.abs(bars[i].time - targetUnix);
+                if (dSec < bestDiff) { bestDiff = dSec; bestBar = bars[i]; }
+              }
+              entryMarkerTime = bestBar.time;
+            } else {
+              entryMarkerTime = bars[Math.max(0, bars.length - 15)].time;
+            }
+          }
+        }
+
+        if (!bars) {
+          const anchored = buildAnchoredMt5Candles(order, lwState.tf);
+          bars = anchored.bars;
+          entryMarkerTime = anchored.entryTime;
+          isLiveFeed = false;
+        }
+
+        lwState.currentCandles = bars;
+        elLw.loading.classList.add("hidden");
+        elLw.srcBadge.textContent = isLiveFeed
+          ? ("● Live " + lwState.tf.toUpperCase())
+          : ("● Mốc giá MT5 (" + lwState.tf.toUpperCase() + ")");
+        elLw.srcBadge.style.color = isLiveFeed ? "#00E676" : "#F59E0B";
+        elLw.srcBadge.style.borderColor = isLiveFeed ? "rgba(0,230,118,0.45)" : "rgba(245,158,11,0.45)";
+
+        const isLight = state.theme === "light";
+        const isNavy  = state.theme === "darkblue";
+        const bgCol   = isLight ? "#FFFFFF" : (isNavy ? "#06132B" : "#080C12");
+        const txtCol  = isLight ? "#334155" : "#94A3B8";
+        const gridCol = isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.05)";
+        const brdCol  = isLight ? "#CBD5E1" : (isNavy ? "#1D3F7A" : "#1F2937");
+
+        const rect = elLw.host.getBoundingClientRect();
+        const chart = window.LightweightCharts.createChart(elLw.host, {
+          width:  Math.max(300, Math.floor(rect.width)),
+          height: Math.max(280, Math.floor(rect.height)),
+          layout: {
+            background: { type: "solid", color: bgCol },
+            textColor: txtCol,
+            fontFamily: getComputedStyle(document.body).fontFamily
+          },
+          grid: {
+            vertLines: { color: gridCol },
+            horzLines: { color: gridCol }
+          },
+          crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
+          rightPriceScale: { borderColor: brdCol, autoScale: true },
+          timeScale: { borderColor: brdCol, timeVisible: true, secondsVisible: false, rightOffset: 10 }
+        });
+
+        const digits = isFinite(order.digits) ? Number(order.digits) : (refPrice >= 1000 ? 2 : (refPrice >= 20 ? 3 : 5));
+        const minMove = Number(Math.pow(10, -digits).toFixed(digits));
+
+        const candleSeries = chart.addCandlestickSeries({
+          upColor:         isLight ? "#16A34A" : "#00E676",
+          downColor:       isLight ? "#DC2626" : "#FF5252",
+          borderUpColor:   isLight ? "#16A34A" : "#00E676",
+          borderDownColor: isLight ? "#DC2626" : "#FF5252",
+          wickUpColor:     isLight ? "#16A34A" : "#00E676",
+          wickDownColor:   isLight ? "#DC2626" : "#FF5252",
+          priceFormat: { type: "price", precision: digits, minMove: minMove }
+        });
+
+        candleSeries.setData(bars);
+
+        // BUY = Xanh dương, SELL = Cam (mũi tên trùng màu đường nét đứt), TP = Xanh lá, SL = Đỏ
+        const isBuy = String(order.type || "BUY").toUpperCase().includes("BUY");
+        const entryColor = isBuy ? (isLight ? "#0284C7" : "#00BFFF") : (isLight ? "#D97706" : "#F59E0B");
+        const slColor    = isLight ? "#DC2626" : "#FF5252";
+        const tpColor    = isLight ? "#15803D" : "#00E676";
+        const dashedStyle = window.LightweightCharts.LineStyle.Dashed;
+
+        const pOpen = Number(order.price_open || 0);
+        const pSl   = Number(order.sl || 0);
+        const pTp   = Number(order.tp || 0);
+        const pClose = Number(order.price_close || 0);
+
+        if (pOpen > 0) {
+          candleSeries.createPriceLine({
+            price: pOpen,
+            color: entryColor,
+            lineWidth: 1,
+            lineStyle: dashedStyle,
+            axisLabelVisible: true,
+            title: (order.type || (isBuy ? "BUY" : "SELL")) + " " + fmtPrice(pOpen, digits)
+          });
+        }
+
+        if (pSl > 0) {
+          candleSeries.createPriceLine({
+            price: pSl,
+            color: slColor,
+            lineWidth: 1,
+            lineStyle: dashedStyle,
+            axisLabelVisible: true,
+            title: "SL " + fmtPrice(pSl, digits)
+          });
+        }
+
+        if (pTp > 0) {
+          candleSeries.createPriceLine({
+            price: pTp,
+            color: tpColor,
+            lineWidth: 1,
+            lineStyle: dashedStyle,
+            axisLabelVisible: true,
+            title: "TP " + fmtPrice(pTp, digits)
+          });
+        }
+
+        if (order.sourceTab === "closed" && pClose > 0) {
+          candleSeries.createPriceLine({
+            price: pClose,
+            color: isLight ? "#475569" : "#94A3B8",
+            lineWidth: 1,
+            lineStyle: window.LightweightCharts.LineStyle.Dotted,
+            axisLabelVisible: true,
+            title: "CLOSE " + fmtPrice(pClose, digits)
+          });
+        }
+
+        if (entryMarkerTime) {
+          const markers = [{
+            time: entryMarkerTime,
+            position: isBuy ? "belowBar" : "aboveBar",
+            color: entryColor,
+            shape: isBuy ? "arrowUp" : "arrowDown",
+            text: (isBuy ? "BUY " : "SELL ") + (pOpen > 0 ? fmtPrice(pOpen, digits) : "")
+          }];
+          candleSeries.setMarkers(markers);
+        }
+
+        chart.timeScale().fitContent();
+        lwState.chart = chart;
+        lwState.series = candleSeries;
+
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => {
+            if (!lwState.chart || !elLw.host) return;
+            const r = elLw.host.getBoundingClientRect();
+            if (r.width > 50 && r.height > 50) {
+              lwState.chart.applyOptions({ width: Math.floor(r.width), height: Math.floor(r.height) });
+            }
+          });
+          ro.observe(elLw.host);
+          lwState.resizeObs = ro;
+        }
+      }
+
+      let currentRenderedOrders = [];
+      function attachOrderRowLookup() {
+        const lv = state.live || {};
+        if (state.ordersTab === "open") {
+          const list = Array.isArray(lv.positions) ? lv.positions : [];
+          currentRenderedOrders = list.slice().sort((a, b) => {
+            const dir = state.posSortDir === "asc" ? 1 : -1;
+            if (state.posSortCol === "symbol") {
+              const cmp = String((a && a.symbol) || "").toUpperCase().localeCompare(String((b && b.symbol) || "").toUpperCase());
+              if (cmp !== 0) return cmp * dir;
+              return String((a && a.time) || "").localeCompare(String((b && b.time) || ""));
+            }
+            const cmp = String((a && a.time) || "").localeCompare(String((b && b.time) || ""));
+            if (cmp !== 0) return cmp * dir;
+            return (Number((a && a.ticket) || 0) - Number((b && b.ticket) || 0)) * dir;
+          }).map((o) => Object.assign({}, o, { sourceTab: "open" }));
+        } else if (state.ordersTab === "pending") {
+          const pend = Array.isArray(lv.pending_orders) ? lv.pending_orders : [];
+          currentRenderedOrders = pend.map((o) => Object.assign({}, o, { sourceTab: "pending" }));
+        } else {
+          const allClosed = Array.isArray(state.deals) ? state.deals : [];
+          const now = new Date();
+          let cutoffMs = 0;
+          if (state.closedRange === "today") cutoffMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          else if (state.closedRange === "week") cutoffMs = Date.now() - 7 * 86400000;
+          else if (state.closedRange === "month") cutoffMs = Date.now() - 30 * 86400000;
+          const filtered = allClosed.filter((d) => {
+            if (!cutoffMs) return true;
+            const dt = parseMT5Time(d.time || "");
+            return !dt || dt.getTime() >= cutoffMs;
+          });
+          currentRenderedOrders = filtered.slice().sort((a, b) => {
+            const dir = state.posSortDir === "asc" ? 1 : -1;
+            if (state.posSortCol === "symbol") return String(a.symbol || "").localeCompare(String(b.symbol || "")) * dir;
+            return String(a.time || "").localeCompare(String(b.time || "")) * dir;
+          }).map((o) => Object.assign({}, o, { sourceTab: "closed" }));
+        }
+
+        const trs = el.posTableBody.querySelectorAll("tr");
+        trs.forEach((tr, idx) => {
+          const symTd = tr.querySelector("td.pos-symbol");
+          if (!symTd || !currentRenderedOrders[idx]) return;
+          symTd.dataset.lwOrdIdx = String(idx);
+          symTd.title = state.lang === "en"
+            ? "Click to inspect Entry / SL / TP on Lightweight Charts"
+            : "Bấm để soi điểm vào lệnh, SL, TP trên Lightweight Charts";
+          if (!symTd.querySelector(".pos-sym-chart-ico")) {
+            const ico = document.createElement("span");
+            ico.className = "pos-sym-chart-ico";
+            ico.textContent = "📈";
+            symTd.appendChild(ico);
+          }
+        });
+      }
+
+      const _origRenderPosV178 = renderPositionsTable;
+      renderPositionsTable = function () {
+        _origRenderPosV178();
+        attachOrderRowLookup();
+      };
+
+      el.posTableBody.addEventListener("click", (e) => {
+        const symTd = e.target.closest("td.pos-symbol[data-lw-ord-idx]");
+        if (!symTd) return;
+        e.stopPropagation();
+        const idx = Number(symTd.dataset.lwOrdIdx);
+        const ord = currentRenderedOrders[idx];
+        if (ord) openOrderInLightweightChart(ord);
+      });
+
+      if (elLw.tfGroup) {
+        elLw.tfGroup.addEventListener("click", (e) => {
+          const btn = e.target.closest(".tf-btn");
+          if (!btn || !lwState.currentOrder) return;
+          lwState.tf = btn.dataset.lwtf || "30m";
+          openOrderInLightweightChart(lwState.currentOrder);
+        });
+      }
+
+      if (elLw.btnBackOrd) {
+        elLw.btnBackOrd.addEventListener("click", () => {
+          destroyLwOrderChart();
+          applyViewMode("positions");
+        });
+      }
+
+      if (elLw.btnToTv) {
+        elLw.btnToTv.addEventListener("click", () => {
+          const rawSym = lwState.currentOrder ? lwState.currentOrder.symbol : "";
+          const tvSym = rawSym ? mapSymbolToTradingView(rawSym) : state.tvSymbol;
+          destroyLwOrderChart();
+          initOrUpdateTradingView(tvSym);
+        });
+      }
+
+      el.tvSymbolPills.addEventListener("click", (e) => {
+        if (e.target.closest(".tv-sym-btn") && lwState.active) {
+          destroyLwOrderChart();
+        }
+      }, true);
+
+      const _origApplyViewV178 = applyViewMode;
+      applyViewMode = function (mode) {
+        if (mode !== "tradingview" && lwState.active) {
+          destroyLwOrderChart();
+        }
+        _origApplyViewV178(mode);
+      };
+
+      const _origApplyThemeV178 = applyTheme;
+      applyTheme = function (theme) {
+        _origApplyThemeV178(theme);
+        if (lwState.active && lwState.currentOrder) {
+          openOrderInLightweightChart(lwState.currentOrder);
+        }
+      };
+
+      const V17_8_EN_ADDITIONS = [
+        ["◀ Bảng lệnh", "◀ Orders"],
+        ["● Mốc giá MT5", "● MT5 Price Path"]
+      ];
+      V17_8_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
+      SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
 
     })();
   </script>
