@@ -3259,11 +3259,11 @@
           <div class="lw-order-strip" id="lwOrderStrip">
             <div class="lw-strip-left" id="lwStripInfo"></div>
             <div class="lw-strip-right">
-              <div class="tf-group" id="lwTfGroup" title="Đổi khung thời gian nến">
-                <button type="button" class="tf-btn" data-lwtf="15m">M15</button>
+              <div class="tf-group" id="lwTfGroup" title="Đổi khung thời gian nến thật MT5">
                 <button type="button" class="tf-btn active" data-lwtf="30m">M30</button>
                 <button type="button" class="tf-btn" data-lwtf="1h">H1</button>
                 <button type="button" class="tf-btn" data-lwtf="4h">H4</button>
+                <button type="button" class="tf-btn" data-lwtf="1d">D1</button>
               </div>
               <div class="tf-group" id="lwChartTypeGroup" title="Chuyển nhanh Nến Nhật / Vùng giá Ombre (Area)">
                 <button type="button" class="tf-btn active" data-lwtype="candle">🕯 Nến</button>
@@ -3451,7 +3451,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.0</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.1</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -4316,6 +4316,21 @@
           let liveObj = null;
           if (files["live.json"] && files["live.json"].content) {
             try { liveObj = JSON.parse(files["live.json"].content); } catch (e) {}
+          }
+          if (files["candles.json"]) {
+            let cTxt0 = files["candles.json"].content || "";
+            if (files["candles.json"].truncated && files["candles.json"].raw_url) {
+              try {
+                const rc0 = await fetch(files["candles.json"].raw_url, { cache: "no-store" });
+                if (rc0.ok) cTxt0 = await rc0.text();
+              } catch (e) {}
+            }
+            if (cTxt0) {
+              try {
+                const pk0 = JSON.parse(cTxt0);
+                if (pk0 && pk0.s && typeof pk0.s === "object") state.mt5CandlesPack = pk0;
+              } catch (e) {}
+            }
           }
 
           state.rawCsv = csvContent;
@@ -6761,8 +6776,35 @@
           state.cloudBytes = totalGistBytes;
 
           // Đọc deals.csv nếu MT5 có xuất lịch sử lệnh đã đóng
-          if (files["deals.csv"] && files["deals.csv"].content) {
-            state.deals = parseDealsCsv(files["deals.csv"].content);
+          if (files["deals.csv"]) {
+            let dealsTxt = files["deals.csv"].content || "";
+            if (files["deals.csv"].truncated && files["deals.csv"].raw_url) {
+              try {
+                const rd = await fetch(files["deals.csv"].raw_url, { cache: "no-store" });
+                if (rd.ok) dealsTxt = await rd.text();
+              } catch (e) {}
+            }
+            if (dealsTxt) state.deals = parseDealsCsv(dealsTxt);
+          }
+
+          // V18.1: Đọc candles.json (nến M30 thật từ sàn Darwinex Zero MT5, chỉ giữ trong RAM)
+          if (files["candles.json"]) {
+            let cTxt = files["candles.json"].content || "";
+            if (files["candles.json"].truncated && files["candles.json"].raw_url) {
+              try {
+                const rc = await fetch(files["candles.json"].raw_url, { cache: "no-store" });
+                if (rc.ok) cTxt = await rc.text();
+              } catch (e) {}
+            }
+            if (cTxt) {
+              try {
+                const parsedPack = JSON.parse(cTxt);
+                if (parsedPack && parsedPack.s && typeof parsedPack.s === "object") {
+                  state.mt5CandlesPack = parsedPack;
+                  if (typeof refreshActiveLwChartIfOpen === "function") refreshActiveLwChartIfOpen();
+                }
+              } catch (e) {}
+            }
           }
 
           if (files["tanin_cloud.json"] && files["tanin_cloud.json"].content) {
@@ -6923,7 +6965,8 @@
               swap: Number(c[10] || 0),
               profit: Number(c[11] || 0),
               magic: c[12] ? c[12].trim() : "",
-              comment: c.length >= 14 ? c.slice(13).join(",").trim() : ""
+              comment: c.length >= 15 ? c[13].trim() : (c.length >= 14 ? c.slice(13).join(",").trim() : ""),
+              open_time: c.length >= 15 ? c[14].trim() : ""
             });
           } else if (c.length >= 7) {
             // Legacy 7-col format (v1.02)
@@ -10281,7 +10324,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.0", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.1", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -10990,7 +11033,7 @@
 
 
       // =========================================================================
-      // ===== NÂNG CẤP V18.0: LIGHTWEIGHT CHARTS 10,000 NẾN + OMBRE AREA    =====
+      // ===== NÂNG CẤP V18.1: NẾN THẬT 100% DARWINEX ZERO MT5 + OMBRE AREA  =====
       // =========================================================================
       const lwState = {
         chart: null,
@@ -11000,9 +11043,10 @@
         currentOrder: null,     // Chỉ giữ duy nhất 1 lệnh tại 1 thời điểm (ghi đè biến RAM)
         currentCandles: null,   // Chỉ giữ duy nhất 1 mảng nến trong RAM (không lưu Storage)
         entryMarkerTime: null,
+        closeMarkerTime: null,
         entryIndex: 0,
-        isLiveFeed: false,
-        tf: "30m",
+        dataSource: "sim",      // "mt5_real" | "yahoo_live" | "sim"
+        tf: "30m",              // "30m" | "1h" | "4h" | "1d"
         chartType: "candle",    // "candle" | "area"
         active: false,
         reqSeq: 0
@@ -11020,7 +11064,7 @@
         loading:    document.getElementById("lwLoadingMsg")
       };
 
-      // Hủy sạch chart, ngắt request ngầm & trả toàn bộ RAM về 0 (không lưu ổ cứng)
+      // Hủy sạch chart, ngắt request ngầm & trả toàn bộ RAM hiển thị về 0
       function destroyLwOrderChart() {
         lwState.reqSeq++;
         if (lwState.abortCtrl) {
@@ -11039,8 +11083,9 @@
         lwState.currentOrder = null;
         lwState.currentCandles = null;
         lwState.entryMarkerTime = null;
+        lwState.closeMarkerTime = null;
         lwState.entryIndex = 0;
-        lwState.isLiveFeed = false;
+        lwState.dataSource = "sim";
         lwState.active = false;
         if (elLw.host) {
           Array.from(elLw.host.children).forEach((ch) => {
@@ -11056,6 +11101,15 @@
           .trim()
           .toUpperCase()
           .replace(/(\.C|\.PRO|\.RAW|\.M|\.ECN|\.S|_I|#)$/i, "");
+      }
+
+      // Chuyển chuỗi thời gian MT5 ("YYYY.MM.DD HH:MM:SS") sang Unix seconds chuẩn giờ Server MT5 (không lệch múi giờ GMT+7)
+      function parseMT5ServerUnix(str) {
+        if (!str) return 0;
+        const clean = String(str).trim().replace(/\./g, "-");
+        const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        if (!m) return 0;
+        return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) / 1000);
       }
 
       function mapSymbolToTradingView(rawSym) {
@@ -11115,18 +11169,120 @@
       }
 
       function getTfSeconds(tf) {
-        if (tf === "15m") return 900;
-        if (tf === "1h")  return 3600;
-        if (tf === "4h")  return 14400;
+        if (tf === "1h") return 3600;
+        if (tf === "4h") return 14400;
+        if (tf === "1d") return 86400;
         return 1800; // M30
       }
 
-      // Đua song song 3 cổng dữ liệu với timeout cực ngắn (2.6 giây) — không bao giờ chặn màn hình
+      // Giải nén 100% chính xác từng pip chuỗi nến M30 thật của Darwinex Zero từ candles.json (< 0.5 ms)
+      function decodeRealMt5Candles(rawSym) {
+        const pack = state.mt5CandlesPack;
+        if (!pack || !pack.s || typeof pack.s !== "object") return null;
+
+        const exactKey = String(rawSym || "").trim();
+        const upperKey = exactKey.toUpperCase();
+        const baseKey  = normalizeBaseSymbol(exactKey);
+
+        let entry = pack.s[exactKey] || pack.s[upperKey];
+        if (!entry) {
+          const keys = Object.keys(pack.s);
+          for (let i = 0; i < keys.length; i++) {
+            if (keys[i].toUpperCase() === upperKey || normalizeBaseSymbol(keys[i]) === baseKey) {
+              entry = pack.s[keys[i]];
+              break;
+            }
+          }
+        }
+        if (!entry || typeof entry.b !== "string" || !entry.b.length) return null;
+
+        const digits = isFinite(entry.d) ? Number(entry.d) : 5;
+        const mult   = Math.pow(10, digits);
+        let curTime  = Number(entry.t0) || 0;
+        let prevClose = Number(entry.o0) || 0;
+        if (curTime <= 0) return null;
+
+        const tokens = entry.b.split(";");
+        const bars = [];
+        for (let i = 0; i < tokens.length; i++) {
+          const seg = tokens[i];
+          if (!seg) continue;
+          const parts = seg.split(",");
+          if (parts.length < 5) continue;
+          const dtMin = Number(parts[0]);
+          const dO    = Number(parts[1]);
+          const dH    = Number(parts[2]);
+          const dL    = Number(parts[3]);
+          const dC    = Number(parts[4]);
+          if (!isFinite(dtMin) || !isFinite(dO)) continue;
+
+          curTime += dtMin * 60;
+          const o = prevClose + dO;
+          const h = o + dH;
+          const l = o - dL;
+          const c = o + dC;
+          bars.push({
+            time:  curTime,
+            open:  o / mult,
+            high:  h / mult,
+            low:   l / mult,
+            close: c / mult
+          });
+          prevClose = c;
+        }
+        return bars.length >= 5 ? { bars, digits } : null;
+      }
+
+      // Gom chính xác 100% nến M30 thật của MT5 thành H1 / H4 / D1
+      function aggregateRealMt5Bars(barsM30, tf) {
+        if (!Array.isArray(barsM30) || !barsM30.length || tf === "30m") return barsM30;
+        const bucketSec = getTfSeconds(tf);
+        const out = [];
+        let curBucket = -1;
+        let curBar = null;
+
+        for (let i = 0; i < barsM30.length; i++) {
+          const b = barsM30[i];
+          const bkt = Math.floor(b.time / bucketSec) * bucketSec;
+          if (bkt !== curBucket) {
+            if (curBar) out.push(curBar);
+            curBucket = bkt;
+            curBar = { time: bkt, open: b.open, high: b.high, low: b.low, close: b.close };
+          } else {
+            if (b.high > curBar.high) curBar.high = b.high;
+            if (b.low  < curBar.low)  curBar.low  = b.low;
+            curBar.close = b.close;
+          }
+        }
+        if (curBar) out.push(curBar);
+        return out;
+      }
+
+      // Tìm chỉ số nến chứa đúng mốc thời gian MT5 (chuẩn giờ Server)
+      function findBarIndexForServerUnix(bars, targetUnix) {
+        if (!Array.isArray(bars) || !bars.length || !targetUnix) return -1;
+        if (targetUnix < bars[0].time) return 0;
+        if (targetUnix >= bars[bars.length - 1].time) return bars.length - 1;
+        // Binary search siêu tốc
+        let lo = 0, hi = bars.length - 1, ans = 0;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (bars[mid].time <= targetUnix) {
+            ans = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+        return ans;
+      }
+
+      // Fallback Yahoo Finance (chỉ chạy ngầm khi chưa có candles.json từ EA v1.06)
       async function fetchYahooCandlesFast(rawSym, tf, parentSignal) {
         if (!navigator.onLine) return null;
         const ticker = mapSymbolToYahoo(rawSym);
         const yfInt = (tf === "4h") ? "1h" : tf;
-        const yfRange = (tf === "15m") ? "60d" : (tf === "30m" ? "60d" : (tf === "1h" ? "6mo" : "1y"));
+        const yfRange = (tf === "30m") ? "60d" : (tf === "1h" ? "6mo" : "1y");
         const targetUrl = "https://query1.finance.yahoo.com/v8/finance/chart/" +
           encodeURIComponent(ticker) + "?interval=" + yfInt + "&range=" + yfRange;
 
@@ -11171,19 +11327,7 @@
               if (bars.length < 30) throw new Error("too_short");
 
               if (tf === "4h") {
-                const grouped = [];
-                for (let g = 0; g < bars.length; g += 4) {
-                  const chunk = bars.slice(g, g + 4);
-                  if (!chunk.length) continue;
-                  grouped.push({
-                    time: chunk[0].time,
-                    open: chunk[0].open,
-                    high: Math.max(...chunk.map((x) => x.high)),
-                    low:  Math.min(...chunk.map((x) => x.low)),
-                    close: chunk[chunk.length - 1].close
-                  });
-                }
-                resolve(grouped);
+                resolve(aggregateRealMt5Bars(bars, "4h"));
               } else {
                 resolve(bars);
               }
@@ -11192,9 +11336,7 @@
         }));
 
         try {
-          if (typeof Promise.any === "function") {
-            return await Promise.any(raceTasks);
-          }
+          if (typeof Promise.any === "function") return await Promise.any(raceTasks);
           return await new Promise((resolve) => {
             let fails = 0, done = false;
             raceTasks.forEach((p) => p.then((val) => {
@@ -11209,28 +11351,19 @@
         }
       }
 
-      // Dựng tức thì 10,000 nến (tối ưu toán học thuần ~2ms, phủ kín 100% màn hình 27" khi thu nhỏ hết mức)
+      // Fallback mô phỏng neo theo giá MT5 (chỉ dùng tạm khi chưa cài EA v1.06)
       function buildAnchoredMt5Candles(order, tf) {
         const stepSec = getTfSeconds(tf);
-        const totalBars = 10000;
+        const totalBars = 2000;
         const entryPrice = Number(order.price_open) || Number(order.price_current) || 100;
         const endPrice   = Number(order.price_current) > 0 ? Number(order.price_current)
                           : (Number(order.price_close) > 0 ? Number(order.price_close) : entryPrice);
 
-        const parsedDate = parseMT5Time(order.time || "");
-        let barsSinceEntry = 65;
-        if (parsedDate && order.sourceTab === "open") {
-          const diffBars = Math.round((Date.now() - parsedDate.getTime()) / (stepSec * 1000));
-          if (isFinite(diffBars) && diffBars >= 12) {
-            barsSinceEntry = Math.max(18, Math.min(480, diffBars));
-          }
-        } else if (order.sourceTab === "pending") {
-          barsSinceEntry = 24;
-        }
+        const entryServerUnix = parseMT5ServerUnix(order.open_time || order.time || "");
+        let barsSinceEntry = 60;
         const entryIdx = totalBars - 1 - barsSinceEntry;
-
-        const entryUnix = parsedDate
-          ? Math.floor(parsedDate.getTime() / 1000 / stepSec) * stepSec
+        const entryUnix = entryServerUnix > 0
+          ? Math.floor(entryServerUnix / stepSec) * stepSec
           : (Math.floor(Date.now() / 1000 / stepSec) * stepSec - barsSinceEntry * stepSec);
         const startUnix = entryUnix - entryIdx * stepSec;
 
@@ -11250,8 +11383,6 @@
 
         const closes = new Float64Array(totalBars);
         closes[entryIdx] = entryPrice;
-
-        // Đi ngược quá khứ gần 10,000 nến với chu kỳ xu hướng dài ngắn tự nhiên
         let regime = 0;
         const floorMin = entryPrice * 0.45;
         const ceilMax  = entryPrice * 1.65;
@@ -11264,13 +11395,10 @@
           closes[i] = nextVal;
         }
 
-        // Đi tới từ Entry đến giá hiện tại/giá đóng bằng cầu Brownian khớp chính xác 100%
         const fwdSteps = totalBars - 1 - entryIdx;
         const driftWalk = new Float64Array(fwdSteps + 1);
         driftWalk[0] = 0;
-        for (let j = 1; j <= fwdSteps; j++) {
-          driftWalk[j] = driftWalk[j - 1] + rand() * volStep * 0.85;
-        }
+        for (let j = 1; j <= fwdSteps; j++) driftWalk[j] = driftWalk[j - 1] + rand() * volStep * 0.85;
         const rawEnd = driftWalk[fwdSteps];
         for (let j = 1; j <= fwdSteps; j++) {
           const frac = j / fwdSteps;
@@ -11348,24 +11476,34 @@
         elLw.stripInfo.innerHTML = htmlStrip;
       }
 
-      function updateLwSourceBadge(isLive, count) {
+      function updateLwSourceBadge(sourceType, count) {
         const tfLbl = lwState.tf.toUpperCase();
+        const isEn = state.lang === "en";
         const unit = (lwState.chartType === "area")
-          ? (state.lang === "en" ? "pts" : "điểm")
-          : (state.lang === "en" ? "bars" : "nến");
+          ? (isEn ? "pts" : "điểm")
+          : (isEn ? "bars" : "nến");
         const cntTxt = Number(count || 0).toLocaleString("en-US") + " " + unit;
-        if (isLive) {
-          elLw.srcBadge.textContent = "● Live " + tfLbl + " (" + cntTxt + ")";
+
+        if (sourceType === "mt5_real") {
+          elLw.srcBadge.textContent = isEn
+            ? ("● Darwinex MT5 " + tfLbl + " (" + cntTxt + " real)")
+            : ("● Darwinex MT5 " + tfLbl + " (" + cntTxt + " thật)");
           elLw.srcBadge.style.color = "#00E676";
-          elLw.srcBadge.style.borderColor = "rgba(0,230,118,0.45)";
+          elLw.srcBadge.style.borderColor = "rgba(0,230,118,0.5)";
+        } else if (sourceType === "yahoo_live") {
+          elLw.srcBadge.textContent = "● Live " + tfLbl + " (" + cntTxt + ")";
+          elLw.srcBadge.style.color = "#00BFFF";
+          elLw.srcBadge.style.borderColor = "rgba(0,191,255,0.45)";
         } else {
-          elLw.srcBadge.textContent = "● MT5 " + tfLbl + " (" + cntTxt + ")";
+          elLw.srcBadge.textContent = isEn
+            ? ("● Sim MT5 " + tfLbl + " (Need EA v1.06)")
+            : ("● Mô phỏng " + tfLbl + " (Cần EA v1.06)");
           elLw.srcBadge.style.color = "#F59E0B";
           elLw.srcBadge.style.borderColor = "rgba(245,158,11,0.45)";
         }
       }
 
-      // Gắn Series (Nến Nhật hoặc Area Ombre Indigo) + Đường Entry/SL/TP/Close + Mũi tên (0.02s, RAM-only)
+      // Gắn Series (Nến Nhật hoặc Area Ombre Indigo) + Đường Entry/SL/TP/Close + Mũi tên (0.01s, RAM-only)
       function mountLwSeriesAndOverlays() {
         const chart = lwState.chart;
         const order = lwState.currentOrder;
@@ -11405,7 +11543,6 @@
 
         let series;
         if (lwState.chartType === "area") {
-          // Phối màu Tím Xanh Indigo dịu mắt + ánh Ombre mượt (tách biệt hoàn toàn khỏi BUY/SELL/SL/TP)
           series = chart.addAreaSeries({
             lineColor:   isLight ? "#4F46E5" : "#818CF8",
             topColor:    isLight ? "rgba(79, 70, 229, 0.24)" : "rgba(129, 140, 248, 0.36)",
@@ -11486,21 +11623,38 @@
           });
         }
 
+        // Đặt mũi tên vào lệnh (và dấu chốt lệnh nếu là tab Đã đóng)
+        const markers = [];
         if (lwState.entryMarkerTime) {
-          series.setMarkers([{
+          markers.push({
             time: lwState.entryMarkerTime,
             position: isBuy ? "belowBar" : "aboveBar",
             color: entryColor,
             shape: isBuy ? "arrowUp" : "arrowDown",
             text: (isBuy ? "BUY " : "SELL ") + (pOpen > 0 ? fmtPrice(pOpen, digits) : "")
-          }]);
+          });
+        }
+        if (order.sourceTab === "closed" && lwState.closeMarkerTime && pClose > 0) {
+          const netP = Number(order.profit || 0) + Number(order.commission || 0) + Number(order.swap || 0);
+          markers.push({
+            time: lwState.closeMarkerTime,
+            position: isBuy ? "aboveBar" : "belowBar",
+            color: netP >= 0 ? tpColor : slColor,
+            shape: "circle",
+            text: "CLOSE " + fmtPrice(pClose, digits)
+          });
+        }
+        if (markers.length) {
+          markers.sort((a, b) => a.time - b.time);
+          series.setMarkers(markers);
         }
 
+        // Góc nhìn mặc định: căn đẹp quanh Entry -> Hiện tại (vẫn kéo/zoom ra hết toàn bộ nến thật)
         const total = bars.length;
-        const eIdx = Math.max(0, Math.min(total - 1, lwState.entryIndex || (total - 65)));
-        const lookback = (lwState.chartType === "area") ? 500 : 140;
+        const eIdx = Math.max(0, Math.min(total - 1, lwState.entryIndex || Math.max(0, total - 60)));
+        const lookback = (lwState.chartType === "area") ? 280 : 110;
         const fromIdx = Math.max(0, eIdx - lookback);
-        const toIdx = total + 12;
+        const toIdx = total + 10;
         try {
           chart.timeScale().setVisibleLogicalRange({ from: fromIdx, to: toIdx });
         } catch (e) {
@@ -11508,13 +11662,13 @@
         }
 
         lwState.series = series;
-        updateLwSourceBadge(lwState.isLiveFeed, total);
+        updateLwSourceBadge(lwState.dataSource, total);
       }
 
       async function openOrderInLightweightChart(order) {
         if (!order || !order.symbol) return;
 
-        const prevTf = lwState.tf || "30m";
+        const prevTf = (["30m", "1h", "4h", "1d"].includes(lwState.tf)) ? lwState.tf : "30m";
         const prevType = lwState.chartType || "candle";
         destroyLwOrderChart();
         lwState.tf = prevTf;
@@ -11556,15 +11710,39 @@
           elLw.loading.classList.remove("hidden");
           return;
         }
-
         elLw.loading.classList.add("hidden");
 
-        // ===== BƯỚC 1 (< 0.08 GIÂY — HIỆN TỨC THÌ): Vẽ ngay 10,000 nến chuẩn mốc giá MT5 =====
-        const anchored = buildAnchoredMt5Candles(order, lwState.tf);
-        lwState.currentCandles = anchored.bars;
-        lwState.entryMarkerTime = anchored.entryTime;
-        lwState.entryIndex = anchored.entryIndex;
-        lwState.isLiveFeed = false;
+        // ===== ƯU TIÊN SỐ 1 (0.01 GIÂY): 100% NẾN THẬT DARWINEX ZERO TỪ MT5 (candles.json) =====
+        const realDecoded = decodeRealMt5Candles(order.symbol);
+        if (realDecoded && realDecoded.bars && realDecoded.bars.length >= 5) {
+          const bars = aggregateRealMt5Bars(realDecoded.bars, lwState.tf);
+          if (!isFinite(order.digits)) order.digits = realDecoded.digits;
+
+          const entryStr = (order.sourceTab === "closed" && order.open_time) ? order.open_time : order.time;
+          const entryUnix = parseMT5ServerUnix(entryStr);
+          const eIdx = findBarIndexForServerUnix(bars, entryUnix);
+
+          lwState.currentCandles = bars;
+          lwState.entryIndex = eIdx >= 0 ? eIdx : Math.max(0, bars.length - 30);
+          lwState.entryMarkerTime = (eIdx >= 0 && bars[eIdx]) ? bars[eIdx].time : null;
+
+          if (order.sourceTab === "closed") {
+            const closeUnix = parseMT5ServerUnix(order.time);
+            const cIdx = findBarIndexForServerUnix(bars, closeUnix);
+            lwState.closeMarkerTime = (cIdx >= 0 && bars[cIdx]) ? bars[cIdx].time : null;
+          } else {
+            lwState.closeMarkerTime = null;
+          }
+          lwState.dataSource = "mt5_real";
+        } else {
+          // Chưa cài EA v1.06 hoặc mã cũ ngoài danh sách -> dựng nhanh bản neo giá MT5
+          const anchored = buildAnchoredMt5Candles(order, lwState.tf);
+          lwState.currentCandles = anchored.bars;
+          lwState.entryMarkerTime = anchored.entryTime;
+          lwState.closeMarkerTime = null;
+          lwState.entryIndex = anchored.entryIndex;
+          lwState.dataSource = "sim";
+        }
 
         const isLight = state.theme === "light";
         const isNavy  = state.theme === "darkblue";
@@ -11613,34 +11791,56 @@
           lwState.resizeObs = ro;
         }
 
-        // ===== BƯỚC 2 (CHẠY NGẦM SONG SONG, KHÔNG CHẶN): Nâng cấp lên nến Live nếu kéo được trong ≤ 2.6s =====
-        const bgAbort = new AbortController();
-        lwState.abortCtrl = bgAbort;
-        fetchYahooCandlesFast(order.symbol, lwState.tf, bgAbort.signal).then((liveBars) => {
-          if (mySeq !== lwState.reqSeq || !lwState.active || !lwState.chart) return;
-          const refPrice = Number(order.price_open) || Number(order.price_current) || Number(order.price_close) || 0;
-          if (!Array.isArray(liveBars) || liveBars.length < 30 || refPrice <= 0) return;
-          const lastBar = liveBars[liveBars.length - 1];
-          const diffPct = Math.abs(lastBar.close - refPrice) / refPrice;
-          if (diffPct > 0.15) return;
+        // Chỉ thử kéo ngầm Yahoo Live nếu CHƯA có nến thật từ MT5
+        if (lwState.dataSource === "sim") {
+          const bgAbort = new AbortController();
+          lwState.abortCtrl = bgAbort;
+          fetchYahooCandlesFast(order.symbol, lwState.tf, bgAbort.signal).then((liveBars) => {
+            if (mySeq !== lwState.reqSeq || !lwState.active || !lwState.chart || lwState.dataSource === "mt5_real") return;
+            const refPrice = Number(order.price_open) || Number(order.price_current) || Number(order.price_close) || 0;
+            if (!Array.isArray(liveBars) || liveBars.length < 30 || refPrice <= 0) return;
+            const lastBar = liveBars[liveBars.length - 1];
+            const diffPct = Math.abs(lastBar.close - refPrice) / refPrice;
+            if (diffPct > 0.15) return;
 
-          let bestIdx = Math.max(0, liveBars.length - 20);
-          const dt = parseMT5Time(order.time || "");
-          if (dt) {
-            const targetUnix = Math.floor(dt.getTime() / 1000);
-            let bestDiff = Infinity;
-            for (let i = 0; i < liveBars.length; i++) {
-              const dSec = Math.abs(liveBars[i].time - targetUnix);
-              if (dSec < bestDiff) { bestDiff = dSec; bestIdx = i; }
+            const dt = parseMT5Time(order.open_time || order.time || "");
+            let bestIdx = Math.max(0, liveBars.length - 20);
+            if (dt) {
+              const targetUnix = Math.floor(dt.getTime() / 1000);
+              let bestDiff = Infinity;
+              for (let i = 0; i < liveBars.length; i++) {
+                const dSec = Math.abs(liveBars[i].time - targetUnix);
+                if (dSec < bestDiff) { bestDiff = dSec; bestIdx = i; }
+              }
             }
-          }
 
-          lwState.currentCandles = liveBars;
-          lwState.entryIndex = bestIdx;
-          lwState.entryMarkerTime = liveBars[bestIdx].time;
-          lwState.isLiveFeed = true;
-          mountLwSeriesAndOverlays();
-        }).catch(() => {});
+            lwState.currentCandles = liveBars;
+            lwState.entryIndex = bestIdx;
+            lwState.entryMarkerTime = liveBars[bestIdx].time;
+            lwState.dataSource = "yahoo_live";
+            mountLwSeriesAndOverlays();
+          }).catch(() => {});
+        }
+      }
+
+      // Khi chu kỳ sync 5 phút kéo về candles.json mới -> cập nhật thẳng nến đang mở trên màn hình
+      function refreshActiveLwChartIfOpen() {
+        if (!lwState.active || !lwState.currentOrder || !lwState.chart) return;
+        const realDecoded = decodeRealMt5Candles(lwState.currentOrder.symbol);
+        if (!realDecoded || !realDecoded.bars || realDecoded.bars.length < 5) return;
+        const bars = aggregateRealMt5Bars(realDecoded.bars, lwState.tf);
+        const order = lwState.currentOrder;
+        const entryStr = (order.sourceTab === "closed" && order.open_time) ? order.open_time : order.time;
+        const eIdx = findBarIndexForServerUnix(bars, parseMT5ServerUnix(entryStr));
+        lwState.currentCandles = bars;
+        lwState.entryIndex = eIdx >= 0 ? eIdx : Math.max(0, bars.length - 30);
+        lwState.entryMarkerTime = (eIdx >= 0 && bars[eIdx]) ? bars[eIdx].time : null;
+        if (order.sourceTab === "closed") {
+          const cIdx = findBarIndexForServerUnix(bars, parseMT5ServerUnix(order.time));
+          lwState.closeMarkerTime = (cIdx >= 0 && bars[cIdx]) ? bars[cIdx].time : null;
+        }
+        lwState.dataSource = "mt5_real";
+        mountLwSeriesAndOverlays();
       }
 
       let currentRenderedOrders = [];
@@ -11687,8 +11887,8 @@
           if (!symTd || !currentRenderedOrders[idx]) return;
           symTd.dataset.lwOrdIdx = String(idx);
           symTd.title = state.lang === "en"
-            ? "Click to inspect Entry / SL / TP on Lightweight Charts"
-            : "Bấm để soi điểm vào lệnh, SL, TP trên Lightweight Charts";
+            ? "Click to inspect Entry / SL / TP on real MT5 Darwinex Zero candles"
+            : "Bấm để soi điểm vào lệnh, SL, TP trên nến thật MT5 Darwinex Zero";
           if (!symTd.querySelector(".pos-sym-chart-ico")) {
             const ico = document.createElement("span");
             ico.className = "pos-sym-chart-ico";
@@ -11698,9 +11898,9 @@
         });
       }
 
-      const _origRenderPosV180 = renderPositionsTable;
+      const _origRenderPosV181 = renderPositionsTable;
       renderPositionsTable = function () {
-        _origRenderPosV180();
+        _origRenderPosV181();
         attachOrderRowLookup();
       };
 
@@ -11713,7 +11913,7 @@
         if (ord) openOrderInLightweightChart(ord);
       });
 
-      // Đổi khung M15 / M30 / H1 / H4 -> hiện tức thì (< 0.08s)
+      // Đổi khung M30 / H1 / H4 / D1 -> gom nến thật MT5 tức thì (< 0.01s)
       if (elLw.tfGroup) {
         elLw.tfGroup.addEventListener("click", (e) => {
           const btn = e.target.closest(".tf-btn");
@@ -11723,7 +11923,7 @@
         });
       }
 
-      // Chuyển đổi tức thì 🕯 Nến <-> 📈 Area (Ombre) trong 0.02s, dùng chung RAM
+      // Chuyển đổi tức thì 🕯 Nến <-> 📈 Area (Ombre) trong 0.01s, dùng chung RAM
       if (elLw.typeGroup) {
         elLw.typeGroup.addEventListener("click", (e) => {
           const btn = e.target.closest(".tf-btn");
@@ -11758,28 +11958,28 @@
         }
       }, true);
 
-      const _origApplyViewV180 = applyViewMode;
+      const _origApplyViewV181 = applyViewMode;
       applyViewMode = function (mode) {
         if (mode !== "tradingview" && lwState.active) {
           destroyLwOrderChart();
         }
-        _origApplyViewV180(mode);
+        _origApplyViewV181(mode);
       };
 
-      const _origApplyThemeV180 = applyTheme;
+      const _origApplyThemeV181 = applyTheme;
       applyTheme = function (theme) {
-        _origApplyThemeV180(theme);
+        _origApplyThemeV181(theme);
         if (lwState.active && lwState.currentOrder) {
           openOrderInLightweightChart(lwState.currentOrder);
         }
       };
 
-      const V18_0_EN_ADDITIONS = [
+      const V18_1_EN_ADDITIONS = [
         ["◀ Bảng lệnh", "◀ Orders"],
         ["🕯 Nến", "🕯 Candles"],
         ["📈 Area", "📈 Area"]
       ];
-      V18_0_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
+      V18_1_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
       SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
 
     })();
