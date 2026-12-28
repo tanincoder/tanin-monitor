@@ -2748,6 +2748,71 @@
       }
     }
 
+  
+    /* ===== V17.5: MULTI-FILE ATTACHMENTS (MAX 10 FILES) + JOURNAL 2-MODE ===== */
+    .attach-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .attach-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .attach-chip-list:empty {
+      display: none;
+      margin-bottom: 0;
+    }
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 191, 255, 0.10);
+      border: 1px solid rgba(0, 191, 255, 0.38);
+      color: var(--accent-balance);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      max-width: 100%;
+    }
+    .attach-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+    }
+    .attach-chip-del {
+      background: transparent;
+      border: none;
+      color: var(--accent-loss);
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .attach-chip-del:hover { color: #FF8A8A; }
+    .alert-files-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .j-btn-weekly {
+      background: rgba(0, 191, 255, 0.14);
+      border: 1px solid rgba(0, 191, 255, 0.45);
+      color: var(--accent-balance);
+    }
+    .j-btn-weekly:hover {
+      background: rgba(0, 191, 255, 0.26);
+      border-color: var(--accent-balance);
+    }
+
   </style>
 </head>
 <body>
@@ -3002,6 +3067,12 @@
           <span class="ff-source-badge" id="journalSaveBadge" style="color:#00E676;border-color:rgba(0,230,118,0.4);">● Tự động lưu</span>
         </div>
         <div class="journal-controls">
+          <div class="tf-group" id="journalFilterGroup" title="Lọc nhật ký Tổng (Trận mẹ) hoặc Lẻ (Mã/Lệnh)">
+            <button type="button" class="tf-btn active" data-jfilter="ALL">Tất cả</button>
+            <button type="button" class="tf-btn" data-jfilter="MACRO">🏛 Tổng</button>
+            <button type="button" class="tf-btn" data-jfilter="MICRO">🎯 Lẻ</button>
+          </div>
+          <button id="btnJournalAddWeekly" class="icon-btn j-btn-weekly" title="Tự động tạo dòng Tổng kết tuần (lấy Balance, Net P&amp;L, Max DD hiện tại)">+ Tổng kết tuần</button>
           <button id="btnJournalAddRow" class="icon-btn j-btn-primary" title="Thêm 1 dòng mới vào đầu bảng">+ Thêm dòng</button>
           <button id="btnJournalAddCol" class="icon-btn j-btn-col" title="Chèn thêm cột tùy chỉnh mới">+ Chèn cột</button>
           <button id="btnJournalExport" class="icon-btn" title="Xuất nhật ký ra file CSV">⬇ Xuất CSV</button>
@@ -3451,6 +3522,14 @@
             </div>
           </div>
 
+          <div class="attach-bar">
+            <button type="button" id="btnPickPriceFile" class="icon-btn" style="font-size:11px;padding:4px 9px;border-color:rgba(245,158,11,0.45);color:var(--accent-warn);">📎 Đính kèm Ảnh / Excel / PDF / TXT</button>
+            <span id="lblPriceFileName" style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">0/10 file (Tối đa 10)</span>
+            <button type="button" id="btnClearPriceFile" class="j-mini-btn hidden" style="color:#FF6B6B;">✕ Bỏ hết</button>
+            <input type="file" id="inpPriceFile" class="hidden" multiple accept="image/*,.xlsx,.xls,.csv,.pdf,.doc,.docx,.txt" />
+          </div>
+          <div id="priceFileChips" class="attach-chip-list"></div>
+
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <button id="btnTestSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
             <button id="btnAddAlert" class="icon-btn" style="flex:1;justify-content:center;border-color:var(--accent-warn);color:var(--accent-warn);background:rgba(245,158,11,0.12);">+ Thêm cảnh báo giá</button>
@@ -3504,12 +3583,13 @@
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <button type="button" id="btnPickTimeFile" class="icon-btn" style="font-size:11px;padding:4px 9px;border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">📎 Đính kèm Ảnh / Excel / File</button>
-            <span id="lblTimeFileName" style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">Chưa đính kèm file</span>
-            <button type="button" id="btnClearTimeFile" class="j-mini-btn hidden" style="color:#FF6B6B;">✕ Bỏ file</button>
-            <input type="file" id="inpTimeFile" class="hidden" accept="image/*,.xlsx,.xls,.csv,.pdf,.doc,.docx,.txt" />
+          <div class="attach-bar">
+            <button type="button" id="btnPickTimeFile" class="icon-btn" style="font-size:11px;padding:4px 9px;border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">📎 Đính kèm Ảnh / Excel / PDF / TXT</button>
+            <span id="lblTimeFileName" style="font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);">0/10 file (Tối đa 10)</span>
+            <button type="button" id="btnClearTimeFile" class="j-mini-btn hidden" style="color:#FF6B6B;">✕ Bỏ hết</button>
+            <input type="file" id="inpTimeFile" class="hidden" multiple accept="image/*,.xlsx,.xls,.csv,.pdf,.doc,.docx,.txt" />
           </div>
+          <div id="timeFileChips" class="attach-chip-list"></div>
 
           <div style="display:flex;gap:8px;margin-bottom:12px;">
             <button id="btnTestTimeSound" class="icon-btn" style="border-color:rgba(0,191,255,0.45);color:var(--accent-balance);">🔊 Nghe thử</button>
@@ -10136,6 +10216,668 @@
           }
         });
       })();
+
+
+      // =========================================================================
+      // ===== NÂNG CẤP V17.5: MULTI-FILE ATTACHMENTS (MAX 10) + JOURNAL 2-MODE ==
+      // =========================================================================
+      const MAX_ALERT_FILES = 10;
+      const MAX_SINGLE_FILE_BYTES = 15 * 1024 * 1024;
+
+      state.pendingPriceFiles = []; // [{ id?, name, type, size, dataUrl?, isExisting? }]
+      state.pendingTimeFiles  = [];
+      state.removedPriceFileIds = [];
+      state.removedTimeFileIds  = [];
+      state.journalFilter = "ALL"; // "ALL" | "MACRO" | "MICRO"
+
+      const el175 = {
+        btnPickPriceFile:    document.getElementById("btnPickPriceFile"),
+        lblPriceFileName:    document.getElementById("lblPriceFileName"),
+        btnClearPriceFile:   document.getElementById("btnClearPriceFile"),
+        inpPriceFile:        document.getElementById("inpPriceFile"),
+        priceFileChips:      document.getElementById("priceFileChips"),
+        timeFileChips:       document.getElementById("timeFileChips"),
+        journalFilterGroup:  document.getElementById("journalFilterGroup"),
+        btnJournalAddWeekly: document.getElementById("btnJournalAddWeekly")
+      };
+
+      // Chuẩn hóa danh sách file đính kèm (tương thích ngược 100% với fileId/fileName cũ)
+      function getAlertFiles(item) {
+        if (!item) return [];
+        if (Array.isArray(item.files) && item.files.length > 0) return item.files;
+        if (item.fileId && item.fileName) {
+          return [{ id: item.fileId, name: item.fileName, type: item.fileType || "application/octet-stream" }];
+        }
+        return [];
+      }
+
+      function renderPendingAttachChips(kind) {
+        const isPrice = (kind === "price");
+        const arr = isPrice ? state.pendingPriceFiles : state.pendingTimeFiles;
+        const lbl = isPrice ? el175.lblPriceFileName : el3.lblTimeFileName;
+        const clr = isPrice ? el175.btnClearPriceFile : el3.btnClearTimeFile;
+        const box = isPrice ? el175.priceFileChips : el175.timeFileChips;
+        const isEn = state.lang === "en";
+
+        if (lbl) {
+          lbl.textContent = arr.length + "/" + MAX_ALERT_FILES + (isEn ? " files (Max " + MAX_ALERT_FILES + ")" : " file (Tối đa " + MAX_ALERT_FILES + ")");
+        }
+        if (clr) clr.classList.toggle("hidden", arr.length === 0);
+        if (box) {
+          box.innerHTML = arr.map((f, idx) => (
+            '<span class="attach-chip" title="' + escapeHtml(f.name) + '">' +
+              '<span class="attach-chip-name">📎 ' + escapeHtml(f.name) + '</span>' +
+              '<button type="button" class="attach-chip-del" data-rm-pending="' + kind + ':' + idx + '" title="' + (isEn ? "Remove file" : "Xóa file này") + '">✕</button>' +
+            '</span>'
+          )).join("");
+        }
+      }
+
+      function readFilesIntoPending(kind, fileList) {
+        if (!fileList || !fileList.length) return;
+        const isPrice = (kind === "price");
+        const arr = isPrice ? state.pendingPriceFiles : state.pendingTimeFiles;
+        const isEn = state.lang === "en";
+
+        let skippedLimit = 0;
+        let skippedSize = 0;
+        const toRead = [];
+
+        for (let i = 0; i < fileList.length; i++) {
+          const f = fileList[i];
+          if (arr.length + toRead.length >= MAX_ALERT_FILES) {
+            skippedLimit++;
+            continue;
+          }
+          if (f.size > MAX_SINGLE_FILE_BYTES) {
+            skippedSize++;
+            continue;
+          }
+          toRead.push(f);
+        }
+
+        if (skippedLimit > 0) {
+          showAlertToast(
+            isEn ? "⚠ Max " + MAX_ALERT_FILES + " files" : "⚠ Tối đa " + MAX_ALERT_FILES + " file",
+            isEn ? ("Only up to " + MAX_ALERT_FILES + " files per alert are allowed.") : ("Mỗi cảnh báo chỉ đính kèm tối đa " + MAX_ALERT_FILES + " file."),
+            ""
+          );
+        }
+        if (skippedSize > 0) {
+          showAlertToast(
+            isEn ? "⚠ File too large" : "⚠ File quá lớn",
+            isEn ? "Skipped file(s) over 15 MB." : "Đã bỏ qua file vượt quá 15 MB.",
+            ""
+          );
+        }
+
+        toRead.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            arr.push({
+              name: file.name,
+              type: file.type || "application/octet-stream",
+              size: file.size,
+              dataUrl: reader.result,
+              isExisting: false
+            });
+            renderPendingAttachChips(kind);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function persistPendingFilesForItem(item, kind) {
+        const isPrice = (kind === "price");
+        const arr = isPrice ? state.pendingPriceFiles : state.pendingTimeFiles;
+        const removedIds = isPrice ? state.removedPriceFileIds : state.removedTimeFileIds;
+
+        // Xóa các file cũ đã bị người dùng gỡ trong lúc Edit
+        for (let i = 0; i < removedIds.length; i++) {
+          await TaninImgDB.del(removedIds[i]);
+        }
+
+        const savedMeta = [];
+        for (let i = 0; i < arr.length; i++) {
+          const f = arr[i];
+          if (f.isExisting && f.id) {
+            savedMeta.push({ id: f.id, name: f.name, type: f.type || "application/octet-stream" });
+          } else if (f.dataUrl) {
+            const fid = (isPrice ? "pfile_" : "tfile_") + item.id + "_" + Date.now() + "_" + i;
+            await TaninImgDB.putFile(fid, f);
+            savedMeta.push({ id: fid, name: f.name, type: f.type || "application/octet-stream" });
+          }
+        }
+
+        item.files = savedMeta;
+        delete item.fileId;
+        delete item.fileName;
+        delete item.fileType;
+
+        if (isPrice) {
+          state.pendingPriceFiles = [];
+          state.removedPriceFileIds = [];
+        } else {
+          state.pendingTimeFiles = [];
+          state.removedTimeFileIds = [];
+          state.pendingTimeFile = null;
+        }
+        renderPendingAttachChips(kind);
+      }
+
+      async function openAttachedFileById(fileId) {
+        const rec = await TaninImgDB.getOne(fileId);
+        if (!rec || !rec.dataUrl) {
+          showAlertToast(
+            state.lang === "en" ? "ℹ Local file not found" : "ℹ Không tìm thấy file cục bộ",
+            state.lang === "en"
+              ? "Attachments are stored locally (IndexedDB) on the device that created the alert."
+              : "File đính kèm được lưu trên máy tạo lịch (IndexedDB), không tự đồng bộ file nặng qua Gist.",
+            ""
+          );
+          return;
+        }
+        if (String(rec.type || "").startsWith("image/")) {
+          el.imgLightboxTarget.src = rec.dataUrl;
+          el.imgLightbox.classList.remove("hidden");
+        } else {
+          const a = document.createElement("a");
+          a.href = rec.dataUrl;
+          a.download = rec.name || "file_dinh_kem";
+          a.click();
+        }
+      }
+
+      // Bind Price file picker
+      if (el175.btnPickPriceFile) {
+        el175.btnPickPriceFile.addEventListener("click", () => {
+          el175.inpPriceFile.value = "";
+          el175.inpPriceFile.click();
+        });
+      }
+      if (el175.inpPriceFile) {
+        el175.inpPriceFile.addEventListener("change", () => {
+          readFilesIntoPending("price", el175.inpPriceFile.files);
+        });
+      }
+      if (el175.btnClearPriceFile) {
+        el175.btnClearPriceFile.addEventListener("click", () => {
+          state.pendingPriceFiles.forEach((f) => { if (f.isExisting && f.id) state.removedPriceFileIds.push(f.id); });
+          state.pendingPriceFiles = [];
+          renderPendingAttachChips("price");
+        });
+      }
+
+      // Override Time file picker (capture phase to replace old single-file handler)
+      el3.inpTimeFile.addEventListener("change", (e) => {
+        e.stopImmediatePropagation();
+        readFilesIntoPending("time", el3.inpTimeFile.files);
+      }, true);
+
+      el3.btnClearTimeFile.addEventListener("click", (e) => {
+        e.stopImmediatePropagation();
+        state.pendingTimeFiles.forEach((f) => { if (f.isExisting && f.id) state.removedTimeFileIds.push(f.id); });
+        state.pendingTimeFiles = [];
+        state.pendingTimeFile = null;
+        renderPendingAttachChips("time");
+      }, true);
+
+      // Remove individual chip from either Price or Time form
+      [el175.priceFileChips, el175.timeFileChips].forEach((box) => {
+        if (!box) return;
+        box.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-rm-pending]");
+          if (!btn) return;
+          const [kind, idxStr] = btn.dataset.rmPending.split(":");
+          const idx = Number(idxStr);
+          const isPrice = (kind === "price");
+          const arr = isPrice ? state.pendingPriceFiles : state.pendingTimeFiles;
+          const removed = arr.splice(idx, 1)[0];
+          if (removed && removed.isExisting && removed.id) {
+            (isPrice ? state.removedPriceFileIds : state.removedTimeFileIds).push(removed.id);
+          }
+          renderPendingAttachChips(kind);
+        });
+      });
+
+      // Override Price Add / Save (capture phase)
+      el.btnAddAlert.addEventListener("click", async (e) => {
+        e.stopImmediatePropagation();
+        const symbol = (el.inpAlertSymbol.value || "").trim().toUpperCase();
+        const price = Number(el.inpAlertPrice.value);
+        const maxTriggers = Math.max(1, Math.min(99, parseInt(el.inpAlertMaxCount.value, 10) || 5));
+        if (!symbol || !isFinite(price) || price <= 0) {
+          showAlertToast("⚠ Thiếu thông tin", "Vui lòng nhập Mã tài sản và Mức giá mục tiêu hợp lệ.", "");
+          return;
+        }
+        if (state.editingPriceAlertId) {
+          const item = state.alerts.find((a) => a.id === state.editingPriceAlertId);
+          if (item) {
+            item.symbol = symbol;
+            item.cond = el.selAlertCond.value === "lte" ? "lte" : "gte";
+            item.price = price;
+            item.sound = el.selAlertSound.value;
+            item.maxTriggers = maxTriggers;
+            item.note = (el.inpAlertNote.value || "").trim();
+            if (item.triggerCount < maxTriggers) item.active = true;
+            await persistPendingFilesForItem(item, "price");
+            saveAlerts();
+            renderAlertList();
+            showAlertToast("✓ Đã cập nhật", "Đã lưu thay đổi cảnh báo giá " + symbol + ".", "");
+          }
+          cancelEditPriceAlert();
+          renderPendingAttachChips("price");
+        } else {
+          const newItem = {
+            id: "al_" + Date.now(),
+            symbol: symbol,
+            cond: el.selAlertCond.value === "lte" ? "lte" : "gte",
+            price: price,
+            sound: el.selAlertSound.value,
+            note: (el.inpAlertNote.value || "").trim(),
+            active: true,
+            maxTriggers: maxTriggers,
+            triggerCount: 0,
+            files: []
+          };
+          await persistPendingFilesForItem(newItem, "price");
+          state.alerts.unshift(newItem);
+          el.inpAlertPrice.value = "";
+          el.inpAlertNote.value = "";
+          saveAlerts();
+          renderAlertList();
+        }
+      }, true);
+
+      // Override Time Add / Save (capture phase)
+      el2.btnAddTimeAlert.addEventListener("click", async (e) => {
+        e.stopImmediatePropagation();
+        const targetTime = (el2.inpTimeTarget.value || "").trim();
+        if (!targetTime) {
+          showAlertToast("⚠ Thiếu thời gian", "Vui lòng chọn Ngày và Giờ hẹn.", "");
+          return;
+        }
+        if (state.editingTimeAlertId) {
+          const item = state.timeAlerts.find((a) => a.id === state.editingTimeAlertId);
+          if (item) {
+            item.title = (el2.inpTimeTitle.value || "").trim();
+            item.targetTime = targetTime;
+            item.sound = el2.selTimeSound.value;
+            item.intervalMin = Math.max(1, parseInt(el2.selTimeInterval.value, 10) || 1);
+            item.maxTriggers = Math.max(1, Math.min(99, parseInt(el2.inpTimeMaxCount.value, 10) || 5));
+            item.note = (el2.inpTimeNote.value || "").trim();
+            if (item.triggerCount < item.maxTriggers) item.active = true;
+            await persistPendingFilesForItem(item, "time");
+            saveTimeAlerts(true);
+            renderTimeAlertList();
+            showAlertToast("✓ Đã cập nhật", "Đã lưu thay đổi lịch nhắc & tệp đính kèm!", "");
+          }
+          cancelEditTimeAlert();
+          renderPendingAttachChips("time");
+        } else {
+          const newItem = {
+            id: "ta_" + Date.now(),
+            title: (el2.inpTimeTitle.value || "").trim(),
+            targetTime: targetTime,
+            sound: el2.selTimeSound.value,
+            intervalMin: Math.max(1, parseInt(el2.selTimeInterval.value, 10) || 1),
+            maxTriggers: Math.max(1, Math.min(99, parseInt(el2.inpTimeMaxCount.value, 10) || 5)),
+            triggerCount: 0,
+            lastTriggeredMs: 0,
+            note: (el2.inpTimeNote.value || "").trim(),
+            active: true,
+            files: []
+          };
+          await persistPendingFilesForItem(newItem, "time");
+          state.timeAlerts.unshift(newItem);
+          el2.inpTimeTitle.value = "";
+          el2.inpTimeNote.value = "";
+          saveTimeAlerts(true);
+          renderTimeAlertList();
+        }
+      }, true);
+
+      // Hook Cancel Edit buttons to clear pending multi-file arrays
+      btnCancelEditAlert.addEventListener("click", () => {
+        state.pendingPriceFiles = [];
+        state.removedPriceFileIds = [];
+        renderPendingAttachChips("price");
+      });
+      btnCancelEditTimeAlert.addEventListener("click", () => {
+        state.pendingTimeFiles = [];
+        state.removedTimeFileIds = [];
+        renderPendingAttachChips("time");
+      });
+
+      // Hook Edit (✎) clicks & File Open clicks on Price Alerts list
+      el.alertList.addEventListener("click", (e) => {
+        const openBtn = e.target.closest("[data-open-afile]");
+        if (openBtn) {
+          openAttachedFileById(openBtn.dataset.openAfile);
+          return;
+        }
+        const editBtn = e.target.closest("[data-edit-alert]");
+        if (editBtn) {
+          const item = state.alerts.find((a) => a.id === editBtn.dataset.editAlert);
+          if (item) {
+            state.removedPriceFileIds = [];
+            state.pendingPriceFiles = getAlertFiles(item).map((f) => ({
+              id: f.id, name: f.name, type: f.type, isExisting: true
+            }));
+            renderPendingAttachChips("price");
+          }
+        }
+      });
+
+      // Hook Edit (✎) clicks & File Open clicks on Time Alerts list
+      el2.timeAlertList.addEventListener("click", (e) => {
+        const openBtn = e.target.closest("[data-open-afile]");
+        if (openBtn) {
+          openAttachedFileById(openBtn.dataset.openAfile);
+          return;
+        }
+        const editBtn = e.target.closest("[data-edit-talert]");
+        if (editBtn) {
+          const item = state.timeAlerts.find((a) => a.id === editBtn.dataset.editTalert);
+          if (item) {
+            state.removedTimeFileIds = [];
+            state.pendingTimeFiles = getAlertFiles(item).map((f) => ({
+              id: f.id, name: f.name, type: f.type, isExisting: true
+            }));
+            renderPendingAttachChips("time");
+          }
+        }
+      });
+
+      // Override renderAlertList to display multi-file chips
+      renderAlertList = function () {
+        if (!state.alerts.length) {
+          el.alertList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Chưa có cảnh báo giá nào.</div>';
+          if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+          return;
+        }
+        el.alertList.innerHTML = state.alerts.map((a) => {
+          const condSym = a.cond === "lte" ? "≤" : "≥";
+          const maxT = Math.max(1, a.maxTriggers || 5);
+          const curT = Math.max(0, a.triggerCount || 0);
+          const isDone = curT >= maxT;
+          const files = getAlertFiles(a);
+          const filesHtml = files.length
+            ? '<div class="alert-files-row">' + files.map((f) =>
+                '<button type="button" class="j-mini-btn" data-open-afile="' + escapeHtml(f.id) + '" style="color:var(--accent-warn);border-color:rgba(245,158,11,0.45);" title="Bấm để xem ảnh hoặc tải file về">📎 ' + escapeHtml(f.name) + '</button>'
+              ).join("") + '</div>'
+            : '';
+          return (
+            '<div class="alert-item' + (isDone ? " alert-done" : "") + '">' +
+              '<div class="alert-item-main">' +
+                '<div class="alert-item-title">' +
+                  '<span>' + escapeHtml(a.symbol) + ' <span style="color:var(--accent-warn);">' + condSym + ' ' + a.price.toLocaleString("en-US") + '</span></span>' +
+                  '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
+                '</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + '</div>' +
+                filesHtml +
+              '</div>' +
+              '<div class="alert-item-actions">' +
+                '<button class="j-mini-btn" data-toggle-alert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
+                '<button class="j-mini-btn" data-test-alert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử cảnh báo và tăng bộ đếm">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-edit-alert="' + escapeHtml(a.id) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);" title="Chỉnh sửa cảnh báo này">✎</button>' +
+                '<button class="j-mini-btn" data-reset-alert="' + escapeHtml(a.id) + '" title="Đặt lại số lần báo về 0/' + maxT + '">↺</button>' +
+                '<button class="j-mini-btn" data-del-alert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa cảnh báo">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+        if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+      };
+
+      // Override renderTimeAlertList to display multi-file chips
+      renderTimeAlertList = function () {
+        if (!state.timeAlerts.length) {
+          el2.timeAlertList.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">Chưa có lịch nhắc thời gian nào.</div>';
+          if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+          return;
+        }
+        el2.timeAlertList.innerHTML = state.timeAlerts.map((a) => {
+          const maxT = Math.max(1, a.maxTriggers || 5);
+          const curT = Math.max(0, a.triggerCount || 0);
+          const isDone = curT >= maxT;
+          const files = getAlertFiles(a);
+          const filesHtml = files.length
+            ? '<div class="alert-files-row">' + files.map((f) =>
+                '<button type="button" class="j-mini-btn" data-open-afile="' + escapeHtml(f.id) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);" title="Bấm để xem ảnh hoặc tải file về">📎 ' + escapeHtml(f.name) + '</button>'
+              ).join("") + '</div>'
+            : '';
+          return (
+            '<div class="alert-item' + (isDone ? " alert-done" : "") + '">' +
+              '<div class="alert-item-main">' +
+                '<div class="alert-item-title">' +
+                  '<span style="color:var(--accent-profit);">' + escapeHtml(fmtIsoToYYYYMMDDHHmm(a.targetTime)) + '</span>' +
+                  (a.title ? '<span>• ' + escapeHtml(a.title) + '</span>' : '') +
+                  '<span class="alert-count-pill' + (isDone ? " done" : "") + '">Đã báo ' + curT + '/' + maxT + '</span>' +
+                '</div>' +
+                '<div class="alert-item-note">' + escapeHtml(a.note || "Không có ghi chú") + (state.lang === 'en' ? (' (Every ' + (a.intervalMin || 1) + 'm)') : (' (Nghỉ ' + (a.intervalMin || 1) + 'p)')) + '</div>' +
+                filesHtml +
+              '</div>' +
+              '<div class="alert-item-actions">' +
+                '<button class="j-mini-btn" data-toggle-talert="' + escapeHtml(a.id) + '" style="' + (a.active ? "color:#00E676;border-color:rgba(0,230,118,0.45);" : "color:#94A3B8;") + '">' + (a.active ? "● ON" : "○ OFF") + '</button>' +
+                '<button class="j-mini-btn" data-test-talert="' + escapeHtml(a.id) + '" style="color:#F59E0B;border-color:rgba(245,158,11,0.45);" title="Bắn thử lịch nhắc">⚡ Test</button>' +
+                '<button class="j-mini-btn" data-edit-talert="' + escapeHtml(a.id) + '" style="color:var(--accent-balance);border-color:rgba(0,191,255,0.45);" title="Chỉnh sửa lịch nhắc &amp; file đính kèm">✎</button>' +
+                '<button class="j-mini-btn" data-reset-talert="' + escapeHtml(a.id) + '" title="Đặt lại về 0/' + maxT + '">↺</button>' +
+                '<button class="j-mini-btn" data-del-talert="' + escapeHtml(a.id) + '" style="color:#FF6B6B;" title="Xóa lịch nhắc">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+        if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+      };
+
+      // Override triggerAlertItem & triggerTimeAlertItem to push ALL attached files to Telegram
+      const _origTriggerPriceV175 = triggerAlertItem;
+      triggerAlertItem = async function (alertObj, isManualTest) {
+        _origTriggerPriceV175(alertObj, isManualTest);
+        const files = getAlertFiles(alertObj);
+        if (files.length && (alertObj.triggerCount === 1 || isManualTest)) {
+          for (let i = 0; i < files.length; i++) {
+            const rec = await TaninImgDB.getOne(files[i].id);
+            if (rec && rec.dataUrl) {
+              await sendTelegramAttachment(rec, "📎 " + alertObj.symbol + " • " + (rec.name || files[i].name));
+            }
+          }
+        }
+      };
+
+      const _origTriggerTimeV175 = _origTriggerTimeAlert;
+      triggerTimeAlertItem = async function (item, isManualTest) {
+        _origTriggerTimeV175(item, isManualTest);
+        const files = getAlertFiles(item);
+        if (files.length && (item.triggerCount === 1 || isManualTest)) {
+          for (let i = 0; i < files.length; i++) {
+            const rec = await TaninImgDB.getOne(files[i].id);
+            if (rec && rec.dataUrl) {
+              await sendTelegramAttachment(rec, "📎 " + (item.title || "Lịch nhắc") + " • " + (rec.name || files[i].name));
+            }
+          }
+        }
+      };
+
+      // =========================================================================
+      // ===== V17.5: NHẬT KÝ GIAO DỊCH 2 CHẾ ĐỘ (TỔNG TRẬN MẸ & LẺ MÃ/LỆNH) ====
+      // =========================================================================
+      const MACRO_SIDES = new Set(["WEEKLY", "MONTHLY", "SYSTEM"]);
+
+      function getISOWeekNumber(d) {
+        const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        const dayNum = dt.getUTCDay() || 7;
+        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+        return Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+      }
+
+      if (el175.journalFilterGroup) {
+        el175.journalFilterGroup.addEventListener("click", (e) => {
+          const btn = e.target.closest(".tf-btn");
+          if (!btn) return;
+          state.journalFilter = btn.dataset.jfilter || "ALL";
+          el175.journalFilterGroup.querySelectorAll(".tf-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderJournalTable();
+        });
+      }
+
+      if (el175.btnJournalAddWeekly) {
+        el175.btnJournalAddWeekly.addEventListener("click", () => {
+          const now = new Date();
+          const wk = getISOWeekNumber(now);
+          const lv = state.live || {};
+          const net = isFinite(lv.net_profit) ? Number(lv.net_profit) : 0;
+          const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance) : 100000;
+          const netPct = initBal > 0 ? (net / initBal) * 100 : 0;
+          const ddTxt = (el.kpiDD && el.kpiDD.textContent) ? el.kpiDD.textContent.trim() : "-0.00%";
+          const resStr = (net >= 0 ? "+$" : "-$") + Math.abs(net).toFixed(2) + " (" + (netPct >= 0 ? "+" : "") + netPct.toFixed(2) + "%) • DD " + ddTxt;
+
+          const newRow = {
+            id: "j_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+            time: fmtNowJournalVN(),
+            symbol: "TUẦN " + pad2(wk) + " • ORTV (35-SLOT)",
+            side: "WEEKLY",
+            result: resStr,
+            discipline: "Tuân thủ 100%",
+            note: "Tổng kết tuần (không can thiệp tay). Dán nhận xét từ báo cáo Excel thứ Bảy & chụp ảnh Equity tại đây...",
+            image: "",
+            custom: {}
+          };
+          state.journal.rows.unshift(newRow);
+          if (state.journalFilter === "MICRO") {
+            state.journalFilter = "ALL";
+            if (el175.journalFilterGroup) {
+              el175.journalFilterGroup.querySelectorAll(".tf-btn").forEach((b) => b.classList.toggle("active", b.dataset.jfilter === "ALL"));
+            }
+          }
+          saveJournal();
+          renderJournalTable();
+        });
+      }
+
+      renderJournalTable = function () {
+        const customCols = state.journal.customCols;
+        const headHtml =
+          "<tr>" +
+            '<th style="width:165px;">Thời gian (Thứ, DD/MM/YYYY)</th>' +
+            '<th style="width:155px;">Kỳ tổng kết / Mã • Slot</th>' +
+            '<th style="width:106px;">Loại</th>' +
+            '<th style="width:145px;">Kết quả (P&amp;L / DD)</th>' +
+            '<th style="width:135px;">Kỷ luật / Tâm lý</th>' +
+            '<th>Ghi chú &amp; Bài học</th>' +
+            '<th style="width:130px;">Ảnh minh họa</th>' +
+            customCols.map((col) => (
+              '<th style="min-width:120px;">' + escapeHtml(col.name) +
+              '<button class="j-del-col-btn" data-del-col="' + escapeHtml(col.id) + '" title="Xóa cột này">✕</button></th>'
+            )).join("") +
+            '<th style="width:96px;">Thao tác</th>' +
+          "</tr>";
+        el.journalTableHead.innerHTML = headHtml;
+
+        const allRows = state.journal.rows;
+        const visibleRows = allRows.filter((r) => {
+          const isMacro = MACRO_SIDES.has(String(r.side || "").toUpperCase());
+          if (state.journalFilter === "MACRO") return isMacro;
+          if (state.journalFilter === "MICRO") return !isMacro;
+          return true;
+        });
+
+        el.journalCountBadge.textContent = visibleRows.length + (state.journalFilter === "ALL" ? " dòng" : (" / " + allRows.length + " dòng"));
+
+        if (!visibleRows.length) {
+          const totalCols = 8 + customCols.length;
+          el.journalTableBody.innerHTML =
+            '<tr><td colspan="' + totalCols + '" style="text-align:center !important;padding:38px;color:#94A3B8;font-family:var(--font-sans);">Chưa có ghi chép nào trong mục này. Bấm <strong>+ Tổng kết tuần</strong> hoặc <strong>+ Thêm dòng</strong> để ghi nhật ký.</td></tr>';
+          if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+          return;
+        }
+
+        const bodyHtml = visibleRows.map((row) => {
+          const realIdx = allRows.indexOf(row);
+          const isPasteArmed = state.pasteTargetRowId === row.id;
+          const imgBlock = row.image
+            ? '<div class="j-thumb-wrap" data-zoom-img="' + escapeHtml(row.id) + '">' +
+                '<img src="' + row.image + '" alt="chart" />' +
+                '<button class="j-thumb-del" data-del-img="' + escapeHtml(row.id) + '" title="Xóa ảnh">✕</button>' +
+              '</div>'
+            : "";
+
+          const customCells = customCols.map((col) => {
+            const val = (row.custom && row.custom[col.id]) || "";
+            return '<td><input class="j-input" data-row="' + escapeHtml(row.id) + '" data-custom-col="' + escapeHtml(col.id) + '" value="' + escapeHtml(val) + '" placeholder="..." /></td>';
+          }).join("");
+
+          return (
+            '<tr data-row-id="' + escapeHtml(row.id) + '">' +
+              '<td><input class="j-input mono" data-row="' + escapeHtml(row.id) + '" data-field="time" value="' + escapeHtml(row.time) + '" /></td>' +
+              '<td><input class="j-input mono" data-row="' + escapeHtml(row.id) + '" data-field="symbol" value="' + escapeHtml(row.symbol) + '" placeholder="TUẦN 52 • ORTV / XAUUSD" /></td>' +
+              '<td>' +
+                '<select class="j-select" data-row="' + escapeHtml(row.id) + '" data-field="side">' +
+                  '<option value="WEEKLY"' + (row.side === "WEEKLY" ? " selected" : "") + '>🏛 WEEKLY</option>' +
+                  '<option value="MONTHLY"' + (row.side === "MONTHLY" ? " selected" : "") + '>📅 MONTHLY</option>' +
+                  '<option value="SYSTEM"' + (row.side === "SYSTEM" ? " selected" : "") + '>⚙ SYSTEM</option>' +
+                  '<option value="BUY"' + (row.side === "BUY" ? " selected" : "") + '>BUY</option>' +
+                  '<option value="SELL"' + (row.side === "SELL" ? " selected" : "") + '>SELL</option>' +
+                  '<option value="NOTE"' + (row.side === "NOTE" ? " selected" : "") + '>NOTE</option>' +
+                '</select>' +
+              '</td>' +
+              '<td><input class="j-input mono" data-row="' + escapeHtml(row.id) + '" data-field="result" value="' + escapeHtml(row.result) + '" placeholder="+$210 • DD -0.28%" /></td>' +
+              '<td>' +
+                '<select class="j-select" data-row="' + escapeHtml(row.id) + '" data-field="discipline">' +
+                  '<option value="Tuân thủ 100%"' + (row.discipline === "Tuân thủ 100%" ? " selected" : "") + '>Tuân thủ 100%</option>' +
+                  '<option value="Bình tĩnh"' + (row.discipline === "Bình tĩnh" ? " selected" : "") + '>Bình tĩnh</option>' +
+                  '<option value="Cần rút kinh nghiệm"' + (row.discipline === "Cần rút kinh nghiệm" ? " selected" : "") + '>Cần rút KN</option>' +
+                  '<option value="FOMO / Vi phạm"' + (row.discipline === "FOMO / Vi phạm" ? " selected" : "") + '>FOMO / Vi phạm</option>' +
+                '</select>' +
+              '</td>' +
+              '<td><textarea class="j-textarea" data-row="' + escapeHtml(row.id) + '" data-field="note" placeholder="Tổng kết tuần, lý do vào lệnh, bài học...">' + escapeHtml(row.note) + '</textarea></td>' +
+              '<td>' +
+                '<div class="j-img-cell">' +
+                  imgBlock +
+                  '<div class="j-img-actions">' +
+                    '<button type="button" class="j-mini-btn' + (isPasteArmed ? " paste-armed" : "") + '" data-arm-paste="' + escapeHtml(row.id) + '" title="Bấm rồi nhấn Ctrl+V để dán ảnh">' + (isPasteArmed ? "Ctrl+V..." : "📋 Dán ảnh") + '</button>' +
+                    '<button type="button" class="j-mini-btn" data-upload-img="' + escapeHtml(row.id) + '" title="Chọn file ảnh từ máy">📁</button>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              customCells +
+              '<td>' +
+                '<div class="j-row-actions">' +
+                  '<button type="button" class="j-mini-btn" data-ins-above="' + realIdx + '" title="Chèn dòng phía trên">↑+</button>' +
+                  '<button type="button" class="j-mini-btn" data-ins-below="' + realIdx + '" title="Chèn dòng phía dưới">↓+</button>' +
+                  '<button type="button" class="j-mini-btn" style="color:#FF6B6B;" data-del-row="' + escapeHtml(row.id) + '" title="Xóa dòng này">✕</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        });
+
+        el.journalTableBody.innerHTML = bodyHtml.join("");
+        if (state.lang !== "mixed") sweepTranslateDOM(state.lang);
+      };
+
+      // Bổ sung từ điển EN cho V17.5
+      const V17_5_EN_ADDITIONS = [
+        ["📎 Đính kèm Ảnh / Excel / PDF / TXT", "📎 Attach Images / Excel / PDF / TXT"],
+        ["file (Tối đa 10)", "files (Max 10)"],
+        ["✕ Bỏ hết", "✕ Clear All"],
+        ["+ Tổng kết tuần", "+ Weekly Review"],
+        ["🏛 Tổng", "🏛 Portfolio"],
+        ["🎯 Lẻ", "🎯 Single"],
+        ["Tất cả", "All"],
+        ["Kỳ tổng kết / Mã • Slot", "Period / Symbol • Slot"],
+        ["Kết quả (P&L / DD)", "Result (P&L / DD)"]
+      ];
+      V17_5_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
+      SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
+
+      // Khởi tạo hiển thị bộ đếm file ban đầu
+      renderPendingAttachChips("price");
+      renderPendingAttachChips("time");
 
     })();
   </script>
