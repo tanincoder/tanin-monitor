@@ -7878,6 +7878,7 @@
         const holeBg = isLight ? "#FFFFFF" : (state.theme === "darkblue" ? "#0C1A30" : "#0E1522");
         const legTxt = isLight ? "#0F172A" : "#E2E8F0";
         const palette = ["#00E676", "#00BFFF", "#F59E0B", "#A78BFA", "#34D399", "#64748B"];
+        const lightTextPalette = ["#15803D", "#0284C7", "#D97706", "#7C3AED", "#059669", "#475569"];
         const r = Math.min(h * 0.42, w * 0.24);
         const cx = r + 18;
         const cy = h / 2;
@@ -7888,11 +7889,15 @@
           const slice = (g.net / sumPos) * Math.PI * 2;
           const isAct = (state.selectedDonutIdx === idx || state.hoverDonutIdx === idx);
           const rad = isAct ? (r + 5) : r;
+          const sliceColor = g.isOther ? "#64748B" : palette[idx % palette.length];
+          const sliceTextColor = g.isOther
+            ? (isLight ? "#475569" : "#94A3B8")
+            : (isLight ? lightTextPalette[idx % lightTextPalette.length] : sliceColor);
           c.beginPath();
           c.moveTo(cx, cy);
           c.arc(cx, cy, rad, startAngle, startAngle + slice);
           c.closePath();
-          c.fillStyle = g.isOther ? "#64748B" : palette[idx % palette.length];
+          c.fillStyle = sliceColor;
           c.globalAlpha = (state.selectedDonutIdx >= 0 && !isAct) ? 0.45 : 1.0;
           c.fill();
           if (isAct) {
@@ -7903,7 +7908,8 @@
           c.globalAlpha = 1.0;
           state.donutSlices.push({
             cx, cy, r, startAngle, endAngle: startAngle + slice,
-            symbol: g.symbol, net: g.net, pct: (g.net / sumPos) * 100
+            symbol: g.symbol, net: g.net, pct: (g.net / sumPos) * 100,
+            color: sliceColor, textColor: sliceTextColor
           });
           startAngle += slice;
         });
@@ -7918,13 +7924,15 @@
         c.textBaseline = "middle";
         if (focusIdx >= 0 && state.donutSlices[focusIdx]) {
           const sl = state.donutSlices[focusIdx];
-          c.fillStyle = isLight ? "#0284C7" : "#00E676";
+          c.fillStyle = sl.textColor;
           c.font = "700 11.5px ui-monospace, Consolas, monospace";
           c.fillText("+$" + sl.net.toFixed(0), cx, cy - 5);
           c.fillStyle = isLight ? "#475569" : "#94A3B8";
           c.font = "700 9.5px ui-monospace, Consolas, monospace";
           c.fillText(sl.symbol + " " + sl.pct.toFixed(1) + "%", cx, cy + 9);
           el4.donutHoverTip.textContent = sl.symbol + ": +$" + sl.net.toFixed(2) + " (" + sl.pct.toFixed(1) + "%)";
+          el4.donutHoverTip.style.color = sl.textColor;
+          el4.donutHoverTip.style.borderColor = sl.color;
           el4.donutHoverTip.classList.remove("hidden");
         } else {
           c.fillStyle = totalNet >= 0 ? (isLight ? "#15803D" : "#00E676") : "#FF5252";
@@ -7947,9 +7955,13 @@
           const g = posGroups[i];
           const pct = (g.net / sumPos) * 100;
           const y = startY + i * lineH;
-          c.fillStyle = g.isOther ? "#64748B" : palette[i % palette.length];
+          const legColor = g.isOther ? "#64748B" : palette[i % palette.length];
+          const legActiveTxt = g.isOther
+            ? (isLight ? "#475569" : "#94A3B8")
+            : (isLight ? lightTextPalette[i % lightTextPalette.length] : legColor);
+          c.fillStyle = legColor;
           c.fillRect(legX, y - 4, 8, 8);
-          c.fillStyle = (focusIdx === i) ? (isLight ? "#0284C7" : "#00BFFF") : legTxt;
+          c.fillStyle = (focusIdx === i) ? legActiveTxt : legTxt;
           c.fillText(g.symbol.slice(0, 7) + " " + pct.toFixed(1) + "%", legX + 13, y);
         }
       };
