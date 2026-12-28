@@ -1,51 +1,44 @@
-// Tanin Coder Monitor — Service Worker V17.1 (Offline-First PWA)
-const CACHE_NAME = "tanin-monitor-v17-1";
-const APP_SHELL = [
+// Tanin Coder Monitor — Service Worker (V17.7 Network-First Auto-Update)
+const CACHE_NAME = "tanin-monitor-v17.7";
+const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+  );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k.startsWith("tanin-monitor-") && k !== CACHE_NAME)
-          .map((k) => caches.delete(k))
-      )
-    )
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
-  // Chỉ cache file giao diện cùng domain (GitHub Pages); các API ngoài (GitHub Gist, Telegram, TradingView, FF) để đi thẳng mạng
+
+  // Không cache API bên ngoài (GitHub Gist, Telegram, Forex Factory, FTMO, TradingView)
   if (url.origin !== self.location.origin) return;
 
-  // Network-First: có mạng luôn lấy bản mới nhất từ GitHub Pages & cập nhật cache; mất mạng lấy ngay từ cache
+  // Network-First: luôn ưu tiên lấy bản mới nhất từ GitHub Pages; mất mạng mới lấy từ Cache
   event.respondWith(
-    fetch(req)
-      .then((networkResp) => {
-        if (networkResp && networkResp.status === 200) {
-          const copy = networkResp.clone();
+    fetch(req, { cache: "no-store" })
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
-        return networkResp;
+        return res;
       })
-      .catch(() =>
-        caches.match(req).then((cached) => cached || caches.match("./index.html"))
-      )
+      .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
   );
 });
