@@ -3451,7 +3451,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.2</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.3</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -10324,7 +10324,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.2", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.3", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -11033,7 +11033,7 @@
 
 
       // =========================================================================
-      // ===== NÂNG CẤP V18.2: MT5 RAY LINES + DASH/DASH-DOT + SMART CALLOUT =====
+      // ===== NÂNG CẤP V18.3: ALL-DASH RAYS UNDER LABELS + SL/TP ANCHOR DOTS =====
       // =========================================================================
       const lwState = {
         chart: null,
@@ -11766,63 +11766,67 @@
           ctx.restore();
         }
 
-        const paneView = {
-          zOrder: () => "top",
+        function drawAnchorDot(ctx, x, y, color, bgChart) {
+          if (x === null || y === null || !isFinite(x) || !isFinite(y)) return;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = bgChart;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function computeAnchorCoords() {
+          if (!_chart || !_series) return null;
+          const timeScale = _chart.timeScale();
+          const bars = cfg.bars;
+          if (!Array.isArray(bars) || !bars.length) return null;
+
+          let xEntry = timeScale.logicalToCoordinate(cfg.entryIndex);
+          if ((xEntry === null || !isFinite(xEntry)) && cfg.entryTime) {
+            xEntry = timeScale.timeToCoordinate(cfg.entryTime);
+          }
+          if (xEntry === null || !isFinite(xEntry)) return null;
+
+          const yEntry = cfg.pOpen > 0 ? _series.priceToCoordinate(cfg.pOpen) : null;
+          const ySl    = cfg.pSl   > 0 ? _series.priceToCoordinate(cfg.pSl)   : null;
+          const yTp    = cfg.pTp   > 0 ? _series.priceToCoordinate(cfg.pTp)   : null;
+          const yClose = (cfg.isClosed && cfg.pClose > 0) ? _series.priceToCoordinate(cfg.pClose) : null;
+
+          let xClose = null;
+          if (cfg.isClosed && cfg.closeIndex >= 0) {
+            xClose = timeScale.logicalToCoordinate(cfg.closeIndex);
+          }
+          return { timeScale, bars, xEntry, yEntry, ySl, yTp, xClose, yClose };
+        }
+
+        // TẦNG DƯỚI (zOrder: "bottom"): Vẽ toàn bộ tia lệnh nét Dash [6, 4]
+        // Nằm dưới hẳn hộp Label TP / BUY / SL bên phải và dưới cụm nến — đụng Label là ẩn gọn dưới Label
+        const rayPaneView = {
+          zOrder: () => "bottom",
           renderer: () => ({
             draw: (target) => {
               target.useMediaCoordinateSpace((scope) => {
-                if (!_chart || !_series) return;
+                const pos = computeAnchorCoords();
+                if (!pos) return;
                 const ctx = scope.context;
                 const w = scope.mediaSize.width;
-                const h = scope.mediaSize.height;
-                const timeScale = _chart.timeScale();
-                const bars = cfg.bars;
-                if (!Array.isArray(bars) || !bars.length) return;
+                const { xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
 
-                let xEntry = timeScale.logicalToCoordinate(cfg.entryIndex);
-                if ((xEntry === null || !isFinite(xEntry)) && cfg.entryTime) {
-                  xEntry = timeScale.timeToCoordinate(cfg.entryTime);
-                }
-                if (xEntry === null || !isFinite(xEntry)) return;
-
-                const yEntry = cfg.pOpen > 0 ? _series.priceToCoordinate(cfg.pOpen) : null;
-                const ySl    = cfg.pSl   > 0 ? _series.priceToCoordinate(cfg.pSl)   : null;
-                const yTp    = cfg.pTp   > 0 ? _series.priceToCoordinate(cfg.pTp)   : null;
-                const yClose = (cfg.isClosed && cfg.pClose > 0) ? _series.priceToCoordinate(cfg.pClose) : null;
-
-                let xClose = null;
-                if (cfg.isClosed && cfg.closeIndex >= 0) {
-                  xClose = timeScale.logicalToCoordinate(cfg.closeIndex);
-                }
-
-                // 1. Vẽ các đường mức lệnh BẮT NGUỒN từ đúng cây nến vào lệnh kéo sang phải tới bảng giá
-                const horizLines = [];
                 if (xEntry <= w + 2) {
                   const rayX = Math.max(0, xEntry);
-
-                  // Đường vào lệnh BUY/SELL: Nét gạch đứt [6, 4] (phân biệt hẳn với đường giá chấm chấm)
-                  if (yEntry !== null) {
-                    drawRay(ctx, rayX, w, yEntry, cfg.entryColor, [6, 4], 0.95);
-                    horizLines.push({ y: yEntry, startX: rayX });
-                  }
-                  // Đường SL (đỏ): Nét gạch-chấm-gạch-chấm [10, 4, 2, 4] chuẩn MT5
-                  if (ySl !== null) {
-                    drawRay(ctx, rayX, w, ySl, cfg.slColor, [10, 4, 2, 4], 0.95);
-                    horizLines.push({ y: ySl, startX: rayX });
-                  }
-                  // Đường TP (xanh lá): Nét gạch-chấm-gạch-chấm [10, 4, 2, 4] chuẩn MT5
-                  if (yTp !== null) {
-                    drawRay(ctx, rayX, w, yTp, cfg.tpColor, [10, 4, 2, 4], 0.95);
-                    horizLines.push({ y: yTp, startX: rayX });
-                  }
+                  if (yEntry !== null) drawRay(ctx, rayX, w, yEntry, cfg.entryColor, [6, 4], 0.95);
+                  if (ySl !== null)    drawRay(ctx, rayX, w, ySl,    cfg.slColor,    [6, 4], 0.95);
+                  if (yTp !== null)    drawRay(ctx, rayX, w, yTp,    cfg.tpColor,    [6, 4], 0.95);
                 }
 
-                // Đường CLOSE (cho lệnh đã đóng): Bắt nguồn từ nến chốt lệnh kéo sang bảng giá + đoạn nối mờ Entry->Close
                 if (cfg.isClosed && yClose !== null) {
                   const cRayX = (xClose !== null && isFinite(xClose)) ? Math.max(0, xClose) : Math.max(0, xEntry);
                   if (xClose === null || xClose <= w + 2) {
                     drawRay(ctx, cRayX, w, yClose, cfg.closeLineColor, [6, 4], 0.85);
-                    horizLines.push({ y: yClose, startX: cRayX });
                   }
                   if (xClose !== null && isFinite(xClose) && yEntry !== null && Math.abs(xClose - xEntry) > 3) {
                     ctx.save();
@@ -11837,8 +11841,47 @@
                     ctx.restore();
                   }
                 }
+              });
+            }
+          })
+        };
 
-                // 2. Vẽ hộp nhãn thông minh tự động né cụm nến & đường SL/TP
+        // TẦNG TRÊN (zOrder: "top"): Vẽ điểm neo tròn (Entry / SL đỏ / TP xanh lá) + Hộp nhãn tự né nến
+        const calloutPaneView = {
+          zOrder: () => "top",
+          renderer: () => ({
+            draw: (target) => {
+              target.useMediaCoordinateSpace((scope) => {
+                const pos = computeAnchorCoords();
+                if (!pos) return;
+                const ctx = scope.context;
+                const w = scope.mediaSize.width;
+                const h = scope.mediaSize.height;
+                const { timeScale, bars, xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
+
+                const horizLines = [];
+                if (xEntry <= w + 2) {
+                  const rayX = Math.max(0, xEntry);
+                  if (yEntry !== null) horizLines.push({ y: yEntry, startX: rayX });
+                  if (ySl !== null)    horizLines.push({ y: ySl,    startX: rayX });
+                  if (yTp !== null)    horizLines.push({ y: yTp,    startX: rayX });
+                }
+                if (cfg.isClosed && yClose !== null) {
+                  const cRayX = (xClose !== null && isFinite(xClose)) ? Math.max(0, xClose) : Math.max(0, xEntry);
+                  horizLines.push({ y: yClose, startX: cRayX });
+                }
+
+                // Điểm neo tròn ngay đầu tia SL (đỏ) và TP (xanh lá) cùng trục dọc với nến vào lệnh
+                if (xEntry >= -6 && xEntry <= w + 6) {
+                  if (ySl !== null && ySl >= -6 && ySl <= h + 6) {
+                    drawAnchorDot(ctx, xEntry, ySl, cfg.slColor, cfg.bgChart);
+                  }
+                  if (yTp !== null && yTp >= -6 && yTp <= h + 6) {
+                    drawAnchorDot(ctx, xEntry, yTp, cfg.tpColor, cfg.bgChart);
+                  }
+                }
+
+                // Hộp nhãn nổi thông minh tự né cụm nến & chấm neo Entry / Close
                 const placedRects = [];
                 if (yEntry !== null && xEntry >= -18 && xEntry <= w + 18) {
                   const boxes = collectNearbyCandleBoxes(timeScale, _series, bars, xEntry, 175, cfg.isArea);
@@ -11883,7 +11926,7 @@
           },
           updateAllViews() {},
           paneViews() {
-            return [paneView];
+            return [rayPaneView, calloutPaneView];
           }
         };
       }
