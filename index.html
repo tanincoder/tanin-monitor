@@ -3293,6 +3293,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V17.7</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -10113,10 +10114,23 @@
         refreshOfflineCloudPill();
       }, 350);
 
-      // Đăng ký Service Worker (PWA Offline Shell)
+      // Đăng ký Service Worker (V17.7: Network-First & Tự động cập nhật bản mới nhất)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+          });
+          navigator.serviceWorker.register("./sw.js?v=17.7", { updateViaCache: "none" })
+            .then((reg) => {
+              reg.update().catch(() => {});
+              setInterval(() => {
+                if (navigator.onLine) reg.update().catch(() => {});
+              }, 30 * 60 * 1000);
+            })
+            .catch(() => {});
         });
       }
 
