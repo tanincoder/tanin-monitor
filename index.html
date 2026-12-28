@@ -2896,12 +2896,12 @@
       color: #00BFFF;
     }
     .lw-side-pill.sell {
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-      color: #F59E0B;
+      background: rgba(255, 82, 82, 0.16);
+      border: 1px solid rgba(255, 82, 82, 0.52);
+      color: #FF5252;
     }
     body.theme-light .lw-side-pill.buy { color: #0284C7; border-color: #0284C7; }
-    body.theme-light .lw-side-pill.sell { color: #D97706; border-color: #D97706; }
+    body.theme-light .lw-side-pill.sell { color: #DC2626; border-color: #DC2626; }
 
     .lw-kv-pill {
       display: inline-flex;
@@ -2916,14 +2916,14 @@
       white-space: nowrap;
     }
     .lw-kv-pill strong { font-weight: 700; }
-    .lw-kv-entry-buy strong { color: #00BFFF; }
-    .lw-kv-entry-sell strong { color: #F59E0B; }
-    .lw-kv-sl strong { color: #FF5252; }
-    .lw-kv-tp strong { color: #00E676; }
-    body.theme-light .lw-kv-entry-buy strong { color: #0284C7; }
-    body.theme-light .lw-kv-entry-sell strong { color: #D97706; }
-    body.theme-light .lw-kv-sl strong { color: #DC2626; }
-    body.theme-light .lw-kv-tp strong { color: #15803D; }
+    .lw-kv-entry-buy strong,
+    .lw-kv-entry-sell strong { color: #00FF00; }
+    .lw-kv-sl strong,
+    .lw-kv-tp strong { color: #FF5252; }
+    body.theme-light .lw-kv-entry-buy strong,
+    body.theme-light .lw-kv-entry-sell strong { color: #16A34A; }
+    body.theme-light .lw-kv-sl strong,
+    body.theme-light .lw-kv-tp strong { color: #DC2626; }
 
     .lw-chart-host {
       position: relative;
@@ -3451,7 +3451,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.3</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.4</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -10324,7 +10324,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.3", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.4", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -11033,7 +11033,7 @@
 
 
       // =========================================================================
-      // ===== NÂNG CẤP V18.3: ALL-DASH RAYS UNDER LABELS + SL/TP ANCHOR DOTS =====
+      // ===== NÂNG CẤP V18.4: STRICT BUY-BELOW / SELL-ABOVE + MT5 DEFAULT COLORS =====
       // =========================================================================
       const lwState = {
         chart: null,
@@ -11574,15 +11574,17 @@
         }
 
         function drawSmartCallout(ctx, w, h, opts, boxes, horizLines, placedRects) {
-          const { ax, ay, text, color, preferBelow, bgPill, bgChart, isLight } = opts;
+          const { ax, ay, text, color, dotColor, lockSide, bgPill, bgChart, isLight } = opts;
           if (ax === null || ay === null || !isFinite(ax) || !isFinite(ay)) return;
           if (ax < -18 || ax > w + 18 || ay < -10 || ay > h + 10) return;
 
-          // 1. Vẽ chấm neo chính xác tuyệt đối ngay mức giá vào lệnh / chốt lệnh
+          const isAbove = (lockSide === "above"); // SELL luôn nằm TRÊN chỉa XUỐNG; BUY luôn nằm DƯỚI chỉa LÊN
+
+          // 1. Vẽ chấm neo chính xác ngay đường Entry / Close (Entry luôn màu xanh Lime chuẩn MT5)
           ctx.save();
           ctx.beginPath();
           ctx.arc(ax, ay, 4, 0, Math.PI * 2);
-          ctx.fillStyle = color;
+          ctx.fillStyle = dotColor || color;
           ctx.fill();
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = bgChart;
@@ -11595,11 +11597,12 @@
           const textW = ctx.measureText(text).width;
           const pillW = Math.ceil(textW + 16);
           const pillH = 22;
-          const margin = 8;
+          const margin = 6;
+          const minGap = 14; // Khoảng cách tối thiểu giữa hộp nhãn và chấm neo để mũi tên luôn chỉa rõ 1 hướng
 
-          // Tìm vùng bao của cụm nến trực tiếp nằm dưới / trên vị trí ngang của hộp nhãn
-          let envTop = ay - 14;
-          let envBot = ay + 14;
+          // Quét vùng bao thân/râu cụm nến quanh trục dọc của hộp nhãn
+          let envTop = ay - 10;
+          let envBot = ay + 10;
           for (let i = 0; i < boxes.length; i++) {
             const cb = boxes[i];
             if (cb.x2 >= ax - pillW * 0.55 - 6 && cb.x1 <= ax + pillW * 0.55 + 6) {
@@ -11609,40 +11612,43 @@
           }
 
           const clampX = (x) => Math.max(margin, Math.min(w - pillW - margin, x));
-          const clampY = (y) => Math.max(margin, Math.min(h - pillH - margin, y));
+          const minYAllowed = isAbove ? margin : Math.min(h - pillH - margin, ay + minGap);
+          const maxYAllowed = isAbove ? Math.max(margin, ay - pillH - minGap) : (h - pillH - margin);
+          const clampStrictY = (y) => Math.max(minYAllowed, Math.min(maxYAllowed, y));
 
           const xCenter = clampX(ax - pillW / 2);
-          const xLeft   = clampX(ax - pillW - 18);
-          const xRight  = clampX(ax + 18);
+          const xLeft   = clampX(ax - pillW - 14);
+          const xRight  = clampX(ax + 14);
 
-          // Danh sách vị trí ứng viên: ưu tiên khoảng trống sạch phía dưới / phía trên cụm nến, sau đó lệch trái/phải
-          const pBelow = preferBelow ? 0 : 12;
-          const pAbove = preferBelow ? 12 : 0;
-          const candidates = [
-            { x: xCenter, y: envBot + 14,          pref: pBelow },
-            { x: xCenter, y: envTop - pillH - 14,  pref: pAbove },
-            { x: xCenter, y: envBot + 40,          pref: pBelow + 18 },
-            { x: xCenter, y: envTop - pillH - 40,  pref: pAbove + 18 },
-            { x: xLeft,   y: envTop - pillH - 12,  pref: pAbove + 22 },
-            { x: xLeft,   y: envBot + 12,          pref: pBelow + 22 },
-            { x: xRight,  y: envTop - pillH - 12,  pref: pAbove + 24 },
-            { x: xRight,  y: envBot + 12,          pref: pBelow + 24 },
-            { x: xLeft,   y: ay - pillH / 2,       pref: 30 },
-            { x: xRight,  y: ay - pillH / 2,       pref: 32 },
-            { x: xCenter, y: envTop - pillH - 68,  pref: 36 },
-            { x: xCenter, y: envBot + 68,          pref: 36 }
-          ];
-
-          // Thêm ứng viên ở giữa khoảng trống giữa cụm nến và các đường TP/SL nếu rộng rãi
-          for (let k = 0; k < horizLines.length; k++) {
-            const ly = horizLines[k].y;
-            if (ly !== null && isFinite(ly)) {
-              if (ly < envTop - pillH - 20) {
-                candidates.push({ x: xCenter, y: (envTop + ly) / 2 - pillH / 2, pref: pAbove + 8 });
-              } else if (ly > envBot + pillH + 20) {
-                candidates.push({ x: xCenter, y: (envBot + ly) / 2 - pillH / 2, pref: pBelow + 8 });
-              }
+          // Danh sách vị trí ứng viên KHÓA CỨNG 1 PHÍA:
+          // - SELL (above): chỉ đẩy cao lên trên đỉnh cụm nến (hoặc cao hơn nữa nếu dính nến), tuyệt đối không nhảy xuống dưới
+          // - BUY  (below): chỉ hạ sâu xuống dưới đáy cụm nến (hoặc sâu hơn nữa nếu dính nến), tuyệt đối không nhảy lên trên
+          const candidates = [];
+          const stepOffsets = [14, 28, 46, 68, 94, 124, 158];
+          if (isAbove) {
+            const baseTop = Math.min(ay - pillH - minGap, envTop - pillH - 12);
+            for (let s = 0; s < stepOffsets.length; s++) {
+              const off = stepOffsets[s] - 14;
+              candidates.push({ x: xCenter, y: baseTop - off, pref: s * 5 });
             }
+            candidates.push({ x: xLeft,  y: baseTop,      pref: 16 });
+            candidates.push({ x: xRight, y: baseTop,      pref: 18 });
+            candidates.push({ x: xLeft,  y: baseTop - 26, pref: 24 });
+            candidates.push({ x: xRight, y: baseTop - 26, pref: 26 });
+            candidates.push({ x: xCenter, y: ay - pillH - minGap, pref: 2 });
+            candidates.push({ x: xCenter, y: margin + 2,  pref: 45 });
+          } else {
+            const baseBot = Math.max(ay + minGap, envBot + 12);
+            for (let s = 0; s < stepOffsets.length; s++) {
+              const off = stepOffsets[s] - 14;
+              candidates.push({ x: xCenter, y: baseBot + off, pref: s * 5 });
+            }
+            candidates.push({ x: xLeft,  y: baseBot,      pref: 16 });
+            candidates.push({ x: xRight, y: baseBot,      pref: 18 });
+            candidates.push({ x: xLeft,  y: baseBot + 26, pref: 24 });
+            candidates.push({ x: xRight, y: baseBot + 26, pref: 26 });
+            candidates.push({ x: xCenter, y: ay + minGap, pref: 2 });
+            candidates.push({ x: xCenter, y: h - pillH - margin - 2, pref: 45 });
           }
 
           let best = null;
@@ -11652,12 +11658,12 @@
             const cand = candidates[c];
             const bx = clampX(cand.x);
             const rawY = cand.y;
-            const outOfBounds = (rawY < margin || rawY + pillH > h - margin);
-            const by = clampY(rawY);
+            const outOfBounds = (rawY < minYAllowed - 2 || rawY > maxYAllowed + 2);
+            const by = clampStrictY(rawY);
 
-            let score = cand.pref + (outOfBounds ? 4000 : 0);
+            let score = cand.pref + (outOfBounds ? 180 : 0);
 
-            // Phạt cực nặng nếu đè lên bất kỳ thân/râu nến nào
+            // Phạt cực nặng nếu đè lên bất kỳ thân/râu nến nào -> tự động đẩy cao hơn (SELL) hoặc hạ sâu hơn (BUY)
             const padBox = 4;
             for (let i = 0; i < boxes.length; i++) {
               const cb = boxes[i];
@@ -11665,7 +11671,7 @@
                   by + pillH + padBox > cb.y1 && by - padBox < cb.y2) {
                 const ox = Math.min(bx + pillW, cb.x2) - Math.max(bx, cb.x1);
                 const oy = Math.min(by + pillH, cb.y2) - Math.max(by, cb.y1);
-                score += 1200 + Math.max(0, ox) * Math.max(0, oy);
+                score += 1800 + Math.max(0, ox) * Math.max(0, oy) * 2;
               }
             }
 
@@ -11674,24 +11680,24 @@
               const hl = horizLines[k];
               if (hl.y !== null && isFinite(hl.y) && bx + pillW >= hl.startX - 4) {
                 if (hl.y >= by - 5 && hl.y <= by + pillH + 5) {
-                  score += 320;
+                  score += 360;
                 }
               }
             }
 
-            // Phạt cực nặng nếu đè lên hộp nhãn khác (VD: nhãn CLOSE đè lên nhãn BUY)
+            // Phạt cực nặng nếu đè lên hộp nhãn khác
             for (let p = 0; p < placedRects.length; p++) {
               const pr = placedRects[p];
               if (bx + pillW + 6 > pr.x && bx - 6 < pr.x + pr.w &&
                   by + pillH + 6 > pr.y && by - 6 < pr.y + pr.h) {
-                score += 3000;
+                score += 3500;
               }
             }
 
-            // Ưu tiên điểm gần điểm neo nhất trong số các vị trí sạch 0 va chạm
+            // Trong các vị trí sạch không dính nến, chọn vị trí gần điểm neo nhất
             const cx = bx + pillW / 2;
             const cy = by + pillH / 2;
-            score += 0.35 * Math.hypot(cx - ax, cy - ay);
+            score += 0.30 * Math.hypot(cx - ax, cy - ay);
 
             if (score < bestScore) {
               bestScore = score;
@@ -11702,39 +11708,32 @@
           if (!best) { ctx.restore(); return; }
           placedRects.push(best);
 
-          // 3. Vẽ đường dẫn thanh mảnh + đầu mũi tên chỉ đúng vào điểm neo (ax, ay)
-          const pxCenter = best.x + best.w / 2;
-          const pyCenter = best.y + best.h / 2;
-          let lx = Math.max(best.x + 4, Math.min(best.x + best.w - 4, ax));
-          let ly = pyCenter < ay ? (best.y + best.h) : (pyCenter > ay ? best.y : pyCenter);
-          if (best.y <= ay && ay <= best.y + best.h) {
-            ly = ay;
-            lx = (pxCenter < ax) ? (best.x + best.w) : best.x;
-          }
+          // 3. Vẽ đường dẫn thanh mảnh + mũi tên chỉ thẳng 1 chiều từ hộp nhãn vào chấm neo
+          const lx = Math.max(best.x + 5, Math.min(best.x + best.w - 5, ax));
+          const ly = isAbove ? (best.y + best.h) : best.y;
 
           const dx = ax - lx;
           const dy = ay - ly;
           const dist = Math.hypot(dx, dy);
-          if (dist > 7) {
+          if (dist > 6) {
             const ux = dx / dist;
             const uy = dy / dist;
             const tipX = ax - ux * 5.5;
             const tipY = ay - uy * 5.5;
 
             ctx.strokeStyle = color;
-            ctx.lineWidth = 1.1;
-            ctx.globalAlpha = 0.85;
+            ctx.lineWidth = 1.15;
+            ctx.globalAlpha = 0.88;
             ctx.setLineDash([]);
             ctx.beginPath();
             ctx.moveTo(lx, ly);
             ctx.lineTo(tipX, tipY);
             ctx.stroke();
 
-            // Mũi tên nhỏ sắc nét chỉ vào chấm neo
             const headLen = 5.5;
             const ang = Math.atan2(dy, dx);
             ctx.fillStyle = color;
-            ctx.globalAlpha = 0.95;
+            ctx.globalAlpha = 0.96;
             ctx.beginPath();
             ctx.moveTo(tipX, tipY);
             ctx.lineTo(tipX - headLen * Math.cos(ang - 0.45), tipY - headLen * Math.sin(ang - 0.45));
@@ -11743,9 +11742,9 @@
             ctx.fill();
           }
 
-          // 4. Vẽ hộp nhãn nổi bo góc mềm, đổ bóng nhẹ, cực dịu mắt
+          // 4. Vẽ hộp nhãn nổi bo góc mềm (BUY = Xanh dương, SELL = Đỏ)
           ctx.globalAlpha = 1;
-          ctx.shadowColor = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(0, 0, 0, 0.55)";
+          ctx.shadowColor = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(0, 0, 0, 0.58)";
           ctx.shadowBlur = 8;
           ctx.shadowOffsetY = 2;
           roundRectPath(ctx, best.x, best.y, best.w, best.h, 5);
@@ -11755,7 +11754,7 @@
           ctx.shadowColor = "transparent";
           ctx.shadowBlur = 0;
           ctx.shadowOffsetY = 0;
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.25;
           ctx.strokeStyle = color;
           ctx.stroke();
 
@@ -11881,7 +11880,7 @@
                   }
                 }
 
-                // Hộp nhãn nổi thông minh tự né cụm nến & chấm neo Entry / Close
+                // Hộp nhãn nổi khóa cứng 1 phía (BUY luôn nằm DƯỚI chỉa lên, SELL luôn nằm TRÊN chỉa xuống)
                 const placedRects = [];
                 if (yEntry !== null && xEntry >= -18 && xEntry <= w + 18) {
                   const boxes = collectNearbyCandleBoxes(timeScale, _series, bars, xEntry, 175, cfg.isArea);
@@ -11889,8 +11888,9 @@
                     ax: xEntry,
                     ay: yEntry,
                     text: cfg.entryLabel,
-                    color: cfg.entryColor,
-                    preferBelow: cfg.isBuy,
+                    color: cfg.badgeColor,
+                    dotColor: cfg.entryColor,
+                    lockSide: cfg.isBuy ? "below" : "above",
                     bgPill: cfg.bgPill,
                     bgChart: cfg.bgChart,
                     isLight: cfg.isLight
@@ -11904,7 +11904,8 @@
                     ay: yClose,
                     text: cfg.closeLabel,
                     color: cfg.closeBadgeColor,
-                    preferBelow: !cfg.isBuy,
+                    dotColor: cfg.closeBadgeColor,
+                    lockSide: cfg.isBuy ? "above" : "below",
                     bgPill: cfg.bgPill,
                     bgChart: cfg.bgChart,
                     isLight: cfg.isLight
@@ -11970,7 +11971,7 @@
               if (lv > maxV) maxV = lv;
             }
           });
-          const pad = Math.max((maxV - minV) * 0.08, minMove * 8);
+          const pad = Math.max((maxV - minV) * 0.11, minMove * 10);
           return { priceRange: { minValue: minV - pad, maxValue: maxV + pad } };
         };
 
@@ -11997,12 +11998,12 @@
           series.setData(areaData);
         } else {
           series = chart.addCandlestickSeries({
-            upColor:         isLight ? "#16A34A" : "#00E676",
-            downColor:       isLight ? "#DC2626" : "#FF5252",
-            borderUpColor:   isLight ? "#16A34A" : "#00E676",
-            borderDownColor: isLight ? "#DC2626" : "#FF5252",
-            wickUpColor:     isLight ? "#16A34A" : "#00E676",
-            wickDownColor:   isLight ? "#DC2626" : "#FF5252",
+            upColor:         "#1E90FF",
+            downColor:       "#FFFFFF",
+            borderUpColor:   "#1E90FF",
+            borderDownColor: isLight ? "#334155" : "#FFFFFF",
+            wickUpColor:     "#1E90FF",
+            wickDownColor:   isLight ? "#334155" : "#FFFFFF",
             priceLineVisible: true,
             priceLineStyle: dottedStyle,
             priceFormat: { type: "price", precision: digits, minMove: minMove },
@@ -12013,12 +12014,15 @@
 
         const isBuy = String(order.type || "BUY").toUpperCase().includes("BUY");
         const isClosed = (order.sourceTab === "closed");
-        const entryColor = isBuy ? (isLight ? "#0284C7" : "#00BFFF") : (isLight ? "#D97706" : "#F59E0B");
+        // Màu chuẩn MT5 mặc định: Đường Entry (cả BUY & SELL) = Xanh Lime; Đường SL & TP = Đỏ
+        const entryColor = isLight ? "#16A34A" : "#00FF00";
         const slColor    = isLight ? "#DC2626" : "#FF5252";
-        const tpColor    = isLight ? "#15803D" : "#00E676";
+        const tpColor    = isLight ? "#DC2626" : "#FF5252";
+        // Chỉ hộp nhãn Callout đổi màu theo lệnh: BUY = Xanh dương, SELL = Đỏ
+        const badgeColor = isBuy ? (isLight ? "#0284C7" : "#00BFFF") : (isLight ? "#DC2626" : "#FF5252");
         const closeLineColor = isLight ? "#475569" : "#94A3B8";
         const netP = Number(order.profit || 0) + Number(order.commission || 0) + Number(order.swap || 0);
-        const closeBadgeColor = netP >= 0 ? tpColor : slColor;
+        const closeBadgeColor = netP >= 0 ? (isLight ? "#15803D" : "#00E676") : slColor;
 
         const hasPrimitive = (typeof series.attachPrimitive === "function");
 
@@ -12086,6 +12090,7 @@
             pTp,
             pClose,
             entryColor,
+            badgeColor,
             slColor,
             tpColor,
             closeLineColor,
