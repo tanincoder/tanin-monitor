@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#0B0F17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="apple-mobile-web-app-title" content="Tanin Coder" />
+  <meta name="apple-mobile-web-app-title" content="Tanin Monitor" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" defer></script>
-  <title>TANIN CODER MONITOR — Live Darwinex Zero</title>
+  <title>TANIN MONITOR — Live Darwinex Zero</title>
   <style>
     :root {
       --bg-base: #0B0F17;
@@ -2966,6 +2966,49 @@
       gap: 4px;
     }
 
+    /* ===== V19.0: HEADER VERSION BADGE (OPTION C) + ANTI-PASSWORD-POPUP SECRET MASK ===== */
+    .app-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .ver-badge-header {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.45px;
+      line-height: 1;
+      padding: 2.5px 6px;
+      border-radius: 5px;
+      color: #94A3B8;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      user-select: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    body.theme-darkblue .ver-badge-header {
+      color: #A5C4EB;
+      background: rgba(79, 209, 255, 0.08);
+      border-color: rgba(79, 209, 255, 0.28);
+    }
+    body.theme-light .ver-badge-header {
+      color: #475569;
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+    @media (max-width: 767px) {
+      .app-title-row { gap: 6px; }
+      .ver-badge-header { font-size: 9.5px; padding: 2px 5px; }
+    }
+    .secret-mask {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+
     .lw-loading-msg {
       position: absolute;
       inset: 0;
@@ -2999,7 +3042,7 @@
           </svg>
         </div>
         <div>
-          <div class="lock-title">TANIN CODER MONITOR</div>
+          <div class="lock-title">TANIN MONITOR</div>
           <div class="lock-sub">Kết nối riêng tư • Darwinex Zero Live</div>
         </div>
       </div>
@@ -3011,7 +3054,7 @@
 
       <div class="input-group">
         <label class="input-label" for="inputGistId">Mã kết nối (Secret Gist ID hoặc Link)</label>
-        <input id="inputGistId" class="text-input" type="text" placeholder="Ví dụ: 3a06d45f26d4162975..." autocomplete="off" spellcheck="false" />
+        <input id="inputGistId" class="text-input" type="text" placeholder="Ví dụ: 3a06d45f26d4162975..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
       </div>
 
       <div id="lockError" class="lock-error"></div>
@@ -3034,7 +3077,10 @@
           </svg>
         </div>
         <div>
-          <div class="app-title">TANIN CODER MONITOR</div>
+          <div class="app-title-row">
+            <div class="app-title">TANIN MONITOR</div>
+            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.0</span>
+          </div>
           <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
       </div>
@@ -3487,7 +3533,6 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.9</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -3514,7 +3559,7 @@
         Danh sách lệnh đang mở được bảo vệ riêng tư. Nhập mật khẩu (6–50 ký tự) để mở khóa.
       </p>
       <div class="input-group" style="margin-bottom:8px;">
-        <input id="inputPosPw" class="text-input" type="password" minlength="6" maxlength="50" placeholder="Nhập mật khẩu..." autocomplete="off" />
+        <input id="inputPosPw" class="text-input secret-mask" type="text" minlength="6" maxlength="50" placeholder="Nhập mật khẩu..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
       </div>
       <label class="pw-remember-row">
         <input type="checkbox" id="chkRememberPw" checked />
@@ -3618,7 +3663,7 @@
           Dán <strong>GitHub Personal Access Token</strong> (chỉ cần tick quyền <code>gist</code>) để tự động đồng bộ Cảnh báo Giá, Lịch nhắc Thời gian và Nhật ký lên Secret Gist. Đặt nhắc lịch trên Máy 1 rồi tắt máy, Máy 2 vẫn tự bắn Telegram về Điện thoại đúng giờ!
         </p>
         <div style="display:flex;gap:6px;margin-bottom:6px;">
-          <input id="inpGhToken" class="alert-input" style="flex:1;" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+          <input id="inpGhToken" class="alert-input secret-mask" style="flex:1;" type="text" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
           <button id="btnSaveGhToken" class="icon-btn j-btn-primary">💾 Lưu Token</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -3844,14 +3889,14 @@
           <div class="alert-field">
             <label for="inpTgToken">Telegram Bot Token</label>
             <div class="pw-eye-wrap">
-              <input id="inpTgToken" class="alert-input" type="password" placeholder="123456:ABC-DEF..." autocomplete="off" />
+              <input id="inpTgToken" class="alert-input secret-mask" type="text" placeholder="123456:ABC-DEF..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               <button type="button" class="pw-eye-btn" data-eye-target="inpTgToken" title="Hiện / Ẩn mã (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
             </div>
           </div>
           <div class="alert-field">
             <label for="inpTgChatId">Telegram Chat ID</label>
             <div class="pw-eye-wrap">
-              <input id="inpTgChatId" class="alert-input" type="password" placeholder="VD: 987654321" autocomplete="off" />
+              <input id="inpTgChatId" class="alert-input secret-mask" type="text" placeholder="VD: 987654321" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
               <button type="button" class="pw-eye-btn" data-eye-target="inpTgChatId" title="Hiện / Ẩn mã (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
             </div>
           </div>
@@ -5294,7 +5339,7 @@
         showAlertToast("🔔 CẢNH BÁO GIÁ CHẠM MỐC!", bodyMsg, counterLabel);
 
         if (state.tgConfig.token && state.tgConfig.chatId) {
-          sendTelegramPush("🔔 TANIN CODER MONITOR\n" + bodyMsg + "\n[" + counterLabel + "]");
+          sendTelegramPush("🔔 TANIN MONITOR\n" + bodyMsg + "\n[" + counterLabel + "]");
         }
       }
 
@@ -6569,7 +6614,7 @@
         }
         el.tgStatus.style.color = "#00BFFF";
         el.tgStatus.textContent = "Đang gửi tin nhắn thử tới Điện thoại...";
-        const res = await sendTelegramPush("🔔 TANIN CODER MONITOR — Test kết nối Điện thoại thành công! [Đã báo 1/5]");
+        const res = await sendTelegramPush("🔔 TANIN MONITOR — Test kết nối Điện thoại thành công! [Đã báo 1/5]");
         if (res.ok) {
           el.tgStatus.style.color = "#00E676";
           el.tgStatus.textContent = "✓ Đã gửi tin nhắn Telegram thành công!";
@@ -9533,7 +9578,7 @@
       function hideAllSensitiveInputs() {
         document.querySelectorAll(".pw-eye-btn").forEach((btn) => {
           const inp = document.getElementById(btn.dataset.eyeTarget);
-          if (inp) inp.type = "password";
+          if (inp) inp.classList.add("secret-mask");
           btn.innerHTML = SVG_EYE_OFF;
           btn.style.color = "";
         });
@@ -9545,18 +9590,18 @@
           const tid = btn.dataset.eyeTarget;
           const inp = document.getElementById(tid);
           if (!inp) return;
-          if (inp.type === "password") {
-            inp.type = "text";
+          if (inp.classList.contains("secret-mask")) {
+            inp.classList.remove("secret-mask");
             btn.innerHTML = SVG_EYE_ON;
             btn.style.color = "var(--accent-balance)";
             if (eyeTimers[tid]) clearTimeout(eyeTimers[tid]);
             eyeTimers[tid] = setTimeout(() => {
-              inp.type = "password";
+              inp.classList.add("secret-mask");
               btn.innerHTML = SVG_EYE_OFF;
               btn.style.color = "";
             }, 15000);
           } else {
-            inp.type = "password";
+            inp.classList.add("secret-mask");
             btn.innerHTML = SVG_EYE_OFF;
             btn.style.color = "";
             if (eyeTimers[tid]) clearTimeout(eyeTimers[tid]);
@@ -10578,7 +10623,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.9", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.0", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
