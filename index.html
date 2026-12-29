@@ -3009,6 +3009,48 @@
       text-security: disc;
     }
 
+    /* ===== V19.2: CHẾ ĐỘ KHÁCH (PUBLIC INVESTOR VIEW — CHỈ XEM ĐỒ THỊ BALANCE & EQUITY) ===== */
+    .guest-only { display: none !important; }
+    body.guest-mode .guest-only { display: inline-flex !important; }
+    body.guest-mode .card-toggle-badge,
+    body.guest-mode #btnAlerts,
+    body.guest-mode #btnSettings,
+    body.guest-mode #chipPositions,
+    body.guest-mode #cloudStatusPill,
+    body.guest-mode #storageMeter,
+    body.guest-mode #tvToolbar,
+    body.guest-mode #positionsToolbar,
+    body.guest-mode #ffToolbar,
+    body.guest-mode #journalToolbar,
+    body.guest-mode #portfolioToolbar,
+    body.guest-mode #tvStage,
+    body.guest-mode #positionsStage,
+    body.guest-mode #ffStage,
+    body.guest-mode #journalStage,
+    body.guest-mode #portfolioStage,
+    body.guest-mode #posPwModal,
+    body.guest-mode #changePwModal,
+    body.guest-mode #settingsModal,
+    body.guest-mode #alertsModal,
+    body.guest-mode #favModal,
+    body.guest-mode #storageModal {
+      display: none !important;
+    }
+    body.guest-mode .kpi-card.clickable-card {
+      cursor: default !important;
+    }
+    body.guest-mode .ver-badge-header {
+      color: #38BDF8;
+      background: rgba(56, 189, 248, 0.10);
+      border-color: rgba(56, 189, 248, 0.35);
+      letter-spacing: 0.6px;
+    }
+    body.theme-light.guest-mode .ver-badge-header {
+      color: #0284C7;
+      background: #E0F2FE;
+      border-color: #7DD3FC;
+    }
+
     .lw-loading-msg {
       position: absolute;
       inset: 0;
@@ -3079,7 +3121,7 @@
         <div>
           <div class="app-title-row">
             <div class="app-title">TANIN MONITOR</div>
-            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.1</span>
+            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.2</span>
           </div>
           <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
@@ -3097,6 +3139,8 @@
           🔔<span id="bellCountBadge" class="bell-count-badge">1</span>
         </button>
         <button id="btnSettings" class="icon-btn" title="Cài đặt hiển thị &amp; kết nối">⚙</button>
+        <button id="btnGuestLang" class="icon-btn guest-only" title="Chuyển ngôn ngữ / Switch language">🌐 EN</button>
+        <button id="btnGuestTheme" class="icon-btn guest-only" title="Đổi giao diện Sáng / Tối">☀</button>
       </div>
     </header>
 
@@ -3717,6 +3761,30 @@
         <div id="ghTokenStatus" class="tg-status"></div>
       </div>
 
+      <div class="tg-box" style="margin-top:8px;margin-bottom:8px;border-color:rgba(0,230,118,0.32);background:rgba(0,230,118,0.045);">
+        <div class="tg-box-head" style="color:var(--accent-profit);">
+          <span>🌐 Chế độ Khách (Link khoe chỉ xem Đồ thị)</span>
+        </div>
+        <p class="tg-desc">
+          Dán <strong>Public Gist ID riêng</strong> (tạo thêm 1 Gist thứ 2 chỉ dành cho Khách) để gửi link khoe đường cong Balance / Equity — <strong>tuyệt đối không lộ lệnh, nhật ký, cảnh báo hay cài đặt</strong> kể cả khi người rành IT soi mã nguồn.
+        </p>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input id="inpPublicGistId" class="alert-input" style="flex:1;" type="text" placeholder="Dán Public Gist ID riêng cho Khách..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+          <button id="btnSavePublicGist" class="icon-btn j-btn-primary">💾 Lưu ID</button>
+        </div>
+        <label class="pw-remember-row" style="margin:6px 0 8px;font-size:11.5px;">
+          <input type="checkbox" id="chkAutoSyncPublic" checked />
+          <span>Tự động đẩy bản sạch sang Gist Khách mỗi khi đồng bộ</span>
+        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button id="btnPushPublicNow" class="icon-btn" style="border-color:var(--accent-profit);color:var(--accent-profit);">☁ Đẩy bản Khách ngay</button>
+          <button id="btnCopyGuestEn" class="icon-btn" style="border-color:var(--accent-balance);color:var(--accent-balance);">📋 Copy link (EN)</button>
+          <button id="btnCopyGuestVn" class="icon-btn" style="border-color:var(--accent-balance);color:var(--accent-balance);">📋 Copy link (VN)</button>
+          <button id="btnPreviewGuest" class="icon-btn">👁 Xem thử</button>
+        </div>
+        <div id="publicGistStatus" class="tg-status"></div>
+      </div>
+
       <div class="modal-actions">
         <button id="btnDisconnect" class="btn-danger">Đổi Gist ID</button>
         <div style="display:flex;gap:8px;">
@@ -3986,7 +4054,25 @@
     (function () {
       "use strict";
 
-      const STORAGE_GIST_KEY   = "tanin_quant_gist_id_v1";
+      const _bootParams = new URLSearchParams(window.location.search);
+      const _bootViewParam = (_bootParams.get("view") || "").toLowerCase();
+      const IS_GUEST_MODE = (
+        _bootViewParam === "guest" ||
+        _bootViewParam === "public" ||
+        _bootViewParam === "investor" ||
+        _bootParams.get("guest") === "1" ||
+        _bootParams.get("guest") === "true" ||
+        _bootParams.get("public") === "1"
+      );
+      const GUEST_LANG_PARAM = (_bootParams.get("lang") || "").toLowerCase();
+      const GUEST_THEME_PARAM = (_bootParams.get("theme") || "").toLowerCase();
+      if (IS_GUEST_MODE) {
+        document.body.classList.add("guest-mode");
+      }
+
+      const STORAGE_GIST_KEY        = "tanin_quant_gist_id_v1";
+      const STORAGE_PUBLIC_GIST_KEY = "tanin_public_gist_id_v1";
+      const STORAGE_PUBLIC_AUTO_KEY = "tanin_public_auto_sync_v1";
       const STORAGE_POS_UNLOCK = "tanin_pos_unlocked_v2";
       const STORAGE_PREFS      = "tanin_chart_prefs_v2";
       const STORAGE_TV_FAVS    = "tanin_tv_favorites_v2";
@@ -4054,6 +4140,9 @@
         viewMode: "chart",   // "chart" | "tradingview" | "positions" | "forexfactory" | "journal"
         posUnlocked: false,
         customPwHash: "",
+        isGuestMode: IS_GUEST_MODE,
+        publicGistId: "",
+        autoSyncPublicGist: true,
         posSortCol: "time",
         posSortDir: "asc",
         isSwitching: false,
@@ -4426,8 +4515,10 @@
 
         try {
           const reqHeaders = { "Accept": "application/vnd.github+json" };
-          const savedTok = (state.ghToken || localStorage.getItem("tanin_gh_pat_v1") || "").trim();
-          if (savedTok) reqHeaders["Authorization"] = "Bearer " + savedTok;
+          if (!state.isGuestMode) {
+            const savedTok = (state.ghToken || localStorage.getItem("tanin_gh_pat_v1") || "").trim();
+            if (savedTok) reqHeaders["Authorization"] = "Bearer " + savedTok;
+          }
           const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(gistId) + "?t=" + Date.now(), {
             headers: reqHeaders,
             cache: "no-store"
@@ -4441,8 +4532,8 @@
 
           const gist = await resp.json();
           const files = gist.files || {};
-          if (!files["history.csv"] && !files["live.json"]) {
-            throw new Error("Gist này không chứa file history.csv hoặc live.json.");
+          if (!files["history.csv"] && !files["live.json"] && !files["public.json"]) {
+            throw new Error("Gist này không chứa file history.csv, public.json hoặc live.json.");
           }
 
           let csvContent = "";
@@ -4456,10 +4547,28 @@
           }
 
           let liveObj = null;
-          if (files["live.json"] && files["live.json"].content) {
+          if (state.isGuestMode && files["public.json"] && files["public.json"].content) {
+            try { liveObj = JSON.parse(files["public.json"].content); } catch (e) {}
+          }
+          if (!liveObj && files["live.json"] && files["live.json"].content) {
             try { liveObj = JSON.parse(files["live.json"].content); } catch (e) {}
           }
-          if (files["candles.json"]) {
+          if (state.isGuestMode && liveObj && typeof liveObj === "object") {
+            liveObj = {
+              updated: liveObj.updated,
+              status: liveObj.status,
+              interval: liveObj.interval || "M30",
+              initial_balance: liveObj.initial_balance,
+              balance: liveObj.balance,
+              equity: liveObj.equity,
+              floating: liveObj.floating,
+              net_profit: liveObj.net_profit,
+              max_dd_pct: liveObj.max_dd_pct,
+              deposit_load: liveObj.deposit_load,
+              margin: liveObj.margin
+            };
+          }
+          if (!state.isGuestMode && files["candles.json"]) {
             let cTxt0 = files["candles.json"].content || "";
             if (files["candles.json"].truncated && files["candles.json"].raw_url) {
               try {
@@ -4519,7 +4628,13 @@
           }
 
           const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-          el.footerLeft.textContent = "Data Feed • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + (state.lang === "en" ? " • Synced at " : " • Sync lúc ") + nowStr;
+          if (state.isGuestMode) {
+            el.footerLeft.textContent = (state.lang === "en")
+              ? ("TANIN MONITOR • Live Investor Track Record • Synced at " + nowStr)
+              : ("TANIN MONITOR • Chế độ Khách (Chỉ xem) • Sync lúc " + nowStr);
+          } else {
+            el.footerLeft.textContent = "Data Feed • " + gistId.slice(0, 6) + "..." + gistId.slice(-4) + (state.lang === "en" ? " • Synced at " : " • Sync lúc ") + nowStr;
+          }
           return true;
         } catch (err) {
           scheduleNextSync();
@@ -4669,9 +4784,13 @@
         el.kpiFloat.className = "kpi-val " + (fltPos ? "val-pos" : "val-neg");
         el.cardFloat.style.setProperty("--card-accent", fltPos ? "#00E676" : "#FF5252");
         const pendingCount = isFinite(lv.pending_count) ? Number(lv.pending_count) : (Array.isArray(lv.pending_orders) ? lv.pending_orders.length : 0);
-        el.kpiFloatSub.textContent = pendingCount > 0
-          ? ((fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " mở • " + pendingCount + " chờ")
-          : ((fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở");
+        if (state.isGuestMode) {
+          el.kpiFloatSub.textContent = (fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + (state.lang === "en" ? "% • Live Equity" : "% • Theo dõi thực");
+        } else {
+          el.kpiFloatSub.textContent = pendingCount > 0
+            ? ((fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " mở • " + pendingCount + " chờ")
+            : ((fltPct >= 0 ? "+" : "") + fltPct.toFixed(2) + "% • " + openTrades + " lệnh mở");
+        }
 
         const netPos = net >= 0;
         el.kpiNet.textContent = fmtMoney(net, true);
@@ -4702,6 +4821,7 @@
       }
 
       function applyViewMode(mode) {
+        if (state.isGuestMode) mode = "chart";
         state.viewMode = mode;
 
         el.chartToolbar.classList.toggle("hidden", mode !== "chart");
@@ -4743,7 +4863,7 @@
       }
 
       function toggleCardView(cardEl, targetMode) {
-        if (state.isSwitching) return;
+        if (state.isGuestMode || state.isSwitching) return;
         state.isSwitching = true;
         cardEl.classList.add("is-pressing");
 
@@ -5400,7 +5520,7 @@
       }
 
       function checkLivePriceAlerts(liveObj) {
-        if (!liveObj || !state.alerts.length) return;
+        if (state.isGuestMode || !liveObj || !state.alerts.length) return;
         const priceMap = {};
         // 1. Doc toan bo gia tu Market Watch (EA v1.05+)
         if (liveObj.market_prices && typeof liveObj.market_prices === "object") {
@@ -6816,6 +6936,30 @@
 
       // ===== BOOT =====
       window.onload = function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlId = extractGistId(urlParams.get("id") || "");
+
+        if (state.isGuestMode) {
+          Object.assign(prefs, DEFAULT_PREFS);
+          const verEl = document.getElementById("appVersionBadge");
+          if (verEl) verEl.textContent = (GUEST_LANG_PARAM === "vi") ? "CHẾ ĐỘ KHÁCH" : "INVESTOR VIEW";
+          el.lockOverlay.classList.add("hidden");
+          el.appWrap.classList.remove("hidden");
+          resizeCanvas();
+          if (urlId) {
+            state.gistId = urlId;
+            fetchGistData(urlId, false);
+            startCountdownLoop();
+          } else {
+            el.statusPill.className = "status-pill error";
+            el.statusText.textContent = "NO DATA";
+            el.footerLeft.textContent = "TANIN MONITOR • Chế độ Khách — Thiếu mã dữ liệu (?id=...)";
+            drawChart();
+          }
+          requestAnimationFrame(animateLoop);
+          return;
+        }
+
         loadPrefs();
         loadTvFavorites();
         loadJournal();
@@ -6830,8 +6974,6 @@
           updateCardBadges();
         });
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const urlId = extractGistId(urlParams.get("id") || "");
         const savedId = urlId || localStorage.getItem(STORAGE_GIST_KEY);
 
         if (savedId) {
@@ -7006,6 +7148,7 @@
 
       // Di chuyển ảnh cũ từ localStorage sang IndexedDB nếu có
       async function hydrateJournalImagesFromIDB() {
+        if (state.isGuestMode) return;
         const imgMap = await TaninImgDB.getAllMap();
         let migrated = false;
         for (let i = 0; i < state.journal.rows.length; i++) {
@@ -7056,6 +7199,8 @@
         return {
           updatedAt: Date.now(),
           posPwHash: state.customPwHash || "",
+          publicGistId: state.publicGistId || "",
+          autoSyncPublicGist: Boolean(state.autoSyncPublicGist),
           alerts: state.alerts,
           timeAlerts: state.timeAlerts,
           journal: {
@@ -7117,7 +7262,7 @@
       }
 
       async function pullCloudFromGistObject() {
-        if (!state.gistId) return;
+        if (state.isGuestMode || !state.gistId) return;
         try {
           const headers = { "Accept": "application/vnd.github+json" };
           if (state.ghToken) headers["Authorization"] = "Bearer " + state.ghToken;
@@ -7202,6 +7347,18 @@
                 };
                 saveJournalMetaOnly();
               }
+              if (typeof remote.publicGistId === "string" && remote.publicGistId.trim()) {
+                state.publicGistId = extractGistId(remote.publicGistId);
+                try { localStorage.setItem(STORAGE_PUBLIC_GIST_KEY, state.publicGistId); } catch (e) {}
+                const pInp = document.getElementById("inpPublicGistId");
+                if (pInp) pInp.value = state.publicGistId;
+              }
+              if (typeof remote.autoSyncPublicGist === "boolean") {
+                state.autoSyncPublicGist = remote.autoSyncPublicGist;
+                try { localStorage.setItem(STORAGE_PUBLIC_AUTO_KEY, state.autoSyncPublicGist ? "1" : "0"); } catch (e) {}
+                const pChk = document.getElementById("chkAutoSyncPublic");
+                if (pChk) pChk.checked = state.autoSyncPublicGist;
+              }
               state.cloudUpdatedAt = Number(remote.updatedAt);
               try { localStorage.setItem(STORAGE_CLOUD_TS, String(state.cloudUpdatedAt)); } catch (e) {}
               updateAllBellBadge();
@@ -7274,6 +7431,7 @@
       }
 
       function checkTimeAlertsTick() {
+        if (state.isGuestMode) return;
         const nowMs = Date.now();
         state.timeAlerts.forEach((item) => {
           if (!item.active || !item.targetTime) return;
@@ -8687,7 +8845,7 @@
         if (state.theme === "light") document.body.classList.add("theme-light");
         else if (state.theme === "darkblue") document.body.classList.add("theme-darkblue");
         el4.selTheme.value = state.theme;
-        try { localStorage.setItem(STORAGE_THEME, state.theme); } catch (e) {}
+        if (!state.isGuestMode) { try { localStorage.setItem(STORAGE_THEME, state.theme); } catch (e) {} }
         if (state.viewMode === "portfolio") renderPortfolioView();
       }
 
@@ -8718,7 +8876,7 @@
       function applyLanguage(lang) {
         state.lang = I18N_MAP[lang] ? lang : "mixed";
         el4.selLang.value = state.lang;
-        try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {}
+        if (!state.isGuestMode) { try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {} }
         const t = I18N_MAP[state.lang];
         const labels = document.querySelectorAll(".kpi-grid .kpi-label");
         if (labels.length >= 6) {
@@ -9046,7 +9204,7 @@
       applyLanguage = function (lang) {
         state.lang = (lang === "vi" || lang === "en") ? lang : "mixed";
         el4.selLang.value = state.lang;
-        try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {}
+        if (!state.isGuestMode) { try { localStorage.setItem(STORAGE_LANG, state.lang); } catch (e) {} }
         sweepTranslateDOM(state.lang);
         updateKpiCards();
         updateCardBadges();
@@ -9077,8 +9235,10 @@
 
       // Áp dụng lại theme & language đã lưu ngay khi khởi động
       setTimeout(() => {
-        applyTheme(localStorage.getItem(STORAGE_THEME) || "dark");
-        applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
+        const bootTh = state.isGuestMode ? (GUEST_THEME_PARAM || "dark") : (localStorage.getItem(STORAGE_THEME) || "dark");
+        const bootLg = state.isGuestMode ? (GUEST_LANG_PARAM || "en") : (localStorage.getItem(STORAGE_LANG) || "mixed");
+        applyTheme(bootTh);
+        applyLanguage(bootLg);
       }, 120);
 
 
@@ -10222,7 +10382,8 @@
 
       // Re-apply saved language with V16 engine
       setTimeout(() => {
-        applyLanguage(localStorage.getItem(STORAGE_LANG) || "mixed");
+        const bootLg2 = state.isGuestMode ? (GUEST_LANG_PARAM || state.lang || "en") : (localStorage.getItem(STORAGE_LANG) || "mixed");
+        applyLanguage(bootLg2);
       }, 250);
 
 
@@ -10482,6 +10643,7 @@
 
       // Lưu 1 bản chụp duy nhất (tự ghi đè bản cũ -> KHÔNG bao giờ phình dung lượng máy)
       function saveOfflineSnapshot() {
+        if (state.isGuestMode) return;
         try {
           if (!state.rawCsv && !state.live) return;
           const payload = {
@@ -10510,6 +10672,7 @@
       }
 
       function loadOfflineSnapshot() {
+        if (state.isGuestMode) return false;
         try {
           const raw = localStorage.getItem(STORAGE_SNAPSHOT);
           if (!raw) return false;
@@ -10704,7 +10867,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.1", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.2", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -13085,6 +13248,296 @@
         ["💾 Lưu mật khẩu mới", "💾 Save New Password"],
         ["Hủy", "Cancel"]
       ];
+      // =========================================================================
+      // ===== NÂNG CẤP V19.2: CHẾ ĐỘ KHÁCH (PUBLIC GIST PUBLISHER & CONTROLS) ===
+      // =========================================================================
+      const elGuest = {
+        btnLang:       document.getElementById("btnGuestLang"),
+        btnTheme:      document.getElementById("btnGuestTheme"),
+        inpPubGist:    document.getElementById("inpPublicGistId"),
+        btnSavePub:    document.getElementById("btnSavePublicGist"),
+        chkAutoPub:    document.getElementById("chkAutoSyncPublic"),
+        btnPushPub:    document.getElementById("btnPushPublicNow"),
+        btnCopyEn:     document.getElementById("btnCopyGuestEn"),
+        btnCopyVn:     document.getElementById("btnCopyGuestVn"),
+        btnPreview:    document.getElementById("btnPreviewGuest"),
+        pubStatus:     document.getElementById("publicGistStatus")
+      };
+
+      function loadPublicGistSettings() {
+        try {
+          state.publicGistId = extractGistId(localStorage.getItem(STORAGE_PUBLIC_GIST_KEY) || "");
+          const autoRaw = localStorage.getItem(STORAGE_PUBLIC_AUTO_KEY);
+          state.autoSyncPublicGist = (autoRaw === null) ? true : (autoRaw === "1");
+        } catch (e) {
+          state.publicGistId = "";
+          state.autoSyncPublicGist = true;
+        }
+        if (elGuest.inpPubGist) elGuest.inpPubGist.value = state.publicGistId;
+        if (elGuest.chkAutoPub) elGuest.chkAutoPub.checked = state.autoSyncPublicGist;
+      }
+
+      function buildSanitizedPublicPayload() {
+        const lv = state.live || {};
+        const pts = state.allPoints || [];
+        const last = pts.length ? pts[pts.length - 1] : null;
+        const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance) : (pts.length ? pts[0].balance : 100000);
+        const bal = isFinite(lv.balance) ? Number(lv.balance) : (last ? last.balance : initBal);
+        const eq  = isFinite(lv.equity)  ? Number(lv.equity)  : (last ? last.equity : bal);
+        const flt = isFinite(lv.floating) ? Number(lv.floating) : (eq - bal);
+        const net = isFinite(lv.net_profit) ? Number(lv.net_profit) : (bal - initBal);
+        const ld  = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
+        const mg  = isFinite(lv.margin) ? Number(lv.margin) : (eq * ld / 100);
+        let peakEq = initBal, calcDD = 0;
+        for (let i = 0; i < pts.length; i++) {
+          if (pts[i].equity > peakEq) peakEq = pts[i].equity;
+          if (peakEq > 0) {
+            const dd = ((peakEq - pts[i].equity) / peakEq) * 100;
+            if (dd > calcDD) calcDD = dd;
+          }
+        }
+        if (eq > peakEq) peakEq = eq;
+        const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
+
+        return {
+          updated: lv.updated || (last ? last.rawTime : ""),
+          status: lv.status || "LIVE",
+          interval: lv.interval || "M30",
+          initial_balance: Number(initBal.toFixed(2)),
+          balance: Number(bal.toFixed(2)),
+          equity: Number(eq.toFixed(2)),
+          floating: Number(flt.toFixed(2)),
+          net_profit: Number(net.toFixed(2)),
+          max_dd_pct: Number(maxDD.toFixed(2)),
+          deposit_load: Number(ld.toFixed(2)),
+          margin: Number(mg.toFixed(2))
+        };
+      }
+
+      let lastPublicPushMs = 0;
+      async function pushPublicGuestSnapshot(showFeedback) {
+        if (state.isGuestMode) return false;
+        const pubId = extractGistId(state.publicGistId || "");
+        const isEn = state.lang === "en";
+        if (!pubId || pubId.length < 15) {
+          if (showFeedback && elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#F59E0B";
+            elGuest.pubStatus.textContent = isEn
+              ? "Please enter and save a separate Public Gist ID first."
+              : "Vui lòng dán và lưu Public Gist ID riêng cho Khách trước.";
+          }
+          return false;
+        }
+        if (state.gistId && pubId.toLowerCase() === state.gistId.toLowerCase()) {
+          if (showFeedback && elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#FF5252";
+            elGuest.pubStatus.textContent = isEn
+              ? "⚠ Public Gist ID must be DIFFERENT from your Private Gist ID!"
+              : "⚠ Không được dùng trùng Gist ID chính! Hãy tạo 1 Gist thứ 2 riêng cho Khách.";
+          }
+          return false;
+        }
+        if (!state.ghToken) {
+          if (showFeedback && elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#F59E0B";
+            elGuest.pubStatus.textContent = isEn
+              ? "GitHub Token (gist scope) is required to publish Guest data."
+              : "Cần nhập GitHub Token (ở ô Mây phía trên) để đẩy dữ liệu sang Gist Khách.";
+          }
+          return false;
+        }
+        if (!showFeedback && (Date.now() - lastPublicPushMs) < 45000) return false;
+
+        if (showFeedback && elGuest.pubStatus) {
+          elGuest.pubStatus.style.color = "var(--accent-balance)";
+          elGuest.pubStatus.textContent = isEn ? "Publishing clean chart snapshot..." : "Đang đẩy bản đồ thị sạch lên Gist Khách...";
+        }
+
+        const publicObj = buildSanitizedPublicPayload();
+        const filesPayload = {
+          "public.json": { content: JSON.stringify(publicObj, null, 2) }
+        };
+        if (state.rawCsv && state.rawCsv.trim().length > 10) {
+          filesPayload["history.csv"] = { content: state.rawCsv };
+        }
+
+        try {
+          const resp = await fetch("https://api.github.com/gists/" + encodeURIComponent(pubId), {
+            method: "PATCH",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + state.ghToken,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ files: filesPayload })
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          lastPublicPushMs = Date.now();
+          const nowT = pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes());
+          if (showFeedback && elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#00E676";
+            elGuest.pubStatus.textContent = isEn
+              ? ("✓ Published clean Balance/Equity snapshot at " + nowT + "!")
+              : ("✓ Đã đẩy bản sạch (chỉ Balance & Equity) lên Gist Khách lúc " + nowT + "!");
+          }
+          return true;
+        } catch (err) {
+          if (showFeedback && elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#FF5252";
+            elGuest.pubStatus.textContent = "✕ Lỗi đẩy Gist Khách (" + err.message + "). Kiểm tra lại ID Gist Khách và Token.";
+          }
+          return false;
+        }
+      }
+
+      function buildGuestShareUrl(langCode) {
+        const pubId = extractGistId((elGuest.inpPubGist && elGuest.inpPubGist.value) || state.publicGistId || "");
+        if (!pubId || pubId.length < 15) return "";
+        const base = window.location.origin + window.location.pathname;
+        return base + "?view=guest&lang=" + encodeURIComponent(langCode || "en") + "&id=" + encodeURIComponent(pubId);
+      }
+
+      async function copyGuestLink(langCode) {
+        const isEn = state.lang === "en";
+        const pubId = extractGistId((elGuest.inpPubGist && elGuest.inpPubGist.value) || state.publicGistId || "");
+        if (!pubId || pubId.length < 15) {
+          if (elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#F59E0B";
+            elGuest.pubStatus.textContent = isEn
+              ? "Please paste & save your Public Gist ID first."
+              : "Vui lòng dán & lưu Public Gist ID riêng cho Khách trước.";
+          }
+          return;
+        }
+        if (state.gistId && pubId.toLowerCase() === state.gistId.toLowerCase()) {
+          if (elGuest.pubStatus) {
+            elGuest.pubStatus.style.color = "#FF5252";
+            elGuest.pubStatus.textContent = isEn
+              ? "⚠ Refused: Public Gist ID matches your Private Gist ID!"
+              : "⚠ Chặn copy: ID này đang trùng với Gist riêng tư của anh! Hãy dùng Gist thứ 2.";
+          }
+          return;
+        }
+        const url = buildGuestShareUrl(langCode);
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        if (elGuest.pubStatus) {
+          elGuest.pubStatus.style.color = "#00E676";
+          elGuest.pubStatus.textContent = (langCode === "en")
+            ? "✓ Đã copy link Khách tiếng Anh (EN)! Sẵn sàng dán gửi bạn bè / Telegram."
+            : "✓ Đã copy link Khách tiếng Việt (VN)! Sẵn sàng dán gửi bạn bè.";
+        }
+      }
+
+      if (!state.isGuestMode) {
+        loadPublicGistSettings();
+
+        if (elGuest.btnSavePub) {
+          elGuest.btnSavePub.addEventListener("click", () => {
+            const raw = extractGistId(elGuest.inpPubGist.value || "");
+            if (raw && state.gistId && raw.toLowerCase() === state.gistId.toLowerCase()) {
+              elGuest.pubStatus.style.color = "#FF5252";
+              elGuest.pubStatus.textContent = "⚠ Không được dùng trùng Gist ID chính! Hãy tạo 1 Gist thứ 2 riêng cho Khách.";
+              return;
+            }
+            state.publicGistId = raw;
+            elGuest.inpPubGist.value = raw;
+            try { localStorage.setItem(STORAGE_PUBLIC_GIST_KEY, raw); } catch (e) {}
+            scheduleCloudPush();
+            if (raw) {
+              elGuest.pubStatus.style.color = "#00E676";
+              elGuest.pubStatus.textContent = "✓ Đã lưu Public Gist ID. Đang đẩy bản đồ thị sạch đầu tiên...";
+              pushPublicGuestSnapshot(true);
+            } else {
+              elGuest.pubStatus.style.color = "#94A3B8";
+              elGuest.pubStatus.textContent = "Đã xóa Public Gist ID.";
+            }
+          });
+        }
+        if (elGuest.chkAutoPub) {
+          elGuest.chkAutoPub.addEventListener("change", () => {
+            state.autoSyncPublicGist = Boolean(elGuest.chkAutoPub.checked);
+            try { localStorage.setItem(STORAGE_PUBLIC_AUTO_KEY, state.autoSyncPublicGist ? "1" : "0"); } catch (e) {}
+            scheduleCloudPush();
+          });
+        }
+        if (elGuest.btnPushPub) {
+          elGuest.btnPushPub.addEventListener("click", () => pushPublicGuestSnapshot(true));
+        }
+        if (elGuest.btnCopyEn) {
+          elGuest.btnCopyEn.addEventListener("click", () => copyGuestLink("en"));
+        }
+        if (elGuest.btnCopyVn) {
+          elGuest.btnCopyVn.addEventListener("click", () => copyGuestLink("vi"));
+        }
+        if (elGuest.btnPreview) {
+          elGuest.btnPreview.addEventListener("click", () => {
+            const url = buildGuestShareUrl(state.lang === "vi" ? "vi" : "en");
+            if (!url) {
+              if (elGuest.pubStatus) {
+                elGuest.pubStatus.style.color = "#F59E0B";
+                elGuest.pubStatus.textContent = "Vui lòng dán & lưu Public Gist ID riêng cho Khách trước.";
+              }
+              return;
+            }
+            window.open(url, "_blank", "noopener");
+          });
+        }
+
+        // Hook fetchGistData (Owner mode): tự động đẩy bản sạch lên Gist Khách mỗi khi sync xong
+        const _origFetchV192 = fetchGistData;
+        fetchGistData = async function (gistId, isInitialConnect) {
+          const ok = await _origFetchV192(gistId, isInitialConnect);
+          if (ok && !state.isGuestMode && state.autoSyncPublicGist && state.publicGistId && state.ghToken) {
+            pushPublicGuestSnapshot(false);
+          }
+          return ok;
+        };
+      } else {
+        // Guest Mode top-bar quick controls (1-click EN/VN & Dark/Light)
+        function updateGuestControlsUI() {
+          const verEl = document.getElementById("appVersionBadge");
+          if (verEl) verEl.textContent = (state.lang === "vi") ? "CHẾ ĐỘ KHÁCH" : "INVESTOR VIEW";
+          if (elGuest.btnLang) {
+            elGuest.btnLang.textContent = (state.lang === "en") ? "🌐 VN" : "🌐 EN";
+          }
+          if (elGuest.btnTheme) {
+            elGuest.btnTheme.textContent = (state.theme === "light") ? "🌙" : "☀";
+          }
+        }
+        if (elGuest.btnLang) {
+          elGuest.btnLang.addEventListener("click", () => {
+            applyLanguage(state.lang === "en" ? "vi" : "en");
+            updateGuestControlsUI();
+          });
+        }
+        if (elGuest.btnTheme) {
+          elGuest.btnTheme.addEventListener("click", () => {
+            applyTheme(state.theme === "light" ? "dark" : "light");
+            updateGuestControlsUI();
+          });
+        }
+        setTimeout(updateGuestControlsUI, 300);
+      }
+
+      const V19_2_EN_ADDITIONS = [
+        ["🌐 Chế độ Khách (Link khoe chỉ xem Đồ thị)", "🌐 Guest Mode (Public Chart-Only Link)"],
+        ["💾 Lưu ID", "💾 Save ID"],
+        ["Tự động đẩy bản sạch sang Gist Khách mỗi khi đồng bộ", "Auto-publish clean snapshot to Guest Gist on sync"],
+        ["☁ Đẩy bản Khách ngay", "☁ Publish Guest Now"],
+        ["📋 Copy link (EN)", "📋 Copy Link (EN)"],
+        ["📋 Copy link (VN)", "📋 Copy Link (VN)"],
+        ["👁 Xem thử", "👁 Preview"]
+      ];
+      V19_2_EN_ADDITIONS.forEach(([k, v]) => V18_2_EN_ADDITIONS.push([k, v]));
       V18_2_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
       SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
 
