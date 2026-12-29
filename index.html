@@ -3121,7 +3121,7 @@
         <div>
           <div class="app-title-row">
             <div class="app-title">TANIN MONITOR</div>
-            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.3</span>
+            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.4</span>
           </div>
           <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
@@ -4351,12 +4351,31 @@
         return s.replace(/[^a-fA-F0-9]/g, "");
       }
 
+      // V19.4: Tự động đọc cả chuẩn MT5 (YYYY.MM.DD / YYYY-MM-DD) lẫn ngày ngắn kiểu Excel (DD/MM/YY, DD/MM/YYYY)
       function parseMT5Time(str) {
         if (!str) return null;
-        const clean = str.trim().replace(/\./g, "-");
-        const m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-        if (!m) return null;
-        return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+        const raw = String(str).trim();
+        const clean = raw.replace(/\./g, "-").replace(/\//g, "-");
+        // 1. Chuẩn YYYY-MM-DD HH:MM(:SS)
+        let m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        if (m) {
+          return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+        }
+        // 2. Chuẩn Excel DD/MM/YY hoặc DD/MM/YYYY (VD: 18/12/26 09:36 hoặc 18/12/2026 09:36)
+        m = clean.match(/^(\d{1,2})-(\d{1,2})-(\d{2,4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        if (m) {
+          let yy = +m[3];
+          if (yy < 100) yy += 2000;
+          const dd = +m[1], mm = +m[2];
+          if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+            return new Date(yy, mm - 1, dd, +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+          }
+        }
+        return null;
+      }
+
+      function formatCanonicalMT5Time(d) {
+        return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
       }
 
       function pad2(n) { return n < 10 ? "0" + n : "" + n; }
@@ -4468,7 +4487,8 @@
           const bal = parseFloat(cols[1]);
           const eq  = parseFloat(cols[2]);
           if (!d || !isValidMoneyPoint(bal, eq)) continue;
-          clean.push(line);
+          cols[0] = formatCanonicalMT5Time(d);
+          clean.push(cols.join(","));
         }
         return clean.join("\n");
       }
@@ -4487,7 +4507,7 @@
           const ld  = parseFloat(cols[3]);
           if (!d || !isValidMoneyPoint(bal, eq)) continue;
           pts.push({
-            rawTime: cols[0].trim(),
+            rawTime: formatCanonicalMT5Time(d),
             date: d,
             ts: d.getTime(),
             balance: bal,
@@ -10898,7 +10918,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.3", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.4", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
