@@ -3079,7 +3079,7 @@
         <div>
           <div class="app-title-row">
             <div class="app-title">TANIN MONITOR</div>
-            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.0</span>
+            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.1</span>
           </div>
           <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
@@ -3570,6 +3570,45 @@
     </div>
   </div>
 
+  <!-- ===== HỘP THOẠI ĐỔI MẬT KHẨU XEM LỆNH (V19.1 • TỰ BĂM SHA-256 + SYNC MÂY) ===== -->
+  <div id="changePwModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 410px;">
+      <div class="modal-head">
+        <h3>🔑 Đổi mật khẩu mục Xem lệnh</h3>
+        <button id="btnCloseChangePwModal" class="icon-btn">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px; line-height:1.5;">
+        Mật khẩu mới sẽ được mã hóa 1 chiều <strong>SHA-256</strong> ngay trên máy rồi tự đồng bộ lên Secret Gist — không bao giờ lưu chữ gốc.
+      </p>
+      <div class="input-group" style="margin-bottom:10px;">
+        <label class="input-label" for="inpOldPosPw">Mật khẩu hiện tại</label>
+        <div class="pw-eye-wrap">
+          <input id="inpOldPosPw" class="alert-input secret-mask" type="text" minlength="6" maxlength="50" placeholder="Nhập mật khẩu đang dùng..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+          <button type="button" class="pw-eye-btn" data-eye-target="inpOldPosPw" title="Hiện / Ẩn (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:10px;">
+        <label class="input-label" for="inpNewPosPw">Mật khẩu mới (6–50 ký tự)</label>
+        <div class="pw-eye-wrap">
+          <input id="inpNewPosPw" class="alert-input secret-mask" type="text" minlength="6" maxlength="50" placeholder="Nhập mật khẩu mới..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+          <button type="button" class="pw-eye-btn" data-eye-target="inpNewPosPw" title="Hiện / Ẩn (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:10px;">
+        <label class="input-label" for="inpConfirmPosPw">Nhập lại mật khẩu mới</label>
+        <div class="pw-eye-wrap">
+          <input id="inpConfirmPosPw" class="alert-input secret-mask" type="text" minlength="6" maxlength="50" placeholder="Gõ lại y hệt mật khẩu mới..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+          <button type="button" class="pw-eye-btn" data-eye-target="inpConfirmPosPw" title="Hiện / Ẩn (tự ẩn sau 15 giây)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+        </div>
+      </div>
+      <div id="changePwMsg" class="lock-error" style="margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="btnCancelChangePw" class="icon-btn">Hủy</button>
+        <button id="btnSaveNewPosPw" class="icon-btn j-btn-primary" style="flex:1;justify-content:center;">💾 Lưu mật khẩu mới</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== HỘP THOẠI CÀI ĐẶT HIỂN THỊ & KẾT NỐI ===== -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -3647,7 +3686,10 @@
 
       <div class="setting-row">
         <span>Bảo mật mục Xem lệnh</span>
-        <button id="btnRelockPos" class="icon-btn">🔒 Khóa lại mục Xem lệnh</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <button id="btnOpenChangePw" class="icon-btn" style="border-color:rgba(0,191,255,0.48);color:var(--accent-balance);">🔑 Đổi mật khẩu</button>
+          <button id="btnRelockPos" class="icon-btn">🔒 Khóa lại</button>
+        </div>
       </div>
 
       <div class="setting-row">
@@ -3952,10 +3994,10 @@
       const STORAGE_ALERTS     = "tanin_price_alerts_v2";
       const STORAGE_TG         = "tanin_telegram_cfg_v1";
 
-      // ===== MẬT KHẨU XEM LỆNH (TỰ ĐỘNG NHẬN DIỆN) =====
-      // Anh Tiến chỉ cần sửa trực tiếp mật khẩu (6-50 ký tự) trong dấu ngoặc kép bên dưới.
-      // Hỗ trợ cả mật khẩu thường lẫn mã băm SHA-256 (64 ký tự) tự động.
-      // Mã băm mặc định bên dưới tương ứng mật khẩu: Tanin*1247Tanin*5767
+      // ===== MẬT KHẨU XEM LỆNH (BĂM SHA-256 KÍN ĐÁO TUYỆT ĐỐI) =====
+      // Mã băm mặc định ban đầu; khi anh đổi mật khẩu trong mục Cài đặt,
+      // hệ thống sẽ tự băm SHA-256 ngay trên trình duyệt và đồng bộ lên Secret Gist (tanin_cloud.json).
+      const STORAGE_CUSTOM_PW_HASH = "tanin_pos_pw_hash_v1";
       const POS_PASSWORD = "3b55d19250cd49b085ed314ad467cae565e3f68849dc839ee386599fdb65fcf8";
 
       // 12 nút mặc định V18.7: 7 cặp Forex A→Z (OANDA) + Bạc + Vàng (OANDA) + 3 chỉ số Mỹ (OANDA live 23/5)
@@ -4011,6 +4053,7 @@
         timeframe: "ALL",
         viewMode: "chart",   // "chart" | "tradingview" | "positions" | "forexfactory" | "journal"
         posUnlocked: false,
+        customPwHash: "",
         posSortCol: "time",
         posSortDir: "asc",
         isSwitching: false,
@@ -4193,7 +4236,20 @@
           .join("");
       }
 
+      function loadCustomPwHash() {
+        try {
+          const saved = (localStorage.getItem(STORAGE_CUSTOM_PW_HASH) || "").trim().toLowerCase();
+          state.customPwHash = /^[a-f0-9]{64}$/.test(saved) ? saved : "";
+        } catch (e) {
+          state.customPwHash = "";
+        }
+      }
+
       async function getPasswordToken() {
+        if (!state.customPwHash) loadCustomPwHash();
+        if (state.customPwHash && /^[a-f0-9]{64}$/i.test(state.customPwHash)) {
+          return state.customPwHash.toLowerCase();
+        }
         const isSha256 = /^[a-f0-9]{64}$/i.test(POS_PASSWORD);
         return isSha256 ? POS_PASSWORD.toLowerCase() : await sha256Hex(POS_PASSWORD);
       }
@@ -6999,6 +7055,7 @@
       function buildCloudPayload() {
         return {
           updatedAt: Date.now(),
+          posPwHash: state.customPwHash || "",
           alerts: state.alerts,
           timeAlerts: state.timeAlerts,
           journal: {
@@ -7108,6 +7165,26 @@
 
           if (files["tanin_cloud.json"] && files["tanin_cloud.json"].content) {
             const remote = JSON.parse(files["tanin_cloud.json"].content);
+            const remotePwRaw = (remote && typeof remote.posPwHash === "string") ? remote.posPwHash.trim().toLowerCase() : null;
+            const remotePwValid = (remotePwRaw && /^[a-f0-9]{64}$/.test(remotePwRaw)) ? remotePwRaw : "";
+            const shouldApplyRemotePw = (remote && Number(remote.updatedAt || 0) > state.cloudUpdatedAt) || (!state.customPwHash && Boolean(remotePwValid));
+            if (shouldApplyRemotePw && remotePwRaw !== null && remotePwValid !== state.customPwHash) {
+              state.customPwHash = remotePwValid;
+              try {
+                if (remotePwValid) localStorage.setItem(STORAGE_CUSTOM_PW_HASH, remotePwValid);
+                else localStorage.removeItem(STORAGE_CUSTOM_PW_HASH);
+              } catch (e) {}
+              getPasswordToken().then((activeTok) => {
+                let savedTok = "";
+                try { savedTok = localStorage.getItem(STORAGE_POS_UNLOCK) || ""; } catch (e) {}
+                if (savedTok !== activeTok) {
+                  state.posUnlocked = false;
+                  try { localStorage.removeItem(STORAGE_POS_UNLOCK); } catch (e) {}
+                  if (state.viewMode === "positions") applyViewMode("chart");
+                  else updateCardBadges();
+                }
+              });
+            }
             if (remote && Number(remote.updatedAt || 0) > state.cloudUpdatedAt) {
               if (Array.isArray(remote.alerts)) {
                 state.alerts = remote.alerts;
@@ -7712,6 +7789,10 @@
             if (Array.isArray(obj.alerts)) state.alerts = obj.alerts;
             if (Array.isArray(obj.timeAlerts)) state.timeAlerts = obj.timeAlerts;
             if (obj.journal && Array.isArray(obj.journal.rows)) state.journal = obj.journal;
+            if (typeof obj.posPwHash === "string" && /^[a-f0-9]{64}$/i.test(obj.posPwHash.trim())) {
+              state.customPwHash = obj.posPwHash.trim().toLowerCase();
+              try { localStorage.setItem(STORAGE_CUSTOM_PW_HASH, state.customPwHash); } catch (e) {}
+            }
             saveAlerts();
             saveTimeAlerts(true);
             saveJournalMetaOnly();
@@ -10623,7 +10704,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.0", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.1", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -12849,12 +12930,160 @@
         }
       };
 
+      // =========================================================================
+      // ===== NÂNG CẤP V19.1: ĐỔI MẬT KHẨU TRONG CÀI ĐẶT (SHA-256 + SYNC MÂY) ===
+      // =========================================================================
+      loadCustomPwHash();
+      const elChPw = {
+        btnOpen:    document.getElementById("btnOpenChangePw"),
+        modal:      document.getElementById("changePwModal"),
+        btnClose:   document.getElementById("btnCloseChangePwModal"),
+        btnCancel:  document.getElementById("btnCancelChangePw"),
+        btnSave:    document.getElementById("btnSaveNewPosPw"),
+        inpOld:     document.getElementById("inpOldPosPw"),
+        inpNew:     document.getElementById("inpNewPosPw"),
+        inpConfirm: document.getElementById("inpConfirmPosPw"),
+        msg:        document.getElementById("changePwMsg")
+      };
+
+      function closeChangePwModal() {
+        if (!elChPw.modal) return;
+        elChPw.modal.classList.add("hidden");
+        elChPw.inpOld.value = "";
+        elChPw.inpNew.value = "";
+        elChPw.inpConfirm.value = "";
+        elChPw.msg.textContent = "";
+        if (typeof hideAllSensitiveInputs === "function") hideAllSensitiveInputs();
+      }
+
+      if (elChPw.btnOpen && elChPw.modal) {
+        elChPw.btnOpen.addEventListener("click", () => {
+          el.settingsModal.classList.add("hidden");
+          elChPw.inpOld.value = "";
+          elChPw.inpNew.value = "";
+          elChPw.inpConfirm.value = "";
+          elChPw.msg.style.color = "var(--accent-loss)";
+          elChPw.msg.textContent = "";
+          if (typeof hideAllSensitiveInputs === "function") hideAllSensitiveInputs();
+          elChPw.modal.classList.remove("hidden");
+          setTimeout(() => elChPw.inpOld.focus(), 60);
+        });
+
+        elChPw.btnClose.addEventListener("click", closeChangePwModal);
+        elChPw.btnCancel.addEventListener("click", closeChangePwModal);
+        elChPw.modal.addEventListener("click", (e) => {
+          if (e.target === elChPw.modal) closeChangePwModal();
+        });
+
+        async function handleSaveNewPosPassword() {
+          const isEn = state.lang === "en";
+          const oldPw = elChPw.inpOld.value || "";
+          const newPw = elChPw.inpNew.value || "";
+          const cfmPw = elChPw.inpConfirm.value || "";
+
+          elChPw.msg.style.color = "var(--accent-loss)";
+          if (!oldPw) {
+            elChPw.msg.textContent = isEn ? "Please enter your current password." : "Vui lòng nhập mật khẩu hiện tại.";
+            elChPw.inpOld.focus();
+            return;
+          }
+          if (newPw.length < 6 || newPw.length > 50) {
+            elChPw.msg.textContent = isEn ? "New password must be 6–50 characters." : "Mật khẩu mới phải dài từ 6 đến 50 ký tự.";
+            elChPw.inpNew.focus();
+            return;
+          }
+          if (newPw !== cfmPw) {
+            elChPw.msg.textContent = isEn ? "Confirmation password does not match." : "Hai ô mật khẩu mới chưa khớp nhau.";
+            elChPw.inpConfirm.focus();
+            return;
+          }
+          if (newPw === oldPw) {
+            elChPw.msg.textContent = isEn ? "New password must differ from current password." : "Mật khẩu mới phải khác mật khẩu hiện tại.";
+            elChPw.inpNew.focus();
+            return;
+          }
+
+          elChPw.btnSave.disabled = true;
+          try {
+            const expectedHash = await getPasswordToken();
+            const oldHash = await sha256Hex(oldPw);
+            if (oldHash !== expectedHash) {
+              elChPw.msg.textContent = isEn ? "Current password is incorrect." : "Mật khẩu hiện tại không đúng.";
+              elChPw.inpOld.select();
+              return;
+            }
+
+            // Băm SHA-256 một chiều ngay trên trình duyệt — tuyệt đối không lưu mật khẩu gốc
+            const newHash = await sha256Hex(newPw);
+            state.customPwHash = newHash;
+            try { localStorage.setItem(STORAGE_CUSTOM_PW_HASH, newHash); } catch (e) {}
+
+            // Khóa lại mục Xem lệnh để anh thử ngay mật khẩu mới & đăng xuất toàn bộ phiên cũ
+            state.posUnlocked = false;
+            try { localStorage.removeItem(STORAGE_POS_UNLOCK); } catch (e) {}
+            if (state.viewMode === "positions") applyViewMode("chart");
+            else updateCardBadges();
+
+            if (state.ghToken && state.gistId) {
+              elChPw.msg.style.color = "var(--accent-balance)";
+              elChPw.msg.textContent = isEn ? "Encrypting & syncing to Cloud..." : "Đang mã hóa SHA-256 & đồng bộ lên Mây...";
+              const pushed = await pushCloudState(false);
+              closeChangePwModal();
+              if (pushed) {
+                showAlertToast(
+                  isEn ? "🔑 Password Updated & Synced!" : "🔑 Đã đổi mật khẩu & Đồng bộ Mây!",
+                  isEn
+                    ? "Saved as one-way SHA-256 hash on Secret Gist. All other devices will require the new password."
+                    : "Mật khẩu mới đã được băm SHA-256 kín đáo và đẩy lên Secret Gist. Các máy khác sẽ tự động áp dụng.",
+                  ""
+                );
+              } else {
+                scheduleCloudPush();
+                showAlertToast(
+                  isEn ? "🔑 Password Saved Locally" : "🔑 Đã lưu mật khẩu trên máy này",
+                  isEn
+                    ? "Will auto-sync SHA-256 hash to Cloud once network is available."
+                    : "Hệ thống sẽ tự đẩy mã băm SHA-256 lên Mây ngay khi kết nối lại.",
+                  ""
+                );
+              }
+            } else {
+              closeChangePwModal();
+              showAlertToast(
+                isEn ? "🔑 Password Updated Locally!" : "🔑 Đã đổi mật khẩu trên máy này!",
+                isEn
+                  ? "Encrypted with SHA-256 locally. Add GitHub Token in Settings to sync across devices."
+                  : "Đã mã hóa SHA-256 an toàn. Gắn thêm GitHub Token trong Cài đặt nếu anh muốn đồng bộ sang các máy khác.",
+                ""
+              );
+            }
+          } finally {
+            elChPw.btnSave.disabled = false;
+          }
+        }
+
+        elChPw.btnSave.addEventListener("click", handleSaveNewPosPassword);
+        [elChPw.inpOld, elChPw.inpNew, elChPw.inpConfirm].forEach((inp) => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleSaveNewPosPassword();
+          });
+        });
+      }
+
       const V18_2_EN_ADDITIONS = [
         ["◀ Bảng lệnh", "◀ Orders"],
         ["Nến", "Candles"],
         ["📈 Area", "📈 Area"],
         ["👁 Vol: Ẩn", "👁 Vol: Off"],
-        ["👁 Vol: Bật", "👁 Vol: On"]
+        ["👁 Vol: Bật", "👁 Vol: On"],
+        ["🔑 Đổi mật khẩu", "🔑 Change Password"],
+        ["🔒 Khóa lại", "🔒 Lock"],
+        ["🔑 Đổi mật khẩu mục Xem lệnh", "🔑 Change Orders Password"],
+        ["Mật khẩu hiện tại", "Current Password"],
+        ["Mật khẩu mới (6–50 ký tự)", "New Password (6–50 chars)"],
+        ["Nhập lại mật khẩu mới", "Confirm New Password"],
+        ["💾 Lưu mật khẩu mới", "💾 Save New Password"],
+        ["Hủy", "Cancel"]
       ];
       V18_2_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
       SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
