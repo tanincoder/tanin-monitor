@@ -3121,7 +3121,7 @@
         <div>
           <div class="app-title-row">
             <div class="app-title">TANIN MONITOR</div>
-            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.2</span>
+            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.3</span>
           </div>
           <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
@@ -3763,7 +3763,7 @@
 
       <div class="tg-box" style="margin-top:8px;margin-bottom:8px;border-color:rgba(0,230,118,0.32);background:rgba(0,230,118,0.045);">
         <div class="tg-box-head" style="color:var(--accent-profit);">
-          <span>🌐 Chế độ Khách (Link chỉ xem Đồ thị)</span>
+          <span>🌐 Chế độ Khách (Link khoe chỉ xem Đồ thị)</span>
         </div>
         <p class="tg-desc">
           Dán <strong>Public Gist ID riêng</strong> (tạo thêm 1 Gist thứ 2 chỉ dành cho Khách) để gửi link khoe đường cong Balance / Equity — <strong>tuyệt đối không lộ lệnh, nhật ký, cảnh báo hay cài đặt</strong> kể cả khi người rành IT soi mã nguồn.
@@ -4447,6 +4447,32 @@
         return { min: niceMin, max: niceMax, step, ticks };
       }
 
+      // V19.3: Bộ lọc chống lỗi mất điện (tự bỏ qua các dòng có Balance <= 0 hoặc Equity <= 0)
+      function isValidMoneyPoint(bal, eq) {
+        return isFinite(bal) && isFinite(eq) && bal > 0 && eq > 0;
+      }
+
+      function sanitizeHistoryCsv(csvText) {
+        const rows = (csvText || "").split(/\r?\n/);
+        const clean = [];
+        for (let i = 0; i < rows.length; i++) {
+          const line = rows[i].trim();
+          if (!line) continue;
+          if (line.toLowerCase().startsWith("timestamp")) {
+            clean.push(line);
+            continue;
+          }
+          const cols = line.split(",");
+          if (cols.length < 4) continue;
+          const d = parseMT5Time(cols[0]);
+          const bal = parseFloat(cols[1]);
+          const eq  = parseFloat(cols[2]);
+          if (!d || !isValidMoneyPoint(bal, eq)) continue;
+          clean.push(line);
+        }
+        return clean.join("\n");
+      }
+
       function parseCsv(csvText) {
         const rows = (csvText || "").split(/\r?\n/);
         const pts = [];
@@ -4459,7 +4485,7 @@
           const bal = parseFloat(cols[1]);
           const eq  = parseFloat(cols[2]);
           const ld  = parseFloat(cols[3]);
-          if (!d || isNaN(bal) || isNaN(eq)) continue;
+          if (!d || !isValidMoneyPoint(bal, eq)) continue;
           pts.push({
             rawTime: cols[0].trim(),
             date: d,
@@ -4584,11 +4610,12 @@
             }
           }
 
-          state.rawCsv = csvContent;
+          const cleanCsv = sanitizeHistoryCsv(csvContent);
+          state.rawCsv = cleanCsv;
           state.live = liveObj;
-          const pts = parseCsv(csvContent);
+          const pts = parseCsv(cleanCsv);
 
-          if (liveObj && isFinite(liveObj.balance) && isFinite(liveObj.equity)) {
+          if (liveObj && isValidMoneyPoint(Number(liveObj.balance), Number(liveObj.equity))) {
             const liveDate = parseMT5Time(liveObj.updated);
             if (liveDate) {
               const lastPt = pts.length ? pts[pts.length - 1] : null;
@@ -4729,16 +4756,18 @@
         const last = pts.length ? pts[pts.length - 1] : null;
         const lv = state.live || {};
 
-        const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance)
+        const initBal = (isFinite(lv.initial_balance) && Number(lv.initial_balance) > 0)
+                        ? Number(lv.initial_balance)
                         : (pts.length ? pts[0].balance : 100000);
-        const bal  = isFinite(lv.balance) ? Number(lv.balance) : (last ? last.balance : initBal);
-        const eq   = isFinite(lv.equity)  ? Number(lv.equity)  : (last ? last.equity : bal);
-        const flt  = isFinite(lv.floating) ? Number(lv.floating) : (eq - bal);
+        const liveValid = isValidMoneyPoint(Number(lv.balance), Number(lv.equity));
+        const bal  = liveValid ? Number(lv.balance) : (last ? last.balance : initBal);
+        const eq   = liveValid ? Number(lv.equity)  : (last ? last.equity : bal);
+        const flt  = (liveValid && isFinite(lv.floating)) ? Number(lv.floating) : (eq - bal);
         const fltPct = bal > 0 ? (flt / bal) * 100 : 0;
-        const net  = isFinite(lv.net_profit) ? Number(lv.net_profit) : (bal - initBal);
+        const net  = (liveValid && isFinite(lv.net_profit)) ? Number(lv.net_profit) : (bal - initBal);
         const netPct = initBal > 0 ? (net / initBal) * 100 : 0;
-        const load = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
-        const margin = isFinite(lv.margin) ? Number(lv.margin) : (eq * load / 100);
+        const load = (liveValid && isFinite(lv.deposit_load)) ? Number(lv.deposit_load) : (last ? last.load : 0);
+        const margin = (liveValid && isFinite(lv.margin)) ? Number(lv.margin) : (eq * load / 100);
         const openTrades = isFinite(lv.open_trades) ? Number(lv.open_trades) : (Array.isArray(lv.positions) ? lv.positions.length : 0);
         const totalLots  = isFinite(lv.total_lots)  ? Number(lv.total_lots)  : 0;
 
@@ -4752,7 +4781,9 @@
           }
         }
         if (eq > peakEq) peakEq = eq;
-        const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
+        const rawLiveDD = isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0;
+        const safeLiveDD = (rawLiveDD >= 99.5 && eq > 0 && calcDD < 95) ? 0 : rawLiveDD;
+        const maxDD = Math.max(calcDD, safeLiveDD);
 
         const nowUtc = new Date();
         const utcDay = nowUtc.getUTCDay();
@@ -10685,7 +10716,7 @@
           state.snapshotSavedAt = Number(snap.savedAt || 0);
 
           const pts = parseCsv(state.rawCsv);
-          if (state.live && isFinite(state.live.balance) && isFinite(state.live.equity)) {
+          if (state.live && isValidMoneyPoint(Number(state.live.balance), Number(state.live.equity))) {
             const liveDate = parseMT5Time(state.live.updated);
             if (liveDate) {
               const lastPt = pts.length ? pts[pts.length - 1] : null;
@@ -10867,7 +10898,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.2", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.3", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -13281,13 +13312,14 @@
         const lv = state.live || {};
         const pts = state.allPoints || [];
         const last = pts.length ? pts[pts.length - 1] : null;
-        const initBal = isFinite(lv.initial_balance) ? Number(lv.initial_balance) : (pts.length ? pts[0].balance : 100000);
-        const bal = isFinite(lv.balance) ? Number(lv.balance) : (last ? last.balance : initBal);
-        const eq  = isFinite(lv.equity)  ? Number(lv.equity)  : (last ? last.equity : bal);
-        const flt = isFinite(lv.floating) ? Number(lv.floating) : (eq - bal);
-        const net = isFinite(lv.net_profit) ? Number(lv.net_profit) : (bal - initBal);
-        const ld  = isFinite(lv.deposit_load) ? Number(lv.deposit_load) : (last ? last.load : 0);
-        const mg  = isFinite(lv.margin) ? Number(lv.margin) : (eq * ld / 100);
+        const initBal = (isFinite(lv.initial_balance) && Number(lv.initial_balance) > 0) ? Number(lv.initial_balance) : (pts.length ? pts[0].balance : 100000);
+        const liveValid = isValidMoneyPoint(Number(lv.balance), Number(lv.equity));
+        const bal = liveValid ? Number(lv.balance) : (last ? last.balance : initBal);
+        const eq  = liveValid ? Number(lv.equity)  : (last ? last.equity : bal);
+        const flt = (liveValid && isFinite(lv.floating)) ? Number(lv.floating) : (eq - bal);
+        const net = (liveValid && isFinite(lv.net_profit)) ? Number(lv.net_profit) : (bal - initBal);
+        const ld  = (liveValid && isFinite(lv.deposit_load)) ? Number(lv.deposit_load) : (last ? last.load : 0);
+        const mg  = (liveValid && isFinite(lv.margin)) ? Number(lv.margin) : (eq * ld / 100);
         let peakEq = initBal, calcDD = 0;
         for (let i = 0; i < pts.length; i++) {
           if (pts[i].equity > peakEq) peakEq = pts[i].equity;
@@ -13297,7 +13329,9 @@
           }
         }
         if (eq > peakEq) peakEq = eq;
-        const maxDD = Math.max(calcDD, isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0);
+        const rawLiveDD = isFinite(lv.max_dd_pct) ? Number(lv.max_dd_pct) : 0;
+        const safeLiveDD = (rawLiveDD >= 99.5 && eq > 0 && calcDD < 95) ? 0 : rawLiveDD;
+        const maxDD = Math.max(calcDD, safeLiveDD);
 
         return {
           updated: lv.updated || (last ? last.rawTime : ""),
@@ -13357,8 +13391,9 @@
         const filesPayload = {
           "public.json": { content: JSON.stringify(publicObj, null, 2) }
         };
-        if (state.rawCsv && state.rawCsv.trim().length > 10) {
-          filesPayload["history.csv"] = { content: state.rawCsv };
+        const cleanPubCsv = sanitizeHistoryCsv(state.rawCsv || "");
+        if (cleanPubCsv && cleanPubCsv.trim().length > 10) {
+          filesPayload["history.csv"] = { content: cleanPubCsv };
         }
 
         try {
@@ -13529,7 +13564,7 @@
       }
 
       const V19_2_EN_ADDITIONS = [
-        ["🌐 Chế độ Khách (Link chỉ xem Đồ thị)", "🌐 Guest Mode (Public Chart-Only Link)"],
+        ["🌐 Chế độ Khách (Link khoe chỉ xem Đồ thị)", "🌐 Guest Mode (Public Chart-Only Link)"],
         ["💾 Lưu ID", "💾 Save ID"],
         ["Tự động đẩy bản sạch sang Gist Khách mỗi khi đồng bộ", "Auto-publish clean snapshot to Guest Gist on sync"],
         ["☁ Đẩy bản Khách ngay", "☁ Publish Guest Now"],
