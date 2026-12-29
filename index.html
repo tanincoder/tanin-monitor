@@ -3148,6 +3148,7 @@
           <div class="chart-title">TradingView Live • Giá thị trường thực</div>
           <div class="tv-symbol-pills" id="tvSymbolPills"></div>
           <button id="btnEditFavSymbols" class="tv-edit-btn" title="Thêm hoặc xóa mã yêu thích">✎ Tùy chỉnh</button>
+          <button id="btnToggleTvVol" class="tv-edit-btn" style="color:var(--text-secondary);border-color:var(--border-active);background:rgba(148,163,184,0.08);" title="Ẩn / Hiện Khối lượng (Volume) trên biểu đồ TradingView">👁 Vol: Ẩn</button>
           <button id="btnReloadTv" class="tv-edit-btn" title="Tải lại biểu đồ TradingView khi bị xoay vòng chậm">↻ Tải lại TV</button>
           <button id="btnOpenFullTv" class="tv-edit-btn" style="border-color:rgba(0,255,0,0.45);color:var(--accent-equity);background:rgba(0,255,0,0.08);" title="Mở mã hiện tại trên trang chủ TradingView để vẽ và lưu vĩnh viễn">↗ Full TV</button>
         </div>
@@ -3480,7 +3481,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.7</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.8</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -3954,6 +3955,7 @@
         ffLoaded: false,
         tvFavorites: DEFAULT_TV_FAVS.slice(),
         tvSymbol: "OANDA:XAUUSD",
+        tvHideVolume: true,
         tvInitialized: false,
         timeframe: "ALL",
         viewMode: "chart",   // "chart" | "tradingview" | "positions" | "forexfactory" | "journal"
@@ -4733,6 +4735,7 @@
           timezone: "Asia/Ho_Chi_Minh",
           theme: "dark",
           style: "2",
+          hide_volume: Boolean(state.tvHideVolume),
           locale: state.lang === "en" ? "en" : "vi_VN",
           backgroundColor: "#080C12",
           gridColor: "rgba(255, 255, 255, 0.05)",
@@ -6056,11 +6059,11 @@
         if (e.key === "Enter") el.btnUnlockPos.click();
       });
 
-      // TradingView Symbol Pills & Favorite Editor (Hỗ trợ nắm kéo đổi vị trí trên cả PC và Mobile)
+      // TradingView Symbol Pills & Favorite Editor (V18.8: Fix triệt để kẹt click sau khi kéo thả + Ẩn/Hiện Volume)
       let tvDragFromIdx = -1;
       let tvDropTargetIdx = -1;
       let tvDropAfter = false;
-      let tvJustDragged = false;
+      let tvSuppressClickUntil = 0;
 
       function clearTvDropIndicators(containerEl) {
         if (!containerEl) return;
@@ -6068,6 +6071,17 @@
           n.classList.remove("tv-dragging", "tv-drop-before", "tv-drop-after");
         });
       }
+
+      // Dự phòng toàn cục: dù kéo thả ra ngoài vùng thanh nút hay hủy bằng phím Esc vẫn xóa sạch trạng thái kéo
+      document.addEventListener("dragend", () => {
+        if (tvDragFromIdx >= 0) {
+          tvDragFromIdx = -1;
+          tvDropTargetIdx = -1;
+          tvSuppressClickUntil = Date.now() + 180;
+          clearTvDropIndicators(el.tvSymbolPills);
+          clearTvDropIndicators(el.favChipList);
+        }
+      });
 
       function attachTvReorderHandlers(containerEl, itemSelector, idxAttr) {
         if (!containerEl) return;
@@ -6077,7 +6091,6 @@
           if (!item) return;
           tvDragFromIdx = Number(item.getAttribute(idxAttr));
           tvDropTargetIdx = -1;
-          tvJustDragged = true;
           item.classList.add("tv-dragging");
           if (e.dataTransfer) {
             e.dataTransfer.effectAllowed = "move";
@@ -6122,6 +6135,8 @@
           const after = tvDropAfter;
           tvDragFromIdx = -1;
           tvDropTargetIdx = -1;
+          // Chỉ chặn click ảo trong 180ms ngay lúc buông chuột; sau đó mọi cú click đều nhận 100%
+          tvSuppressClickUntil = Date.now() + 180;
           clearTvDropIndicators(containerEl);
           if (fromI >= 0 && toI >= 0 && fromI !== toI) {
             reorderTvFavoriteItem(fromI, toI, after);
@@ -6131,8 +6146,8 @@
         containerEl.addEventListener("dragend", () => {
           tvDragFromIdx = -1;
           tvDropTargetIdx = -1;
+          tvSuppressClickUntil = Date.now() + 180;
           clearTvDropIndicators(containerEl);
-          setTimeout(() => { tvJustDragged = false; }, 80);
         });
 
         // Hỗ trợ kéo đổi vị trí bằng cảm ứng trên điện thoại (iPhone / Android)
@@ -6146,7 +6161,7 @@
         containerEl.addEventListener("touchstart", (e) => {
           if (!e.touches || e.touches.length !== 1) return;
           const item = e.target.closest(itemSelector);
-          if (!item || e.target.closest("button[data-idx]") && itemSelector === ".fav-chip") return;
+          if (!item || (e.target.closest("button[data-idx]") && itemSelector === ".fav-chip")) return;
           touchFromIdx = Number(item.getAttribute(idxAttr));
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
@@ -6161,7 +6176,6 @@
           if (!touchDragging) {
             if (Math.hypot(tx - touchStartX, ty - touchStartY) < 12) return;
             touchDragging = true;
-            tvJustDragged = true;
             const src = containerEl.querySelector(itemSelector + "[" + idxAttr + '="' + touchFromIdx + '"]');
             if (src) src.classList.add("tv-dragging");
           }
@@ -6194,10 +6208,10 @@
           touchDragging = false;
           clearTvDropIndicators(containerEl);
           if (wasDrag) {
+            tvSuppressClickUntil = Date.now() + 200;
             if (fromI >= 0 && toI >= 0 && fromI !== toI) {
               reorderTvFavoriteItem(fromI, toI, after);
             }
-            setTimeout(() => { tvJustDragged = false; }, 120);
           }
         });
       }
@@ -6206,11 +6220,40 @@
       attachTvReorderHandlers(el.favChipList, ".fav-chip", "data-chip-idx");
 
       el.tvSymbolPills.addEventListener("click", (e) => {
-        if (tvJustDragged) return;
+        if (Date.now() < tvSuppressClickUntil) return;
         const btn = e.target.closest(".tv-sym-btn");
         if (!btn) return;
         initOrUpdateTradingView(btn.dataset.symbol);
       });
+
+      const btnToggleTvVol = document.getElementById("btnToggleTvVol");
+      function updateTvVolButtonUI() {
+        if (!btnToggleTvVol) return;
+        const isHidden = Boolean(state.tvHideVolume);
+        const isEn = state.lang === "en";
+        btnToggleTvVol.textContent = isHidden
+          ? (isEn ? "👁 Vol: Off" : "👁 Vol: Ẩn")
+          : (isEn ? "👁 Vol: On"  : "👁 Vol: Bật");
+        if (isHidden) {
+          btnToggleTvVol.style.color = "var(--text-secondary)";
+          btnToggleTvVol.style.borderColor = "var(--border-active)";
+          btnToggleTvVol.style.background = "rgba(148,163,184,0.08)";
+        } else {
+          btnToggleTvVol.style.color = "var(--accent-balance)";
+          btnToggleTvVol.style.borderColor = "rgba(0,191,255,0.5)";
+          btnToggleTvVol.style.background = "rgba(0,191,255,0.16)";
+        }
+      }
+      if (btnToggleTvVol) {
+        updateTvVolButtonUI();
+        btnToggleTvVol.addEventListener("click", () => {
+          state.tvHideVolume = !state.tvHideVolume;
+          updateTvVolButtonUI();
+          if (state.viewMode === "tradingview") {
+            initOrUpdateTradingView(state.tvSymbol);
+          }
+        });
+      }
 
       el.btnEditFavSymbols.addEventListener("click", () => {
         renderFavModalChips();
@@ -10529,7 +10572,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.7", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.8", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -12706,7 +12749,9 @@
       const V18_2_EN_ADDITIONS = [
         ["◀ Bảng lệnh", "◀ Orders"],
         ["🕯 Nến", "🕯 Candles"],
-        ["📈 Area", "📈 Area"]
+        ["📈 Area", "📈 Area"],
+        ["👁 Vol: Ẩn", "👁 Vol: Off"],
+        ["👁 Vol: Bật", "👁 Vol: On"]
       ];
       V18_2_EN_ADDITIONS.forEach(([k, v]) => SORTED_EN_PAIRS.push([k, v]));
       SORTED_EN_PAIRS.sort((a, b) => b[0].length - a[0].length);
