@@ -2931,6 +2931,35 @@
       width: 100%;
       min-height: 300px;
     }
+    /* ===== V18.7: DRAG & DROP REORDERING CHO THANH MÃ TRADINGVIEW ===== */
+    .tv-sym-btn {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      padding: 4px 7px;
+    }
+    .tv-sym-btn:active { cursor: grabbing; }
+    .tv-sym-btn.tv-dragging,
+    .fav-chip.tv-dragging {
+      opacity: 0.35;
+      transform: scale(0.95);
+    }
+    .tv-sym-btn.tv-drop-before,
+    .fav-chip.tv-drop-before {
+      box-shadow: -3px 0 0 0 var(--accent-balance) !important;
+    }
+    .tv-sym-btn.tv-drop-after,
+    .fav-chip.tv-drop-after {
+      box-shadow: 3px 0 0 0 var(--accent-balance) !important;
+    }
+    .fav-chip {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .fav-chip:active { cursor: grabbing; }
+
     .lw-loading-msg {
       position: absolute;
       inset: 0;
@@ -3451,7 +3480,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.5</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.7</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -3866,7 +3895,7 @@
       const STORAGE_GIST_KEY   = "tanin_quant_gist_id_v1";
       const STORAGE_POS_UNLOCK = "tanin_pos_unlocked_v2";
       const STORAGE_PREFS      = "tanin_chart_prefs_v2";
-      const STORAGE_TV_FAVS    = "tanin_tv_favorites_v1";
+      const STORAGE_TV_FAVS    = "tanin_tv_favorites_v2";
       const STORAGE_JOURNAL    = "tanin_trading_journal_v1";
       const STORAGE_ALERTS     = "tanin_price_alerts_v2";
       const STORAGE_TG         = "tanin_telegram_cfg_v1";
@@ -3877,16 +3906,20 @@
       // Mã băm mặc định bên dưới tương ứng mật khẩu: Tanin*1247Tanin*5767
       const POS_PASSWORD = "3b55d19250cd49b085ed314ad467cae565e3f68849dc839ee386599fdb65fcf8";
 
+      // 12 nút mặc định V18.7: 7 cặp Forex A→Z (OANDA) + Bạc + Vàng (OANDA) + 3 chỉ số Mỹ (OANDA live 23/5)
       const DEFAULT_TV_FAVS = [
-        { label: "XAUUSD", symbol: "OANDA:XAUUSD" },
-        { label: "XAGUSD", symbol: "OANDA:XAGUSD" },
+        { label: "AUDUSD", symbol: "OANDA:AUDUSD" },
         { label: "EURUSD", symbol: "OANDA:EURUSD" },
         { label: "GBPUSD", symbol: "OANDA:GBPUSD" },
+        { label: "NZDUSD", symbol: "OANDA:NZDUSD" },
+        { label: "USDCAD", symbol: "OANDA:USDCAD" },
+        { label: "USDCHF", symbol: "OANDA:USDCHF" },
         { label: "USDJPY", symbol: "OANDA:USDJPY" },
-        { label: "EURJPY", symbol: "OANDA:EURJPY" },
-        { label: "SPX500", symbol: "OANDA:SPX500USD" },
-        { label: "NAS100", symbol: "OANDA:NAS100USD" },
-        { label: "DE40",   symbol: "OANDA:DE30EUR" }
+        { label: "XAGUSD", symbol: "OANDA:XAGUSD" },
+        { label: "XAUUSD", symbol: "OANDA:XAUUSD" },
+        { label: "US30",   symbol: "OANDA:US30USD" },
+        { label: "US100",  symbol: "OANDA:NAS100USD" },
+        { label: "US500",  symbol: "OANDA:SPX500USD" }
       ];
 
       // Thông số mặc định chuẩn theo cài đặt của anh Tiến
@@ -4634,19 +4667,42 @@
       }
 
       function renderTvSymbolPills() {
-        el.tvSymbolPills.innerHTML = state.tvFavorites.map((item) => {
+        const tip = state.lang === "en"
+          ? "Click to view chart • Drag to reorder"
+          : "Bấm để xem biểu đồ • Nắm kéo để đổi vị trí";
+        el.tvSymbolPills.innerHTML = state.tvFavorites.map((item, idx) => {
           const active = item.symbol === state.tvSymbol ? " active" : "";
-          return '<button class="tv-sym-btn' + active + '" data-symbol="' + escapeHtml(item.symbol) + '">' + escapeHtml(item.label) + "</button>";
+          return '<button type="button" draggable="true" class="tv-sym-btn' + active + '" data-idx="' + idx + '" data-symbol="' + escapeHtml(item.symbol) + '" title="' + tip + '">' + escapeHtml(item.label) + "</button>";
         }).join("");
       }
 
       function renderFavModalChips() {
         el.favChipList.innerHTML = state.tvFavorites.map((item, idx) => (
-          '<span class="fav-chip">' +
+          '<span class="fav-chip" draggable="true" data-chip-idx="' + idx + '" title="Nắm kéo để đổi thứ tự">' +
             '<span>' + escapeHtml(item.label) + '</span>' +
             '<button type="button" data-idx="' + idx + '" title="Xóa mã này">✕</button>' +
           '</span>'
         )).join("");
+      }
+
+      function reorderTvFavoriteItem(fromIdx, targetIdx, insertAfter) {
+        if (!isFinite(fromIdx) || !isFinite(targetIdx)) return;
+        if (fromIdx < 0 || fromIdx >= state.tvFavorites.length) return;
+        if (targetIdx < 0 || targetIdx >= state.tvFavorites.length) return;
+        if (fromIdx === targetIdx) return;
+
+        let toIdx = targetIdx + (insertAfter ? 1 : 0);
+        const moved = state.tvFavorites.splice(fromIdx, 1)[0];
+        if (!moved) return;
+        if (fromIdx < toIdx) toIdx--;
+        if (toIdx < 0) toIdx = 0;
+        if (toIdx > state.tvFavorites.length) toIdx = state.tvFavorites.length;
+        state.tvFavorites.splice(toIdx, 0, moved);
+        saveTvFavorites();
+        renderTvSymbolPills();
+        if (el.favModal && !el.favModal.classList.contains("hidden")) {
+          renderFavModalChips();
+        }
       }
 
       function initOrUpdateTradingView(symbol) {
@@ -4676,7 +4732,7 @@
           interval: "30",
           timezone: "Asia/Ho_Chi_Minh",
           theme: "dark",
-          style: "1",
+          style: "2",
           locale: state.lang === "en" ? "en" : "vi_VN",
           backgroundColor: "#080C12",
           gridColor: "rgba(255, 255, 255, 0.05)",
@@ -6000,8 +6056,157 @@
         if (e.key === "Enter") el.btnUnlockPos.click();
       });
 
-      // TradingView Symbol Pills & Favorite Editor
+      // TradingView Symbol Pills & Favorite Editor (Hỗ trợ nắm kéo đổi vị trí trên cả PC và Mobile)
+      let tvDragFromIdx = -1;
+      let tvDropTargetIdx = -1;
+      let tvDropAfter = false;
+      let tvJustDragged = false;
+
+      function clearTvDropIndicators(containerEl) {
+        if (!containerEl) return;
+        containerEl.querySelectorAll(".tv-dragging, .tv-drop-before, .tv-drop-after").forEach((n) => {
+          n.classList.remove("tv-dragging", "tv-drop-before", "tv-drop-after");
+        });
+      }
+
+      function attachTvReorderHandlers(containerEl, itemSelector, idxAttr) {
+        if (!containerEl) return;
+
+        containerEl.addEventListener("dragstart", (e) => {
+          const item = e.target.closest(itemSelector);
+          if (!item) return;
+          tvDragFromIdx = Number(item.getAttribute(idxAttr));
+          tvDropTargetIdx = -1;
+          tvJustDragged = true;
+          item.classList.add("tv-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", String(tvDragFromIdx)); } catch (err) {}
+          }
+        });
+
+        containerEl.addEventListener("dragover", (e) => {
+          if (tvDragFromIdx < 0) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+          const target = e.target.closest(itemSelector);
+          if (!target) return;
+          const tIdx = Number(target.getAttribute(idxAttr));
+          if (!isFinite(tIdx)) return;
+
+          const rect = target.getBoundingClientRect();
+          const after = (e.clientX - rect.left) > (rect.width / 2);
+          tvDropTargetIdx = tIdx;
+          tvDropAfter = after;
+
+          containerEl.querySelectorAll(".tv-drop-before, .tv-drop-after").forEach((n) => {
+            n.classList.remove("tv-drop-before", "tv-drop-after");
+          });
+          if (tIdx !== tvDragFromIdx) {
+            target.classList.add(after ? "tv-drop-after" : "tv-drop-before");
+          }
+        });
+
+        containerEl.addEventListener("drop", (e) => {
+          if (tvDragFromIdx < 0) return;
+          e.preventDefault();
+          const target = e.target.closest(itemSelector);
+          if (target) {
+            const tIdx = Number(target.getAttribute(idxAttr));
+            const rect = target.getBoundingClientRect();
+            tvDropTargetIdx = tIdx;
+            tvDropAfter = (e.clientX - rect.left) > (rect.width / 2);
+          }
+          const fromI = tvDragFromIdx;
+          const toI = tvDropTargetIdx;
+          const after = tvDropAfter;
+          tvDragFromIdx = -1;
+          tvDropTargetIdx = -1;
+          clearTvDropIndicators(containerEl);
+          if (fromI >= 0 && toI >= 0 && fromI !== toI) {
+            reorderTvFavoriteItem(fromI, toI, after);
+          }
+        });
+
+        containerEl.addEventListener("dragend", () => {
+          tvDragFromIdx = -1;
+          tvDropTargetIdx = -1;
+          clearTvDropIndicators(containerEl);
+          setTimeout(() => { tvJustDragged = false; }, 80);
+        });
+
+        // Hỗ trợ kéo đổi vị trí bằng cảm ứng trên điện thoại (iPhone / Android)
+        let touchFromIdx = -1;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchDragging = false;
+        let touchTargetIdx = -1;
+        let touchAfter = false;
+
+        containerEl.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          const item = e.target.closest(itemSelector);
+          if (!item || e.target.closest("button[data-idx]") && itemSelector === ".fav-chip") return;
+          touchFromIdx = Number(item.getAttribute(idxAttr));
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchDragging = false;
+          touchTargetIdx = -1;
+        }, { passive: true });
+
+        containerEl.addEventListener("touchmove", (e) => {
+          if (touchFromIdx < 0 || !e.touches || e.touches.length !== 1) return;
+          const tx = e.touches[0].clientX;
+          const ty = e.touches[0].clientY;
+          if (!touchDragging) {
+            if (Math.hypot(tx - touchStartX, ty - touchStartY) < 12) return;
+            touchDragging = true;
+            tvJustDragged = true;
+            const src = containerEl.querySelector(itemSelector + "[" + idxAttr + '="' + touchFromIdx + '"]');
+            if (src) src.classList.add("tv-dragging");
+          }
+          e.preventDefault();
+          const hit = document.elementFromPoint(tx, ty);
+          const target = hit && hit.closest ? hit.closest(itemSelector) : null;
+          if (!target || !containerEl.contains(target)) return;
+          const tIdx = Number(target.getAttribute(idxAttr));
+          if (!isFinite(tIdx)) return;
+          const rect = target.getBoundingClientRect();
+          const after = (tx - rect.left) > (rect.width / 2);
+          touchTargetIdx = tIdx;
+          touchAfter = after;
+          containerEl.querySelectorAll(".tv-drop-before, .tv-drop-after").forEach((n) => {
+            n.classList.remove("tv-drop-before", "tv-drop-after");
+          });
+          if (tIdx !== touchFromIdx) {
+            target.classList.add(after ? "tv-drop-after" : "tv-drop-before");
+          }
+        }, { passive: false });
+
+        containerEl.addEventListener("touchend", () => {
+          if (touchFromIdx < 0) return;
+          const fromI = touchFromIdx;
+          const toI = touchTargetIdx;
+          const after = touchAfter;
+          const wasDrag = touchDragging;
+          touchFromIdx = -1;
+          touchTargetIdx = -1;
+          touchDragging = false;
+          clearTvDropIndicators(containerEl);
+          if (wasDrag) {
+            if (fromI >= 0 && toI >= 0 && fromI !== toI) {
+              reorderTvFavoriteItem(fromI, toI, after);
+            }
+            setTimeout(() => { tvJustDragged = false; }, 120);
+          }
+        });
+      }
+
+      attachTvReorderHandlers(el.tvSymbolPills, ".tv-sym-btn", "data-idx");
+      attachTvReorderHandlers(el.favChipList, ".fav-chip", "data-chip-idx");
+
       el.tvSymbolPills.addEventListener("click", (e) => {
+        if (tvJustDragged) return;
         const btn = e.target.closest(".tv-sym-btn");
         if (!btn) return;
         initOrUpdateTradingView(btn.dataset.symbol);
@@ -10324,7 +10529,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.5", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.7", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -11033,7 +11238,7 @@
 
 
       // =========================================================================
-      // ===== NÂNG CẤP V18.5: B&W LIGHT CANDLES + DODGERBLUE/WHITE DARK + CLEAR PRICE LINE =====
+      // ===== NÂNG CẤP V18.6: ARROW LAYER UNDER DOTS/CANDLES + DIMMED LEVEL-3 ARROW COLORS =====
       // =========================================================================
       const lwState = {
         chart: null,
@@ -11539,6 +11744,19 @@
           ctx.restore();
         }
 
+        function drawAnchorDot(ctx, x, y, color, bgChart) {
+          if (x === null || y === null || !isFinite(x) || !isFinite(y)) return;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = bgChart;
+          ctx.stroke();
+          ctx.restore();
+        }
+
         function collectNearbyCandleBoxes(timeScale, series, bars, anchorX, scanHalfW, isArea) {
           const boxes = [];
           const vis = timeScale.getVisibleLogicalRange();
@@ -11573,34 +11791,23 @@
           return boxes;
         }
 
-        function drawSmartCallout(ctx, w, h, opts, boxes, horizLines, placedRects) {
-          const { ax, ay, text, color, dotColor, lockSide, bgPill, bgChart, isLight } = opts;
-          if (ax === null || ay === null || !isFinite(ax) || !isFinite(ay)) return;
-          if (ax < -18 || ax > w + 18 || ay < -10 || ay > h + 10) return;
+        // Tính vị trí hộp nhãn khóa cứng 1 phía (BUY luôn nằm DƯỚI, SELL luôn nằm TRÊN) dùng chung cho cả tầng dưới & tầng trên
+        function computeCalloutBox(ctx, w, h, opts, boxes, horizLines, placedRects) {
+          const { ax, ay, text, lockSide } = opts;
+          if (ax === null || ay === null || !isFinite(ax) || !isFinite(ay)) return null;
+          if (ax < -18 || ax > w + 18 || ay < -10 || ay > h + 10) return null;
 
-          const isAbove = (lockSide === "above"); // SELL luôn nằm TRÊN chỉa XUỐNG; BUY luôn nằm DƯỚI chỉa LÊN
-
-          // 1. Vẽ chấm neo chính xác ngay đường Entry / Close (Entry luôn màu xanh Lime chuẩn MT5)
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(ax, ay, 4, 0, Math.PI * 2);
-          ctx.fillStyle = dotColor || color;
-          ctx.fill();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = bgChart;
-          ctx.stroke();
-          ctx.restore();
-
-          // 2. Đo kích thước hộp nhãn (Pill Tag)
+          const isAbove = (lockSide === "above");
           ctx.save();
           ctx.font = "700 11px ui-monospace, SFMono-Regular, Consolas, monospace";
           const textW = ctx.measureText(text).width;
+          ctx.restore();
+
           const pillW = Math.ceil(textW + 16);
           const pillH = 22;
           const margin = 6;
-          const minGap = 14; // Khoảng cách tối thiểu giữa hộp nhãn và chấm neo để mũi tên luôn chỉa rõ 1 hướng
+          const minGap = 14;
 
-          // Quét vùng bao thân/râu cụm nến quanh trục dọc của hộp nhãn
           let envTop = ay - 10;
           let envBot = ay + 10;
           for (let i = 0; i < boxes.length; i++) {
@@ -11620,9 +11827,6 @@
           const xLeft   = clampX(ax - pillW - 14);
           const xRight  = clampX(ax + 14);
 
-          // Danh sách vị trí ứng viên KHÓA CỨNG 1 PHÍA:
-          // - SELL (above): chỉ đẩy cao lên trên đỉnh cụm nến (hoặc cao hơn nữa nếu dính nến), tuyệt đối không nhảy xuống dưới
-          // - BUY  (below): chỉ hạ sâu xuống dưới đáy cụm nến (hoặc sâu hơn nữa nếu dính nến), tuyệt đối không nhảy lên trên
           const candidates = [];
           const stepOffsets = [14, 28, 46, 68, 94, 124, 158];
           if (isAbove) {
@@ -11663,7 +11867,6 @@
 
             let score = cand.pref + (outOfBounds ? 180 : 0);
 
-            // Phạt cực nặng nếu đè lên bất kỳ thân/râu nến nào -> tự động đẩy cao hơn (SELL) hoặc hạ sâu hơn (BUY)
             const padBox = 4;
             for (let i = 0; i < boxes.length; i++) {
               const cb = boxes[i];
@@ -11675,7 +11878,6 @@
               }
             }
 
-            // Phạt nếu đè lên các tia Entry / SL / TP / Close
             for (let k = 0; k < horizLines.length; k++) {
               const hl = horizLines[k];
               if (hl.y !== null && isFinite(hl.y) && bx + pillW >= hl.startX - 4) {
@@ -11685,7 +11887,6 @@
               }
             }
 
-            // Phạt cực nặng nếu đè lên hộp nhãn khác
             for (let p = 0; p < placedRects.length; p++) {
               const pr = placedRects[p];
               if (bx + pillW + 6 > pr.x && bx - 6 < pr.x + pr.w &&
@@ -11694,7 +11895,6 @@
               }
             }
 
-            // Trong các vị trí sạch không dính nến, chọn vị trí gần điểm neo nhất
             const cx = bx + pillW / 2;
             const cy = by + pillH / 2;
             score += 0.30 * Math.hypot(cx - ax, cy - ay);
@@ -11705,44 +11905,57 @@
             }
           }
 
-          if (!best) { ctx.restore(); return; }
+          if (!best) return null;
           placedRects.push(best);
+          return best;
+        }
 
-          // 3. Vẽ đường dẫn thanh mảnh + mũi tên chỉ thẳng 1 chiều từ hộp nhãn vào chấm neo
+        // Vẽ mũi tên chỉ dẫn (tầng dưới — màu trầm hơn viền hộp nhãn ở mức 3/5)
+        function drawCalloutArrow(ctx, item) {
+          const { ax, ay, best, isAbove, arrowColor, isLight } = item;
+          if (!best) return;
           const lx = Math.max(best.x + 5, Math.min(best.x + best.w - 5, ax));
           const ly = isAbove ? (best.y + best.h) : best.y;
 
           const dx = ax - lx;
           const dy = ay - ly;
           const dist = Math.hypot(dx, dy);
-          if (dist > 6) {
-            const ux = dx / dist;
-            const uy = dy / dist;
-            const tipX = ax - ux * 5.5;
-            const tipY = ay - uy * 5.5;
+          if (dist <= 6) return;
 
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 1.15;
-            ctx.globalAlpha = 0.88;
-            ctx.setLineDash([]);
-            ctx.beginPath();
-            ctx.moveTo(lx, ly);
-            ctx.lineTo(tipX, tipY);
-            ctx.stroke();
+          const ux = dx / dist;
+          const uy = dy / dist;
+          const tipX = ax - ux * 5.5;
+          const tipY = ay - uy * 5.5;
 
-            const headLen = 5.5;
-            const ang = Math.atan2(dy, dx);
-            ctx.fillStyle = color;
-            ctx.globalAlpha = 0.96;
-            ctx.beginPath();
-            ctx.moveTo(tipX, tipY);
-            ctx.lineTo(tipX - headLen * Math.cos(ang - 0.45), tipY - headLen * Math.sin(ang - 0.45));
-            ctx.lineTo(tipX - headLen * Math.cos(ang + 0.45), tipY - headLen * Math.sin(ang + 0.45));
-            ctx.closePath();
-            ctx.fill();
-          }
+          ctx.save();
+          ctx.strokeStyle = arrowColor;
+          ctx.lineWidth = 1.15;
+          ctx.globalAlpha = isLight ? 0.72 : 0.90;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
 
-          // 4. Vẽ hộp nhãn nổi bo góc mềm (BUY = Xanh dương, SELL = Đỏ)
+          const headLen = 5.5;
+          const ang = Math.atan2(dy, dx);
+          ctx.fillStyle = arrowColor;
+          ctx.globalAlpha = isLight ? 0.78 : 0.94;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(tipX - headLen * Math.cos(ang - 0.45), tipY - headLen * Math.sin(ang - 0.45));
+          ctx.lineTo(tipX - headLen * Math.cos(ang + 0.45), tipY - headLen * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Vẽ hộp nhãn BUY / SELL / CLOSE (tầng trên cùng)
+        function drawCalloutPill(ctx, item) {
+          const { best, text, color, bgPill, isLight } = item;
+          if (!best) return;
+          ctx.save();
+          ctx.font = "700 11px ui-monospace, SFMono-Regular, Consolas, monospace";
           ctx.globalAlpha = 1;
           ctx.shadowColor = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(0, 0, 0, 0.58)";
           ctx.shadowBlur = 8;
@@ -11762,19 +11975,6 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(text, best.x + best.w / 2, best.y + best.h / 2 + 0.5);
-          ctx.restore();
-        }
-
-        function drawAnchorDot(ctx, x, y, color, bgChart) {
-          if (x === null || y === null || !isFinite(x) || !isFinite(y)) return;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(x, y, 4, 0, Math.PI * 2);
-          ctx.fillStyle = color;
-          ctx.fill();
-          ctx.lineWidth = 1.6;
-          ctx.strokeStyle = bgChart;
-          ctx.stroke();
           ctx.restore();
         }
 
@@ -11802,8 +12002,69 @@
           return { timeScale, bars, xEntry, yEntry, ySl, yTp, xClose, yClose };
         }
 
-        // TẦNG DƯỚI (zOrder: "bottom"): Vẽ toàn bộ tia lệnh nét Dash [6, 4]
-        // Nằm dưới hẳn hộp Label TP / BUY / SL bên phải và dưới cụm nến — đụng Label là ẩn gọn dưới Label
+        function computeCalloutItems(ctx, w, h, pos) {
+          const { timeScale, bars, xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
+          const horizLines = [];
+          if (xEntry <= w + 2) {
+            const rayX = Math.max(0, xEntry);
+            if (yEntry !== null) horizLines.push({ y: yEntry, startX: rayX });
+            if (ySl !== null)    horizLines.push({ y: ySl,    startX: rayX });
+            if (yTp !== null)    horizLines.push({ y: yTp,    startX: rayX });
+          }
+          if (cfg.isClosed && yClose !== null) {
+            const cRayX = (xClose !== null && isFinite(xClose)) ? Math.max(0, xClose) : Math.max(0, xEntry);
+            horizLines.push({ y: yClose, startX: cRayX });
+          }
+
+          const items = [];
+          const placedRects = [];
+
+          if (yEntry !== null && xEntry >= -18 && xEntry <= w + 18) {
+            const boxes = collectNearbyCandleBoxes(timeScale, _series, bars, xEntry, 175, cfg.isArea);
+            const lockSide = cfg.isBuy ? "below" : "above";
+            const best = computeCalloutBox(ctx, w, h, {
+              ax: xEntry, ay: yEntry, text: cfg.entryLabel, lockSide
+            }, boxes, horizLines, placedRects);
+            if (best) {
+              items.push({
+                ax: xEntry, ay: yEntry, best,
+                isAbove: lockSide === "above",
+                text: cfg.entryLabel,
+                color: cfg.badgeColor,
+                arrowColor: cfg.arrowColor,
+                dotColor: cfg.entryColor,
+                bgPill: cfg.bgPill,
+                bgChart: cfg.bgChart,
+                isLight: cfg.isLight
+              });
+            }
+          }
+
+          if (cfg.isClosed && yClose !== null && xClose !== null && isFinite(xClose) && xClose >= -18 && xClose <= w + 18) {
+            const boxesC = collectNearbyCandleBoxes(timeScale, _series, bars, xClose, 175, cfg.isArea);
+            const lockSideC = cfg.isBuy ? "above" : "below";
+            const bestC = computeCalloutBox(ctx, w, h, {
+              ax: xClose, ay: yClose, text: cfg.closeLabel, lockSide: lockSideC
+            }, boxesC, horizLines, placedRects);
+            if (bestC) {
+              items.push({
+                ax: xClose, ay: yClose, best: bestC,
+                isAbove: lockSideC === "above",
+                text: cfg.closeLabel,
+                color: cfg.closeBadgeColor,
+                arrowColor: cfg.closeArrowColor,
+                dotColor: cfg.closeBadgeColor,
+                bgPill: cfg.bgPill,
+                bgChart: cfg.bgChart,
+                isLight: cfg.isLight
+              });
+            }
+          }
+
+          return items;
+        }
+
+        // TẦNG DƯỚI (zOrder: "bottom"): Tia lệnh nét Dash + Mũi tên chỉ dẫn màu trầm (nằm dưới nến, dưới chấm tròn SL/TP/Entry và dưới hộp nhãn)
         const rayPaneView = {
           zOrder: () => "bottom",
           renderer: () => ({
@@ -11813,6 +12074,7 @@
                 if (!pos) return;
                 const ctx = scope.context;
                 const w = scope.mediaSize.width;
+                const h = scope.mediaSize.height;
                 const { xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
 
                 if (xEntry <= w + 2) {
@@ -11840,12 +12102,18 @@
                     ctx.restore();
                   }
                 }
+
+                // Vẽ mũi tên chỉ dẫn ngay ở tầng dưới (nằm dưới nến/Area, dưới chấm tròn SL/TP/Entry và dưới Label)
+                const callouts = computeCalloutItems(ctx, w, h, pos);
+                for (let i = 0; i < callouts.length; i++) {
+                  drawCalloutArrow(ctx, callouts[i]);
+                }
               });
             }
           })
         };
 
-        // TẦNG TRÊN (zOrder: "top"): Vẽ điểm neo tròn (Entry / SL đỏ / TP xanh lá) + Hộp nhãn tự né nến
+        // TẦNG TRÊN (zOrder: "top"): Các chấm tròn neo (SL đỏ / TP đỏ / Entry xanh Lime) nằm đè lên mũi tên, và hộp nhãn BUY/SELL nằm trên cùng
         const calloutPaneView = {
           zOrder: () => "top",
           renderer: () => ({
@@ -11856,21 +12124,9 @@
                 const ctx = scope.context;
                 const w = scope.mediaSize.width;
                 const h = scope.mediaSize.height;
-                const { timeScale, bars, xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
+                const { xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
 
-                const horizLines = [];
-                if (xEntry <= w + 2) {
-                  const rayX = Math.max(0, xEntry);
-                  if (yEntry !== null) horizLines.push({ y: yEntry, startX: rayX });
-                  if (ySl !== null)    horizLines.push({ y: ySl,    startX: rayX });
-                  if (yTp !== null)    horizLines.push({ y: yTp,    startX: rayX });
-                }
-                if (cfg.isClosed && yClose !== null) {
-                  const cRayX = (xClose !== null && isFinite(xClose)) ? Math.max(0, xClose) : Math.max(0, xEntry);
-                  horizLines.push({ y: yClose, startX: cRayX });
-                }
-
-                // Điểm neo tròn ngay đầu tia SL (đỏ) và TP (xanh lá) cùng trục dọc với nến vào lệnh
+                // 1. Vẽ các điểm neo tròn SL (đỏ), TP (đỏ), Entry (xanh Lime) nằm TRÊN mũi tên chỉ dẫn
                 if (xEntry >= -6 && xEntry <= w + 6) {
                   if (ySl !== null && ySl >= -6 && ySl <= h + 6) {
                     drawAnchorDot(ctx, xEntry, ySl, cfg.slColor, cfg.bgChart);
@@ -11878,38 +12134,18 @@
                   if (yTp !== null && yTp >= -6 && yTp <= h + 6) {
                     drawAnchorDot(ctx, xEntry, yTp, cfg.tpColor, cfg.bgChart);
                   }
+                  if (yEntry !== null && yEntry >= -6 && yEntry <= h + 6) {
+                    drawAnchorDot(ctx, xEntry, yEntry, cfg.entryColor, cfg.bgChart);
+                  }
+                }
+                if (cfg.isClosed && yClose !== null && xClose !== null && isFinite(xClose) && xClose >= -6 && xClose <= w + 6 && yClose >= -6 && yClose <= h + 6) {
+                  drawAnchorDot(ctx, xClose, yClose, cfg.closeBadgeColor, cfg.bgChart);
                 }
 
-                // Hộp nhãn nổi khóa cứng 1 phía (BUY luôn nằm DƯỚI chỉa lên, SELL luôn nằm TRÊN chỉa xuống)
-                const placedRects = [];
-                if (yEntry !== null && xEntry >= -18 && xEntry <= w + 18) {
-                  const boxes = collectNearbyCandleBoxes(timeScale, _series, bars, xEntry, 175, cfg.isArea);
-                  drawSmartCallout(ctx, w, h, {
-                    ax: xEntry,
-                    ay: yEntry,
-                    text: cfg.entryLabel,
-                    color: cfg.badgeColor,
-                    dotColor: cfg.entryColor,
-                    lockSide: cfg.isBuy ? "below" : "above",
-                    bgPill: cfg.bgPill,
-                    bgChart: cfg.bgChart,
-                    isLight: cfg.isLight
-                  }, boxes, horizLines, placedRects);
-                }
-
-                if (cfg.isClosed && yClose !== null && xClose !== null && isFinite(xClose) && xClose >= -18 && xClose <= w + 18) {
-                  const boxesC = collectNearbyCandleBoxes(timeScale, _series, bars, xClose, 175, cfg.isArea);
-                  drawSmartCallout(ctx, w, h, {
-                    ax: xClose,
-                    ay: yClose,
-                    text: cfg.closeLabel,
-                    color: cfg.closeBadgeColor,
-                    dotColor: cfg.closeBadgeColor,
-                    lockSide: cfg.isBuy ? "above" : "below",
-                    bgPill: cfg.bgPill,
-                    bgChart: cfg.bgChart,
-                    isLight: cfg.isLight
-                  }, boxesC, horizLines, placedRects);
+                // 2. Vẽ hộp nhãn nổi BUY / SELL / CLOSE nằm trên cùng
+                const callouts = computeCalloutItems(ctx, w, h, pos);
+                for (let i = 0; i < callouts.length; i++) {
+                  drawCalloutPill(ctx, callouts[i]);
                 }
               });
             }
@@ -12039,9 +12275,12 @@
         const tpColor    = isLight ? "#DC2626" : "#FF5252";
         // Chỉ hộp nhãn Callout đổi màu theo lệnh: BUY = Xanh dương, SELL = Đỏ
         const badgeColor = isBuy ? (isLight ? "#0284C7" : "#00BFFF") : (isLight ? "#DC2626" : "#FF5252");
+        // Mũi tên chỉ dẫn tối/đậm hơn viền hộp nhãn ở mức 3/5 để dịu mắt và nhường nổi bật cho nhãn & điểm neo
+        const arrowColor = isBuy ? (isLight ? "#075985" : "#006B94") : (isLight ? "#991B1B" : "#9E2626");
         const closeLineColor = isLight ? "#475569" : "#94A3B8";
         const netP = Number(order.profit || 0) + Number(order.commission || 0) + Number(order.swap || 0);
         const closeBadgeColor = netP >= 0 ? (isLight ? "#15803D" : "#00E676") : slColor;
+        const closeArrowColor = netP >= 0 ? (isLight ? "#166534" : "#0E8048") : (isLight ? "#991B1B" : "#9E2626");
 
         const hasPrimitive = (typeof series.attachPrimitive === "function");
 
@@ -12110,10 +12349,12 @@
             pClose,
             entryColor,
             badgeColor,
+            arrowColor,
             slColor,
             tpColor,
             closeLineColor,
             closeBadgeColor,
+            closeArrowColor,
             bgPill,
             bgChart,
             entryLabel: (isBuy ? "▲ BUY " : "▼ SELL ") + (pOpen > 0 ? fmtPrice(pOpen, digits) : ""),
