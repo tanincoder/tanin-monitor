@@ -2960,6 +2960,12 @@
     }
     .fav-chip:active { cursor: grabbing; }
 
+    #lwChartTypeGroup .tf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .lw-loading-msg {
       position: absolute;
       inset: 0;
@@ -3296,7 +3302,7 @@
                 <button type="button" class="tf-btn" data-lwtf="1d">D1</button>
               </div>
               <div class="tf-group" id="lwChartTypeGroup" title="Chuyển nhanh Nến Nhật / Vùng giá Ombre (Area)">
-                <button type="button" class="tf-btn active" data-lwtype="candle">🕯 Nến</button>
+                <button type="button" class="tf-btn active" data-lwtype="candle"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><line x1="4.5" y1="1.5" x2="4.5" y2="14.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><rect x="2.6" y="4.2" width="3.8" height="6.8" rx="0.5" fill="currentColor"/><line x1="11.5" y1="2.2" x2="11.5" y2="14" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><rect x="9.6" y="5.4" width="3.8" height="5.2" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg><span>Nến</span></button>
                 <button type="button" class="tf-btn" data-lwtype="area">📈 Area</button>
               </div>
               <span class="ff-source-badge" id="lwSourceBadge">M30</span>
@@ -3481,7 +3487,7 @@
 
     <footer class="footer-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.8</span>
+        <span id="appVersionBadge" class="cloud-pill" style="border-color:rgba(0,230,118,0.4);color:var(--accent-profit);background:rgba(0,230,118,0.08);font-weight:700;" title="Phiên bản Web App hiện tại">V18.9</span>
         <span id="footerLeft">Data Feed • Đồng bộ tự động</span>
         <span id="cloudStatusPill" class="cloud-pill offline" title="Trạng thái đồng bộ mây giữa Máy 1, Máy 2 và Điện thoại">☁ Mây: Chưa gắn Token</span>
       </div>
@@ -10572,7 +10578,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=18.8", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=18.9", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -11281,7 +11287,7 @@
 
 
       // =========================================================================
-      // ===== NÂNG CẤP V18.6: ARROW LAYER UNDER DOTS/CANDLES + DIMMED LEVEL-3 ARROW COLORS =====
+      // ===== NÂNG CẤP V18.9: SVG CANDLE ICON + ENTRY 2.6S LIME PULSE BEHIND CANDLES =====
       // =========================================================================
       const lwState = {
         chart: null,
@@ -11755,6 +11761,9 @@
       function createSmartOrderOverlayPrimitive(cfg) {
         let _chart = null;
         let _series = null;
+        let _requestUpdate = null;
+        let _pulseRaf = 0;
+        let _lastPulseTick = 0;
 
         function roundRectPath(ctx, x, y, w, h, r) {
           ctx.beginPath();
@@ -11796,6 +11805,33 @@
           ctx.fill();
           ctx.lineWidth = 1.8;
           ctx.strokeStyle = bgChart;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Sóng chớp lan tỏa 2.6 giây màu xanh Lime nằm SAU cây nến (đồng bộ nhịp với Equity & Deposit Load)
+        function drawEntryPulse(ctx, x, y, isLight) {
+          if (x === null || y === null || !isFinite(x) || !isFinite(y)) return;
+          const t = (performance.now() - state.pulseStartMs) % 2600;
+          const phase = t / 2600;
+          const ringRadius = 3.5 + phase * 13.5;
+          const ringAlpha = Math.max(0, (1 - phase) * 0.85);
+          const haloRadius = 4.0 + phase * 6.5;
+          const haloAlpha = Math.max(0, (1 - phase) * 0.24);
+          const rgb = isLight ? "22, 163, 74" : "0, 255, 0";
+
+          ctx.save();
+          // Vầng sáng mềm tỏa ra từ phía sau thân nến
+          ctx.beginPath();
+          ctx.arc(x, y, haloRadius, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(" + rgb + ", " + haloAlpha.toFixed(3) + ")";
+          ctx.fill();
+
+          // Vòng sóng chớp lan rộng và nhạt dần y hệt biểu đồ Equity
+          ctx.beginPath();
+          ctx.arc(x, y, ringRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(" + rgb + ", " + ringAlpha.toFixed(3) + ")";
+          ctx.lineWidth = 1.8;
           ctx.stroke();
           ctx.restore();
         }
@@ -11967,8 +12003,8 @@
 
           const ux = dx / dist;
           const uy = dy / dist;
-          const tipX = ax - ux * 5.5;
-          const tipY = ay - uy * 5.5;
+          const tipX = ax - ux * 4.2;
+          const tipY = ay - uy * 4.2;
 
           ctx.save();
           ctx.strokeStyle = arrowColor;
@@ -12146,17 +12182,22 @@
                   }
                 }
 
-                // Vẽ mũi tên chỉ dẫn ngay ở tầng dưới (nằm dưới nến/Area, dưới chấm tròn SL/TP/Entry và dưới Label)
+                // Vẽ mũi tên chỉ dẫn ngay ở tầng dưới (nằm dưới nến/Area, dưới chấm tròn SL/TP và dưới Label)
                 const callouts = computeCalloutItems(ctx, w, h, pos);
                 for (let i = 0; i < callouts.length; i++) {
                   drawCalloutArrow(ctx, callouts[i]);
+                }
+
+                // Vẽ vòng sóng chớp xanh Lime 2.6 giây ngay điểm vào lệnh — nằm SAU cây nến để không che nến
+                if (yEntry !== null && xEntry >= -20 && xEntry <= w + 20 && yEntry >= -20 && yEntry <= h + 20) {
+                  drawEntryPulse(ctx, xEntry, yEntry, cfg.isLight);
                 }
               });
             }
           })
         };
 
-        // TẦNG TRÊN (zOrder: "top"): Các chấm tròn neo (SL đỏ / TP đỏ / Entry xanh Lime) nằm đè lên mũi tên, và hộp nhãn BUY/SELL nằm trên cùng
+        // TẦNG TRÊN (zOrder: "top"): Giữ nguyên chấm tròn đỏ SL / TP nằm trên mũi tên, bỏ chấm tròn Entry để không đè nến, và hộp nhãn BUY/SELL nằm trên cùng
         const calloutPaneView = {
           zOrder: () => "top",
           renderer: () => ({
@@ -12167,18 +12208,15 @@
                 const ctx = scope.context;
                 const w = scope.mediaSize.width;
                 const h = scope.mediaSize.height;
-                const { xEntry, yEntry, ySl, yTp, xClose, yClose } = pos;
+                const { xEntry, ySl, yTp, xClose, yClose } = pos;
 
-                // 1. Vẽ các điểm neo tròn SL (đỏ), TP (đỏ), Entry (xanh Lime) nằm TRÊN mũi tên chỉ dẫn
+                // 1. Giữ nguyên điểm neo tròn đỏ SL và TP (đè gọn lên thân mũi tên nếu đi ngang qua)
                 if (xEntry >= -6 && xEntry <= w + 6) {
                   if (ySl !== null && ySl >= -6 && ySl <= h + 6) {
                     drawAnchorDot(ctx, xEntry, ySl, cfg.slColor, cfg.bgChart);
                   }
                   if (yTp !== null && yTp >= -6 && yTp <= h + 6) {
                     drawAnchorDot(ctx, xEntry, yTp, cfg.tpColor, cfg.bgChart);
-                  }
-                  if (yEntry !== null && yEntry >= -6 && yEntry <= h + 6) {
-                    drawAnchorDot(ctx, xEntry, yEntry, cfg.entryColor, cfg.bgChart);
                   }
                 }
                 if (cfg.isClosed && yClose !== null && xClose !== null && isFinite(xClose) && xClose >= -6 && xClose <= w + 6 && yClose >= -6 && yClose <= h + 6) {
@@ -12195,12 +12233,32 @@
           })
         };
 
+        function startPulseLoop() {
+          if (_pulseRaf) cancelAnimationFrame(_pulseRaf);
+          const step = (now) => {
+            if (!_chart || !_requestUpdate) { _pulseRaf = 0; return; }
+            if (lwState.active && !document.hidden && (now - _lastPulseTick >= 32)) {
+              _lastPulseTick = now;
+              try { _requestUpdate(); } catch (e) {}
+            }
+            _pulseRaf = requestAnimationFrame(step);
+          };
+          _pulseRaf = requestAnimationFrame(step);
+        }
+
         return {
-          attached({ chart, series }) {
+          attached({ chart, series, requestUpdate }) {
             _chart = chart;
             _series = series;
+            _requestUpdate = typeof requestUpdate === "function" ? requestUpdate : null;
+            startPulseLoop();
           },
           detached() {
+            if (_pulseRaf) {
+              cancelAnimationFrame(_pulseRaf);
+              _pulseRaf = 0;
+            }
+            _requestUpdate = null;
             _chart = null;
             _series = null;
           },
@@ -12748,7 +12806,7 @@
 
       const V18_2_EN_ADDITIONS = [
         ["◀ Bảng lệnh", "◀ Orders"],
-        ["🕯 Nến", "🕯 Candles"],
+        ["Nến", "Candles"],
         ["📈 Area", "📈 Area"],
         ["👁 Vol: Ẩn", "👁 Vol: Off"],
         ["👁 Vol: Bật", "👁 Vol: On"]
