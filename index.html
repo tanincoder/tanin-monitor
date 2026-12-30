@@ -3121,7 +3121,7 @@
         <div>
           <div class="app-title-row">
             <div class="app-title">TANIN MONITOR</div>
-            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.4</span>
+            <span id="appVersionBadge" class="ver-badge-header" title="Phiên bản Web App hiện tại">V19.5</span>
           </div>
           <div class="app-sub" id="subHeader">DARWINEX ZERO • MT5 LIVE • M30</div>
         </div>
@@ -10918,7 +10918,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.4", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.5", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -12149,8 +12149,8 @@
           ctx.restore();
         }
 
-        // Sóng chớp lan tỏa 2.6 giây màu xanh Lime nằm SAU cây nến (đồng bộ nhịp với Equity & Deposit Load)
-        function drawEntryPulse(ctx, x, y, isLight) {
+        // V19.5: Sóng chớp lan tỏa 2.6 giây nằm SAU cây nến (dùng chung cho Entry Lime & Close Xanh/Đỏ)
+        function drawPulseRing(ctx, x, y, rgb) {
           if (x === null || y === null || !isFinite(x) || !isFinite(y)) return;
           const t = (performance.now() - state.pulseStartMs) % 2600;
           const phase = t / 2600;
@@ -12158,7 +12158,6 @@
           const ringAlpha = Math.max(0, (1 - phase) * 0.85);
           const haloRadius = 4.0 + phase * 6.5;
           const haloAlpha = Math.max(0, (1 - phase) * 0.24);
-          const rgb = isLight ? "22, 163, 74" : "0, 255, 0";
 
           ctx.save();
           // Vầng sáng mềm tỏa ra từ phía sau thân nến
@@ -12348,18 +12347,18 @@
 
           ctx.save();
           ctx.strokeStyle = arrowColor;
-          ctx.lineWidth = 1.15;
-          ctx.globalAlpha = isLight ? 0.72 : 0.90;
+          ctx.lineWidth = 1.0;
+          ctx.globalAlpha = 1.0;
           ctx.setLineDash([]);
           ctx.beginPath();
           ctx.moveTo(lx, ly);
           ctx.lineTo(tipX, tipY);
           ctx.stroke();
 
-          const headLen = 5.5;
+          const headLen = 5.0;
           const ang = Math.atan2(dy, dx);
           ctx.fillStyle = arrowColor;
-          ctx.globalAlpha = isLight ? 0.78 : 0.94;
+          ctx.globalAlpha = 1.0;
           ctx.beginPath();
           ctx.moveTo(tipX, tipY);
           ctx.lineTo(tipX - headLen * Math.cos(ang - 0.45), tipY - headLen * Math.sin(ang - 0.45));
@@ -12528,9 +12527,16 @@
                   drawCalloutArrow(ctx, callouts[i]);
                 }
 
-                // Vẽ vòng sóng chớp xanh Lime 2.6 giây ngay điểm vào lệnh — nằm SAU cây nến để không che nến
+                // V19.5: Vẽ vòng sóng chớp 2.6 giây nằm SAU cây nến cho cả điểm Vào lệnh (Lime) & điểm Đóng lệnh (Xanh lãi / Đỏ lỗ)
                 if (yEntry !== null && xEntry >= -20 && xEntry <= w + 20 && yEntry >= -20 && yEntry <= h + 20) {
-                  drawEntryPulse(ctx, xEntry, yEntry, cfg.isLight);
+                  const entryRgb = cfg.isLight ? "22, 163, 74" : "0, 255, 0";
+                  drawPulseRing(ctx, xEntry, yEntry, entryRgb);
+                }
+                if (cfg.isClosed && yClose !== null && xClose !== null && isFinite(xClose) && xClose >= -20 && xClose <= w + 20 && yClose >= -20 && yClose <= h + 20) {
+                  const closeRgb = cfg.isCloseProfit
+                    ? (cfg.isLight ? "21, 128, 61" : "0, 230, 118")
+                    : (cfg.isLight ? "220, 38, 38" : "255, 82, 82");
+                  drawPulseRing(ctx, xClose, yClose, closeRgb);
                 }
               });
             }
@@ -12559,9 +12565,7 @@
                     drawAnchorDot(ctx, xEntry, yTp, cfg.tpColor, cfg.bgChart);
                   }
                 }
-                if (cfg.isClosed && yClose !== null && xClose !== null && isFinite(xClose) && xClose >= -6 && xClose <= w + 6 && yClose >= -6 && yClose <= h + 6) {
-                  drawAnchorDot(ctx, xClose, yClose, cfg.closeBadgeColor, cfg.bgChart);
-                }
+                // V19.5: Đã thay chấm tròn điểm đóng (trước đây đè nến) bằng sóng chớp 2.6s nằm sau nến ở rayPaneView
 
                 // 2. Vẽ hộp nhãn nổi BUY / SELL / CLOSE nằm trên cùng
                 const callouts = computeCalloutItems(ctx, w, h, pos);
@@ -12716,12 +12720,13 @@
         const tpColor    = isLight ? "#DC2626" : "#FF5252";
         // Chỉ hộp nhãn Callout đổi màu theo lệnh: BUY = Xanh dương, SELL = Đỏ
         const badgeColor = isBuy ? (isLight ? "#0284C7" : "#00BFFF") : (isLight ? "#DC2626" : "#FF5252");
-        // Mũi tên chỉ dẫn tối/đậm hơn viền hộp nhãn ở mức 3/5 để dịu mắt và nhường nổi bật cho nhãn & điểm neo
-        const arrowColor = isBuy ? (isLight ? "#075985" : "#006B94") : (isLight ? "#991B1B" : "#9E2626");
+        // V19.5: Mũi tên chỉ dẫn dùng màu xám trầm trung tính (đậm hơn lưới chart một chút) để không bao giờ lẫn vào râu nến
+        const mutedGrayArrow = isLight ? "rgba(100, 116, 139, 0.42)" : "rgba(148, 163, 184, 0.34)";
+        const arrowColor = mutedGrayArrow;
         const closeLineColor = isLight ? "#475569" : "#94A3B8";
         const netP = Number(order.profit || 0) + Number(order.commission || 0) + Number(order.swap || 0);
         const closeBadgeColor = netP >= 0 ? (isLight ? "#15803D" : "#00E676") : slColor;
-        const closeArrowColor = netP >= 0 ? (isLight ? "#166534" : "#0E8048") : (isLight ? "#991B1B" : "#9E2626");
+        const closeArrowColor = mutedGrayArrow;
 
         const hasPrimitive = (typeof series.attachPrimitive === "function");
 
@@ -12782,6 +12787,7 @@
             closeIndex: lwState.closeIndex,
             isBuy,
             isClosed,
+            isCloseProfit: netP >= 0,
             isArea: lwState.chartType === "area",
             isLight,
             pOpen,
