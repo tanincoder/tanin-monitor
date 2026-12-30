@@ -612,6 +612,40 @@
       background: #CBD5E1;
       border-color: #64748B;
     }
+    /* Giữ nguyên màu xanh Cyan cho nút "◀ Bảng lệnh" để phân biệt với nút "◀ Quay lại Đồ thị" màu Bạch kim */
+    #btnLwBackOrders.btn-back-chart {
+      background: rgba(0, 191, 255, 0.12);
+      border-color: rgba(0, 191, 255, 0.45);
+      color: var(--accent-balance);
+      box-shadow: none;
+    }
+    #btnLwBackOrders.btn-back-chart:hover {
+      background: rgba(0, 191, 255, 0.22);
+      border-color: rgba(0, 191, 255, 0.65);
+      box-shadow: none;
+    }
+    body.theme-darkblue #btnLwBackOrders.btn-back-chart {
+      background: rgba(79, 209, 255, 0.14);
+      border-color: rgba(79, 209, 255, 0.48);
+      color: var(--accent-balance);
+      box-shadow: none;
+    }
+    body.theme-darkblue #btnLwBackOrders.btn-back-chart:hover {
+      background: rgba(79, 209, 255, 0.24);
+      border-color: rgba(79, 209, 255, 0.68);
+      box-shadow: none;
+    }
+    body.theme-light #btnLwBackOrders.btn-back-chart {
+      background: rgba(2, 132, 199, 0.10);
+      border-color: rgba(2, 132, 199, 0.42);
+      color: var(--accent-balance);
+      box-shadow: none;
+    }
+    body.theme-light #btnLwBackOrders.btn-back-chart:hover {
+      background: rgba(2, 132, 199, 0.18);
+      border-color: rgba(2, 132, 199, 0.60);
+      box-shadow: none;
+    }
 
     /* Shared Stage Height */
     .stage-panel {
@@ -10959,7 +10993,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.5.2", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.5.3", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
