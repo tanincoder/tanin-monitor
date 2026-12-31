@@ -3341,10 +3341,13 @@
             <option value="closed">✅ Lệnh đã đóng</option>
           </select>
           <div class="tf-group hidden" id="closedRangeGroup">
-            <button class="tf-btn" data-crange="today">Hôm nay</button>
-            <button class="tf-btn" data-crange="week">Tuần</button>
-            <button class="tf-btn" data-crange="month">Tháng</button>
-            <button class="tf-btn active" data-crange="all">ALL</button>
+            <button class="tf-btn" data-crange="today" title="Các lệnh đóng trong ngày hôm nay (giờ MT5)">Hôm nay</button>
+            <button class="tf-btn" data-crange="24h" title="Các lệnh đóng trong 24 giờ gần nhất (1 ngày)">24h</button>
+            <button class="tf-btn" data-crange="48h" title="Các lệnh đóng trong 48 giờ gần nhất (2 ngày)">48h</button>
+            <button class="tf-btn" data-crange="72h" title="Các lệnh đóng trong 72 giờ gần nhất (3 ngày)">72h</button>
+            <button class="tf-btn" data-crange="week" title="Các lệnh đóng trong 7 ngày gần nhất">Tuần</button>
+            <button class="tf-btn" data-crange="month" title="Các lệnh đóng trong 30 ngày gần nhất">Tháng</button>
+            <button class="tf-btn active" data-crange="all" title="Toàn bộ lịch sử lệnh đã đóng">ALL</button>
           </div>
         </div>
         <button class="btn-back-chart js-back-chart">◀ Quay lại Đồ thị Equity</button>
@@ -8483,7 +8486,7 @@
       const STORAGE_LANG  = "tanin_lang_v1";
 
       state.ordersTab = "open";       // "open" | "pending" | "closed"
-      state.closedRange = "all";      // "today" | "week" | "month" | "all"
+      state.closedRange = "all";      // "today" | "24h" | "48h" | "72h" | "week" | "month" | "all"
       state.barSortMode = "pnl";      // "pnl" | "az"
       state.selectedPortSym = null;   // clicked bar symbol
       state.rightChartMode = "donut"; // "donut" | "balance"
@@ -8594,14 +8597,21 @@
         // CLOSED DEALS (from deals.csv)
         if (profitLblEl) profitLblEl.textContent = "Realized P&L (Đã chốt):";
         const allClosed = Array.isArray(state.deals) ? state.deals : [];
-        const now = new Date();
+        const refDate = (lv && lv.updated && parseMT5Time(lv.updated)) || new Date();
+        const refMs = refDate.getTime();
         let cutoffMs = 0;
         if (state.closedRange === "today") {
-          cutoffMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+          cutoffMs = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
+        } else if (state.closedRange === "24h") {
+          cutoffMs = refMs - 24 * 3600000;
+        } else if (state.closedRange === "48h") {
+          cutoffMs = refMs - 48 * 3600000;
+        } else if (state.closedRange === "72h") {
+          cutoffMs = refMs - 72 * 3600000;
         } else if (state.closedRange === "week") {
-          cutoffMs = Date.now() - 7 * 86400000;
+          cutoffMs = refMs - 7 * 86400000;
         } else if (state.closedRange === "month") {
-          cutoffMs = Date.now() - 30 * 86400000;
+          cutoffMs = refMs - 30 * 86400000;
         }
 
         const filtered = allClosed.filter((d) => {
@@ -10993,7 +11003,7 @@
             refreshing = true;
             window.location.reload();
           });
-          navigator.serviceWorker.register("./sw.js?v=19.6", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=19.6.1", { updateViaCache: "none" })
             .then((reg) => {
               reg.update().catch(() => {});
               setInterval(() => {
@@ -13304,11 +13314,15 @@
           currentRenderedOrders = pend.map((o) => Object.assign({}, o, { sourceTab: "pending" }));
         } else {
           const allClosed = Array.isArray(state.deals) ? state.deals : [];
-          const now = new Date();
+          const refDate = (lv && lv.updated && parseMT5Time(lv.updated)) || new Date();
+          const refMs = refDate.getTime();
           let cutoffMs = 0;
-          if (state.closedRange === "today") cutoffMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-          else if (state.closedRange === "week") cutoffMs = Date.now() - 7 * 86400000;
-          else if (state.closedRange === "month") cutoffMs = Date.now() - 30 * 86400000;
+          if (state.closedRange === "today") cutoffMs = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()).getTime();
+          else if (state.closedRange === "24h") cutoffMs = refMs - 24 * 3600000;
+          else if (state.closedRange === "48h") cutoffMs = refMs - 48 * 3600000;
+          else if (state.closedRange === "72h") cutoffMs = refMs - 72 * 3600000;
+          else if (state.closedRange === "week") cutoffMs = refMs - 7 * 86400000;
+          else if (state.closedRange === "month") cutoffMs = refMs - 30 * 86400000;
           const filtered = allClosed.filter((d) => {
             if (!cutoffMs) return true;
             const dt = parseMT5Time(d.time || "");
